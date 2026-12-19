@@ -1,9 +1,58 @@
-# Overview
-A Repo for quick concept brush ups related to AI/ML. 
+# AI/ML Quick-Reference Wiki
 
-Contains all the concepts for quick brush up with an example. Topics ranges fromclassic ML all the way upto world models. 
+A structured, quick brush-up wiki covering AI/ML concepts from foundational math all the way through LLMs, RL, agentic AI, VLAs, robotics, and world models — built for fast recall rather than long essays.
 
-Sub domains included: ML algorithms, LLMs, computer vision, Transofromer, RL, VAE, VLMs, VLA, world model, state space model, and current research direction...
+## Philosophy
 
-## Continiual Development
-I'l maintain this repo with current research direction in the AI/ML and largely robotics space
+- **Crisp explanations, not essays:** Every concept opens with a tight 1–3 sentence **What** summary, a **Why/When** anchor, and key equations where helpful.
+- **Concrete, verified examples:** Every card includes a worked numeric, shape, code, or trace example verified before commit.
+- **Deep gotchas & edge cases:** Every concept dedicates an uncapped bulleted **Gotchas & Edge Cases** section to numerical traps, degenerate cases, sign/base/shape quirks, and common ML footguns.
+- **Interconnected & linked outward:** Zero academic citation clutter — concepts cross-link densely across the wiki and link out to verified external explainers for deeper reading.
+
+See [STYLE.md](STYLE.md) for the card template, GitHub LaTeX hygiene rules, project-wide notation collisions, numerical footguns, and canonical-home anti-duplication table.
+
+## Live Modules
+
+### `00_math/` — Mathematical Foundations
+Index & cross-cutting numerical gotchas: [00_math/README.md](00_math/README.md)
+
+| File | Scope |
+| --- | --- |
+| [linear_algebra.md](00_math/linear_algebra.md) | Vectors, norms, dot product, matmul, special matrices, rank/null space, trace/det, eigen/SVD, least squares, projections, tensors/einsum |
+| [calculus_autodiff.md](00_math/calculus_autodiff.md) | Gradients, directional derivatives, Jacobian/matrix calculus, chain rule, forward/reverse autodiff, Hessian, convexity, Taylor/Lipschitz, Lagrange/KKT, log-sum-exp, log-derivative trick |
+| [probability_stats.md](00_math/probability_stats.md) | PMF/PDF/CDF, conditional probability, Bayes, expectation/variance/covariance, core distributions, softmax/temperature, MLE/MAP, Monte Carlo & importance sampling, LLN/CLT, Jensen/concentration bounds, bias-variance |
+| [information_theory.md](00_math/information_theory.md) | Surprisal, bits vs nats, Shannon & differential entropy, cross-entropy, KL, JS/TV/Wasserstein, joint/conditional entropy, mutual information/PMI, DPI & Pinsker's inequality, perplexity, Fisher information |
+
+## Planned Roadmap
+
+Directories below are planned and will be added incrementally (listed as plain text until written so there are no broken links):
+
+| Directory | Planned Scope |
+| --- | --- |
+| `01_classic_ml/` | ML fundamentals, metrics, linear models, trees/ensembles, SVMs & kernels, kNN/Naive Bayes, clustering, dimensionality reduction |
+| `02_deep_learning/` | Neural network basics, optimizers (SGD/Adam/AdamW/Muon), regularization & norm, training dynamics, RNN/LSTM |
+| `03_transformers/` | Tokenization, embeddings & positional encodings, attention (MHA/MQA/GQA/MLA), transformer blocks, prediction heads, MoE |
+| `04_llm_training/` | Pretraining & scaling laws, SFT, PEFT (LoRA/QLoRA/DoRA), prompting, decoding, compression/quantization, hallucination & safety |
+| `05_llm_systems/` | GPU fundamentals, FlashAttention, inference serving & KV cache, speculative decoding, distributed training |
+| `06_rl/` | MDP foundations, value-based RL, policy gradients (REINFORCE/PPO/SAC), exploration & rewards, imitation/offline RL, model-based RL |
+| `07_rl_for_llms/` | RLHF pipeline, reward models, GRPO/DAPO/RLOO, preference optimization (DPO/KTO/IPO/ORPO), RL training systems, agentic RL, synthetic data |
+| `08_reasoning/` | Reasoning models (o1/o3/R1/QwQ), RL for reasoning, test-time scaling |
+| `09_evaluation/` | Eval design, generation & retrieval metrics, agentic metrics (`pass@k`/`pass^k`), LLM-as-Judge |
+| `10_agentic_ai/` | RAG & Agentic RAG, memory, context engineering, harnesses & loops, graph orchestration, protocols (MCP/A2A), multi-agent, security, benchmarks, AgentOps, agentic UI |
+| `11_generative_models/` | VAEs/VQ-VAE, GANs, normalizing flows & EBMs, diffusion, flow matching |
+| `12_computer_vision/` | CNNs, ViTs, detection, segmentation, self-supervised learning, 3D geometry |
+| `13_state_space_models/` | SSM foundations (S4/HiPPO), Mamba/Mamba-2, linear RNNs & hybrids |
+| `14_multimodal_vlm/` | Contrastive VL (CLIP/SigLIP), VLM architectures, VLM tasks & eval |
+| `15_robotics_embodied/` | Robotics basics, robot learning/ACT, policy architectures, VLAs (OpenVLA/Octo/pi0), sim2real & data, embodied reasoning & eval |
+| `16_world_models/` | Latent world models (RSSM/Dreamer), video world models, JEPA/V-JEPA, world models for robotics |
+| `17_frontier/` | Dated frontier research snapshots (reasoning/agents, robotics/VLA, world models, architectures/efficiency) |
+| `99_cheatsheets/` | Compiled cross-wiki cheatsheets: equations, decoding, memory/parallelism formulas, failure modes, decision trees, notation glossary |
+
+## Continual Development
+
+This wiki evolves continually with new AI/ML and robotics research directions. Run the repository linter before committing:
+
+```bash
+python3 scripts/lint_wiki.py
+python3 scripts/lint_wiki.py --check-urls
+```
