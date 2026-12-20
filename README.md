@@ -60,14 +60,36 @@ Index & cross-cutting architecture gotchas: [03_transformers/README.md](03_trans
 | [prediction_heads.md](03_transformers/prediction_heads.md) | LM head, conditional/classification heads, value & reward heads, multi-token prediction, logit soft-capping & z-loss |
 | [moe.md](03_transformers/moe.md) | Sparse MoE, top-k & noisy routing, load balancing & collapse, capacity factor/token dropping, shared experts, router z-loss |
 
+### `04_llm_training/` — LLM Training, Adaptation & Inference Methods
+Index & cross-cutting training/adaptation gotchas: [04_llm_training/README.md](04_llm_training/README.md)
+
+| File | Scope |
+| --- | --- |
+| [pretraining_scaling.md](04_llm_training/pretraining_scaling.md) | Next-token pretraining & data pipelines, Chinchilla scaling laws, data mixing/annealing, mid-training, loss spikes, muP |
+| [sft.md](04_llm_training/sft.md) | Completion-only masking, LIMA quality principle, sequence packing, multi-task mixing, catastrophic forgetting & alignment tax, RL ceiling |
+| [peft.md](04_llm_training/peft.md) | LoRA scaling/rank/targets, QLoRA, rsLoRA/LoRA+/DoRA/AdaLoRA, prefix/prompt tuning & IA3, adapter serving & merging |
+| [prompting.md](04_llm_training/prompting.md) | In-context learning & few-shot, instruction hierarchy, structured output, CoT & self-consistency, sensitivity & injection |
+| [decoding.md](04_llm_training/decoding.md) | Greedy & beam search, temperature, top-k/top-p/min-p, repetition penalties & contrastive decoding, constrained decoding, diversity |
+| [compression.md](04_llm_training/compression.md) | Quantization fundamentals, LLM W/A quantization, pruning, knowledge distillation, low-rank/SVD compression, eval & failure modes |
+| [hallucination_safety.md](04_llm_training/hallucination_safety.md) | Hallucination taxonomy & model-level detection, threat taxonomy, safety training & guardrails, helpfulness-safety tradeoff |
+
+### `05_llm_systems/` — GPU, Kernels, Serving & Distributed Training
+Index & cross-cutting systems gotchas: [05_llm_systems/README.md](05_llm_systems/README.md)
+
+| File | Scope |
+| --- | --- |
+| [gpu_fundamentals.md](05_llm_systems/gpu_fundamentals.md) | SM execution model, memory hierarchy & bandwidth, roofline model, Tensor Cores & low-precision MMA, interconnects & topology |
+| [flashattention.md](05_llm_systems/flashattention.md) | Standard attention HBM bottleneck, tiling & online softmax, recomputation backward, FA-2/3/4 evolution, FlexAttention & sparse kernels |
+| [inference_serving.md](05_llm_systems/inference_serving.md) | KV cache sizing, prefill vs decode, PagedAttention, continuous batching & chunked prefill, prefix caching/RadixAttention, disaggregated serving |
+| [speculative_decoding.md](05_llm_systems/speculative_decoding.md) | Lossless rejection sampling, acceptance rate & speedup, draft/Medusa/EAGLE/MTP, n-gram & tree verification, production serving |
+| [distributed_training.md](05_llm_systems/distributed_training.md) | Collectives, DP/DDP, ZeRO & FSDP, TP/SP, PP bubble schedules, CP/Ring/EP, 3D-to-5D composition, MFU/checkpointing/fault tolerance |
+
 ## Planned Roadmap
 
 Directories below are planned and will be added incrementally (listed as plain text until written so there are no broken links):
 
 | Directory | Planned Scope |
 | --- | --- |
-| `04_llm_training/` | Pretraining & scaling laws, SFT, PEFT (LoRA/QLoRA/DoRA), prompting, decoding, compression/quantization, hallucination & safety |
-| `05_llm_systems/` | GPU fundamentals, FlashAttention, inference serving & KV cache, speculative decoding, distributed training |
 | `06_rl/` | MDP foundations, value-based RL, policy gradients (REINFORCE/PPO/SAC), exploration & rewards, imitation/offline RL, model-based RL |
 | `07_rl_for_llms/` | RLHF pipeline, reward models, GRPO/DAPO/RLOO, preference optimization (DPO/KTO/IPO/ORPO), RL training systems, agentic RL, synthetic data |
 | `08_reasoning/` | Reasoning models (o1/o3/R1/QwQ), RL for reasoning, test-time scaling |

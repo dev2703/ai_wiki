@@ -296,12 +296,28 @@ Resulting slugs, for example: `rank-span-and-null-space`, `forward-vs-reverse-mo
 - `03_transformers/prediction_heads.md`: `Language Modeling Head` · `Conditional and Classification Heads` · `Value and Reward Heads` · `Multi-Token Prediction Heads` · `Logit Soft-Capping and z-Loss`
 - `03_transformers/moe.md`: `Sparse Mixture of Experts` · `Top-K and Noisy Top-K Routing` · `Load Balancing and Routing Collapse` · `Capacity Factor and Token Dropping` · `Fine-Grained and Shared Experts` · `MoE Training Stability and Router Z-Loss`
 
+**`04_llm_training/` — ACTIVE NOW.** Files `README.md` (module index) plus seven topic files with **locked H3 card names**:
+
+- `04_llm_training/pretraining_scaling.md`: `Next-Token Pretraining and Data Pipelines` · `Neural Scaling Laws and Chinchilla` · `Data Mixing, Curricula, and Annealing` · `Mid-Training and Long-Context Adaptation` · `Pretraining Instabilities and Loss Spikes` · `Hyperparameter Transfer and muP`
+- `04_llm_training/sft.md`: `SFT Objective and Completion-Only Masking` · `Data Quality and the LIMA Principle` · `Sequence Packing and Attention Masking` · `Multi-Task SFT Data Mixing` · `Catastrophic Forgetting and Alignment Tax` · `SFT as RL Ceiling and Format Priming`
+- `04_llm_training/peft.md`: `LoRA Formulation and Scaling` · `LoRA Rank, Target Modules, and Capacity` · `QLoRA and Quantized Fine-Tuning` · `rsLoRA, LoRA+, DoRA, and AdaLoRA` · `Prefix Tuning, Prompt Tuning, and IA3` · `Adapter Serving and Merging`
+- `04_llm_training/prompting.md`: `In-Context Learning and Few-Shot Prompting` · `System Prompts and Instruction Hierarchy` · `Structured Output Prompting` · `Chain-of-Thought and Self-Consistency` · `Prompt Sensitivity and Injection Risks`
+- `04_llm_training/decoding.md`: `Greedy Decoding and Beam Search` · `Temperature Scaling and Stochastic Sampling` · `Top-k, Top-p, and Min-p Sampling` · `Repetition Penalties and Contrastive Decoding` · `Constrained and Grammar-Guided Decoding` · `Sampling Diversity and Best-of-N Link`
+- `04_llm_training/compression.md`: `Quantization Fundamentals` · `LLM Weight and Activation Quantization` · `Structured and Unstructured Pruning` · `Knowledge Distillation` · `Low-Rank Factorization and SVD Compression` · `Compression Evaluation and Failure Modes`
+- `04_llm_training/hallucination_safety.md`: `Hallucination Taxonomy and Causes` · `Model-Level Hallucination Detection` · `LLM Threat Taxonomy` · `Safety Training and Guardrail Layers` · `Helpfulness-Safety Tradeoff and Over-Refusal`
+
+**`05_llm_systems/` — ACTIVE NOW.** Files `README.md` (module index) plus five topic files with **locked H3 card names**:
+
+- `05_llm_systems/gpu_fundamentals.md`: `GPU Architecture and Execution Model` · `GPU Memory Hierarchy and Bandwidth` · `Arithmetic Intensity and Roofline Model` · `Tensor Cores and Low-Precision MMA` · `GPU Interconnects and Topology`
+- `05_llm_systems/flashattention.md`: `Standard Attention HBM Bottleneck` · `Tiling and Online Softmax` · `FlashAttention Forward and Recomputation Backward` · `FlashAttention-2, 3, and 4 Evolution` · `FlexAttention, Paged, and Sparse Kernels`
+- `05_llm_systems/inference_serving.md`: `KV Cache Mechanics and Memory Sizing` · `Prefill vs Decode Compute Characteristics` · `PagedAttention and Virtual KV Blocks` · `Continuous Batching and Chunked Prefill` · `Prefix Caching and RadixAttention` · `Disaggregated Serving and Latency SLAs`
+- `05_llm_systems/speculative_decoding.md`: `Lossless Speculative Decoding and Rejection Sampling` · `Acceptance Rate and Speedup Analysis` · `Draft Models, Medusa, EAGLE, and MTP` · `N-Gram, Prompt Lookup, and Tree Verification` · `Speculative Decoding in Production Serving`
+- `05_llm_systems/distributed_training.md`: `Collective Communication Primitives` · `Data Parallelism and DDP` · `ZeRO and FSDP Sharding` · `Tensor Parallelism and Sequence Parallelism` · `Pipeline Parallelism and Bubble Schedules` · `Context, Ring, and Expert Parallelism` · `3D-to-5D Parallelism Composition` · `MFU, Activation Checkpointing, and Fault Tolerance`
+
 **Planned (not yet built):**
 
 | Directory | Files |
 | --- | --- |
-| `04_llm_training/` | `pretraining_scaling.md`, `sft.md`, `peft.md`, `prompting.md`, `decoding.md`, `compression.md`, `hallucination_safety.md` |
-| `05_llm_systems/` | `gpu_fundamentals.md`, `flashattention.md`, `inference_serving.md`, `speculative_decoding.md`, `distributed_training.md` |
 | `06_rl/` | `mdp_foundations.md`, `value_based.md`, `policy_gradients.md`, `exploration_rewards.md`, `imitation_offline.md`, `model_based_rl.md` |
 | `07_rl_for_llms/` | `rlhf_pipeline.md`, `reward_models.md`, `policy_optimization.md`, `preference_optimization.md`, `rl_training_systems.md`, `agentic_rl.md`, `synthetic_data.md` |
 | `08_reasoning/` | `reasoning_models.md`, `rl_for_reasoning.md`, `test_time_scaling.md` |
