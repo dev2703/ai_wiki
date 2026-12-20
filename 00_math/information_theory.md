@@ -40,7 +40,7 @@ print(round(1 / math.log(2), 4), round(math.log(2), 4))  # 1.4427 0.6931
 
 **What:** Shannon entropy $H(P)$ is the expected surprisal of a discrete random variable—the average uncertainty (or minimum average code length) of draws from $P$. It equals $0$ for a deterministic point mass and peaks at $\log V$ for a uniform distribution over $V$ outcomes.
 
-**Why/When:** Entropy bonuses ($\alpha_{\mathrm{ent}} H(\pi_\theta)$) prevent premature policy collapse in RL (PPO, SAC), monitor LLM decoding diversity/temperature, measure label ambiguity, and bound lossless compression limits (`04_llm_training/compression.md`).
+**Why/When:** Entropy bonuses ($\alpha_{\mathrm{ent}} H(\pi_\theta)$) prevent premature policy collapse in RL (PPO, SAC), monitor LLM decoding diversity/temperature, measure label ambiguity, and bound lossless compression limits ([Quantization Fundamentals](../04_llm_training/compression.md#quantization-fundamentals)).
 
 **Key eq:** $H(P) = -\sum_{x \in \mathcal{X}} p(x) \log p(x) = \mathbb{E}_{X \sim P}[-\log p(X)]$; bounds $0 \le H(P) \le \log \lvert \mathcal{X} \rvert$; convention $0 \log 0 = 0$.
 
@@ -332,7 +332,7 @@ print(round(1 - hb(0.1), 4), ">=", round(1 - hb(0.26), 4))  # 0.531 >= 0.1733 bi
 
 **What:** Perplexity (PPL) is the exponentiated average negative log-likelihood per token—intuitively, the effective vocabulary size (branching factor) the model is choosing uniformly among at each step. Lower is better; a uniform model over vocab size $V$ has $\mathrm{PPL} = V$.
 
-**Why/When:** Primary sanity check and scaling-law metric for language model pre-training (`04_llm_training/pretraining_scaling.md`, `09_evaluation/gen_retrieval_metrics.md`): detects broken loss masks, data leaks, or tokenizer bugs immediately, and tracks validation progress across checkpoints sharing a tokenizer.
+**Why/When:** Primary sanity check and scaling-law metric for language model pre-training ([Neural Scaling Laws and Chinchilla](../04_llm_training/pretraining_scaling.md#neural-scaling-laws-and-chinchilla), `09_evaluation/gen_retrieval_metrics.md`): detects broken loss masks, data leaks, or tokenizer bugs immediately, and tracks validation progress across checkpoints sharing a tokenizer.
 
 **Key eq:** $\mathrm{PPL} = \exp\left(-\frac{1}{N}\sum_{t=1}^N \ln p_\theta(x_t \mid x_{\lt t})\right) = \exp\left(H_{\mathrm{nats}}(P, Q_\theta)\right) = 2^{H_{\mathrm{bits}}(P, Q_\theta)}$.
 

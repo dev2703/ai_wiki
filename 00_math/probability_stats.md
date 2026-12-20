@@ -194,7 +194,7 @@ print(StudentT(df=2.0).variance.item(), StudentT(df=3.0).variance.item())  # inf
 
 **What:** Softmax maps a real logit vector $z \in \mathbb{R}^K$ onto the probability simplex $\Delta^{K-1}$ via normalized exponentials. Temperature $T \gt 0$ rescales logits as $z/T$: lowering $T$ sharpens the distribution toward argmax, while raising $T$ flattens it toward uniform.
 
-**Why/When:** Converts transformer final-layer logits into next-token Categorical probabilities, forms attention weights ([Scaled Dot-Product Attention](../03_transformers/attention.md#scaled-dot-product-attention)), shapes soft targets in knowledge distillation (`04_llm_training/compression.md`), and controls exploration vs determinism in decoding (`04_llm_training/decoding.md`).
+**Why/When:** Converts transformer final-layer logits into next-token Categorical probabilities, forms attention weights ([Scaled Dot-Product Attention](../03_transformers/attention.md#scaled-dot-product-attention)), shapes soft targets in knowledge distillation ([Knowledge Distillation](../04_llm_training/compression.md#knowledge-distillation)), and controls exploration vs determinism in decoding ([Temperature Scaling and Stochastic Sampling](../04_llm_training/decoding.md#temperature-scaling-and-stochastic-sampling)).
 
 **Key eq:** $\mathrm{softmax}(z/T)_i = \frac{e^{(z_i - m)/T}}{\sum_{j=1}^K e^{(z_j - m)/T}}$ where $m = \max_j z_j$; Jacobian $\frac{\partial p_i}{\partial z_j} = \frac{1}{T} p_i(\delta_{ij} - p_j)$.
 
@@ -295,7 +295,7 @@ print("log-ratio:", round(math.exp(-1000.0 - (-999.5)), 4))  # 0.6065 (not 0/0!)
 - **MC $O(1/\sqrt{N})$ scaling hurts:** Cutting standard error by `10x` requires **`100x`** more samples. In high-dimensional spaces, naive proposal distributions miss almost all target mass exponentially fast (curse of dimensionality), causing ESS $\to 1$.
 - **Unclipped weights destabilize SGD:** One outlier ratio in a minibatch dominates the gradient and blows up weights; PPO clips $r_t(\theta)$ to $[1-\epsilon_{\mathrm{clip}}, 1+\epsilon_{\mathrm{clip}}]$, and off-policy eval uses WIS/clipped IS.
 
-**See:** [Expectation, Variance, and Covariance](#expectation-variance-and-covariance) · [Log-Derivative Trick](calculus_autodiff.md#log-derivative-trick) · [Log-Space Arithmetic and Log-Sum-Exp](calculus_autodiff.md#log-space-arithmetic-and-log-sum-exp) · [KL Divergence](information_theory.md#kl-divergence) · **Learn more:** [Importance sampling – Wikipedia](https://en.wikipedia.org/wiki/Importance_sampling)
+**See:** [Expectation, Variance, and Covariance](#expectation-variance-and-covariance) · [Log-Derivative Trick](calculus_autodiff.md#log-derivative-trick) · [Log-Space Arithmetic and Log-Sum-Exp](calculus_autodiff.md#log-space-arithmetic-and-log-sum-exp) · [KL Divergence](information_theory.md#kl-divergence) · [Lossless Speculative Decoding and Rejection Sampling](../05_llm_systems/speculative_decoding.md#lossless-speculative-decoding-and-rejection-sampling) · **Learn more:** [Importance sampling – Wikipedia](https://en.wikipedia.org/wiki/Importance_sampling)
 
 ---
 

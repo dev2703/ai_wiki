@@ -46,7 +46,7 @@ print(tuple(logits.shape), tuple(shift_logits.shape), round(loss.item(), 4)) # (
 
 **What:** A conditional generation head reuses the exact same `lm_head` architecture while restricting loss strictly to target/response tokens (masking prompt and pad positions with `-100`). A classification head replaces `lm_head` with a pooled linear projection `pool(h) -> [B, C]` for sentiment, routing, safety guardrails, or multi-label tagging.
 
-**Why/When:** Conditional heads power SFT and instruction following (`04_llm_training/sft.md`); classification heads power encoder/decoder sequence classifiers, NLI judges, and token-level NER/tagging models.
+**Why/When:** Conditional heads power SFT and instruction following ([SFT Objective and Completion-Only Masking](../04_llm_training/sft.md#sft-objective-and-completion-only-masking)); classification heads power encoder/decoder sequence classifiers, NLI judges, and token-level NER/tagging models.
 
 **Key eq:**
 
@@ -124,7 +124,7 @@ print(round(bt_loss.item(), 4), round(v_head(h_w).abs().max().item(), 4)) # 0.80
 
 ### Multi-Token Prediction Heads
 
-**What:** Multi-token prediction (MTP) attaches $K$ auxiliary prediction heads predicting future tokens $x_{t+2}, \dots, x_{t+1+K}$ alongside standard next-token prediction ($x_{t+1}$). The heads reuse the shared `lm_head` (keeping parameter overhead small) and act both as a richer training objective and as built-in draft heads for self-speculative decoding (`05_llm_systems/speculative_decoding.md`).
+**What:** Multi-token prediction (MTP) attaches $K$ auxiliary prediction heads predicting future tokens $x_{t+2}, \dots, x_{t+1+K}$ alongside standard next-token prediction ($x_{t+1}$). The heads reuse the shared `lm_head` (keeping parameter overhead small) and act both as a richer training objective and as built-in draft heads for self-speculative decoding ([Draft Models, Medusa, EAGLE, and MTP](../05_llm_systems/speculative_decoding.md#draft-models-medusa-eagle-and-mtp)).
 
 **Why/When:** Adopted in DeepSeek-V3 (sequential MTP modules), Meta's parallel MTP work, and speculative-decoding assistants; improves representation planning and speeds up inference decoding by `1.4–2x+`.
 

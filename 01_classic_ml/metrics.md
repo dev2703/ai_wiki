@@ -165,7 +165,7 @@ print("AP:", round(ap, 4), "trapz:", round(trap, 4))  # 0.8333 0.7917
 
 **What:** A classifier is calibrated if predictions of probability $p$ actually occur with empirical frequency $p$ ($P(Y=1 \mid \hat p = p) = p$). Brier score measures mean squared probability error (combining calibration and sharpness), while Expected Calibration Error (ECE) averages the absolute gap between confidence and accuracy across probability bins.
 
-**Why/When:** Crucial whenever predicted probabilities feed downstream math — expected profit/loss decisions, medical risk scores, bidding/CTR systems, ensembling, or temperature scaling (`04_llm_training/` and `09_evaluation/`).
+**Why/When:** Crucial whenever predicted probabilities feed downstream math — expected profit/loss decisions, medical risk scores, bidding/CTR systems, ensembling, or temperature scaling ([Temperature Scaling and Stochastic Sampling](../04_llm_training/decoding.md#temperature-scaling-and-stochastic-sampling), [Model-Level Hallucination Detection](../04_llm_training/hallucination_safety.md#model-level-hallucination-detection), and `09_evaluation/`).
 
 **Key eq:** $\mathrm{BS} = \frac{1}{N}\sum_{i=1}^N (\hat p_i - y_i)^2$ (Murphy decomposition: $\mathrm{BS} = \mathrm{REL} - \mathrm{RES} + \mathrm{UNC}$), and for bins $B_1,\dots,B_M$:
 
