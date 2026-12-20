@@ -224,7 +224,7 @@ print([round(v, 4) for v in torch.softmax(z_big, dim=-1).tolist()])
 - **`log(softmax(z))` underflows:** Tiny probabilities underflow to `0`, making `log(0) = -inf` and producing `NaN` gradients. Always use fused `F.log_softmax(z, dim=-1)`.
 - **Distillation $T^2$ gradient scaling:** Softening logits by $1/T$ shrinks KL gradients by roughly $1/T^2$; multiply the distillation KL loss by $T^2$ so its gradient magnitude stays comparable to the hard-label cross-entropy term.
 
-**See:** [Log-Space Arithmetic and Log-Sum-Exp](calculus_autodiff.md#log-space-arithmetic-and-log-sum-exp) · [Lagrange Multipliers and KKT](calculus_autodiff.md#lagrange-multipliers-and-kkt) · [Cross-Entropy](information_theory.md#cross-entropy) · [Shannon Entropy](information_theory.md#shannon-entropy) · **Learn more:** [Softmax function – Wikipedia](https://en.wikipedia.org/wiki/Softmax_function) · [LogSumExp – Wikipedia](https://en.wikipedia.org/wiki/LogSumExp)
+**See:** [Log-Space Arithmetic and Log-Sum-Exp](calculus_autodiff.md#log-space-arithmetic-and-log-sum-exp) · [Lagrange Multipliers and KKT](calculus_autodiff.md#lagrange-multipliers-and-kkt) · [Cross-Entropy](information_theory.md#cross-entropy) · [Shannon Entropy](information_theory.md#shannon-entropy) · [Softmax Regression](../01_classic_ml/linear_models.md#softmax-regression) · **Learn more:** [Softmax function – Wikipedia](https://en.wikipedia.org/wiki/Softmax_function) · [LogSumExp – Wikipedia](https://en.wikipedia.org/wiki/LogSumExp)
 
 ---
 
@@ -374,7 +374,7 @@ print("CLT N (p=0.5, hw=0.05):", math.ceil(1.96**2 * 0.25 / 0.05**2))  # 385
 
 **What:** Expected squared test error decomposes into three additive parts: squared **bias** (systematic mismatch between the average predictor and truth), **variance** (sensitivity of the predictor to finite training-set fluctuations), and **irreducible noise** $\sigma^2$.
 
-**Why/When:** Explains why regularization (ridge, weight decay, dropout, ensembling) lowers test error by trading small bias for larger variance reduction—and guides diagnosis of underfitting vs overfitting (`01_classic_ml/ml_fundamentals.md`, `02_deep_learning/training_dynamics.md`).
+**Why/When:** Explains why regularization (ridge, weight decay, dropout, ensembling) lowers test error by trading small bias for larger variance reduction—and guides diagnosis of underfitting vs overfitting ([Bias-Variance and Model Complexity](../01_classic_ml/ml_fundamentals.md#bias-variance-and-model-complexity), `02_deep_learning/training_dynamics.md`).
 
 **Key eq:**
 
