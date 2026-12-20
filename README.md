@@ -23,13 +23,26 @@ Index & cross-cutting numerical gotchas: [00_math/README.md](00_math/README.md)
 | [probability_stats.md](00_math/probability_stats.md) | PMF/PDF/CDF, conditional probability, Bayes, expectation/variance/covariance, core distributions, softmax/temperature, MLE/MAP, Monte Carlo & importance sampling, LLN/CLT, Jensen/concentration bounds, bias-variance |
 | [information_theory.md](00_math/information_theory.md) | Surprisal, bits vs nats, Shannon & differential entropy, cross-entropy, KL, JS/TV/Wasserstein, joint/conditional entropy, mutual information/PMI, DPI & Pinsker's inequality, perplexity, Fisher information |
 
+### `01_classic_ml/` — Classic Machine Learning
+Index & cross-cutting tabular gotchas: [01_classic_ml/README.md](01_classic_ml/README.md)
+
+| File | Scope |
+| --- | --- |
+| [ml_fundamentals.md](01_classic_ml/ml_fundamentals.md) | Bias-variance, over/underfitting, splits, cross-validation, L1/L2, data leakage, scaling/encoding, class imbalance |
+| [metrics.md](01_classic_ml/metrics.md) | Confusion matrix, precision/recall/F1, ROC-AUC, PR-AUC/AP, calibration/Brier/ECE, log loss, regression metrics, thresholds |
+| [linear_models.md](01_classic_ml/linear_models.md) | OLS, ridge, lasso/elastic net, logistic & softmax regression, GLMs, robust regression, basis expansions |
+| [trees_ensembles.md](01_classic_ml/trees_ensembles.md) | CART, split criteria, bagging/OOB, random forest/extra-trees, AdaBoost, gradient boosting, XGBoost/LightGBM/CatBoost, SHAP |
+| [svm_kernels.md](01_classic_ml/svm_kernels.md) | Hard/soft-margin SVM, hinge loss, dual/support vectors, kernel trick/Mercer, RBF & common kernels, SVR/kernel ridge |
+| [instance_bayes.md](01_classic_ml/instance_bayes.md) | kNN, distance metrics, curse of dimensionality, Naive Bayes, generative vs discriminative, KDE |
+| [clustering_mixtures.md](01_classic_ml/clustering_mixtures.md) | k-means/k-means++, GMM/EM, hierarchical clustering, DBSCAN/HDBSCAN, spectral clustering, cluster metrics |
+| [dim_reduction.md](01_classic_ml/dim_reduction.md) | PCA, kernel PCA/incremental SVD, LDA, t-SNE, UMAP, random projections & Johnson–Lindenstrauss |
+
 ## Planned Roadmap
 
 Directories below are planned and will be added incrementally (listed as plain text until written so there are no broken links):
 
 | Directory | Planned Scope |
 | --- | --- |
-| `01_classic_ml/` | ML fundamentals, metrics, linear models, trees/ensembles, SVMs & kernels, kNN/Naive Bayes, clustering, dimensionality reduction |
 | `02_deep_learning/` | Neural network basics, optimizers (SGD/Adam/AdamW/Muon), regularization & norm, training dynamics, RNN/LSTM |
 | `03_transformers/` | Tokenization, embeddings & positional encodings, attention (MHA/MQA/GQA/MLA), transformer blocks, prediction heads, MoE |
 | `04_llm_training/` | Pretraining & scaling laws, SFT, PEFT (LoRA/QLoRA/DoRA), prompting, decoding, compression/quantization, hallucination & safety |

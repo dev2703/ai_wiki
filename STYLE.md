@@ -248,6 +248,10 @@ One full card lives in the **canonical home**. Every other file links there and 
 | Best-of-N sampling | `08_reasoning/test_time_scaling.md` | `04_llm_training/decoding.md`, `07_rl_for_llms/reward_models.md` (reward hacking under BoN) |
 | Dreamer / RSSM | `16_world_models/latent_world_models.md` | `06_rl/model_based_rl.md` |
 | PRM vs ORM | `07_rl_for_llms/reward_models.md` | `08_reasoning/rl_for_reasoning.md`, `08_reasoning/test_time_scaling.md` (PRM-guided search) |
+| Bias-variance decomposition | `00_math/probability_stats.md` | `01_classic_ml/ml_fundamentals.md` (CV, capacity, double-descent delta) |
+| Ordinary least squares / normal eqs | `00_math/linear_algebra.md` | `01_classic_ml/linear_models.md` (inference, VIF, heteroscedasticity delta) |
+| Cross-entropy / log loss | `00_math/information_theory.md` | `01_classic_ml/metrics.md` (clipping `eps`, proper scoring, multiclass delta) |
+| PCA / SVD low-rank | `00_math/linear_algebra.md` | `01_classic_ml/dim_reduction.md` (centering, sign flips, whitening, explained var delta) |
 
 ---
 
@@ -264,11 +268,21 @@ Plain-text paths only. A path becomes a Markdown link the moment its file is com
 
 Resulting slugs, for example: `rank-span-and-null-space`, `forward-vs-reverse-mode-autodiff`, `pmf-pdf-and-cdf`, `js-divergence-tv-and-wasserstein`, `data-processing-and-pinskers-inequalities`.
 
+**`01_classic_ml/` — ACTIVE NOW.** Files `README.md` (module index) plus eight topic files with **locked H3 card names** (anchors derive from these; do not rename):
+
+- `01_classic_ml/ml_fundamentals.md`: `Bias-Variance and Model Complexity` · `Overfitting, Underfitting, and Capacity` · `Train, Validation, and Test Splits` · `Cross-Validation Strategies` · `Regularization and L1 vs L2` · `Data Leakage` · `Feature Scaling and Encoding` · `Class Imbalance`
+- `01_classic_ml/metrics.md`: `Confusion Matrix and Accuracy` · `Precision, Recall, and F1` · `ROC-AUC` · `PR-AUC and Average Precision` · `Calibration, Brier Score, and ECE` · `Log Loss and Multi-Class Scoring` · `Regression Metrics` · `Threshold Selection and Cost Matrices`
+- `01_classic_ml/linear_models.md`: `Ordinary Least Squares` · `Ridge Regression` · `Lasso and Elastic Net` · `Logistic Regression` · `Softmax Regression` · `Generalized Linear Models` · `Robust Regression` · `Polynomial and Basis Expansions`
+- `01_classic_ml/trees_ensembles.md`: `Decision Trees and CART` · `Split Criteria and Impurity` · `Bagging and Out-of-Bag Error` · `Random Forest and Extra-Trees` · `AdaBoost` · `Gradient Boosting` · `XGBoost, LightGBM, and CatBoost` · `Feature Importance and SHAP`
+- `01_classic_ml/svm_kernels.md`: `Hard-Margin SVM` · `Soft-Margin SVM and Hinge Loss` · `Dual Formulation and Support Vectors` · `The Kernel Trick and Mercer Condition` · `Common Kernels and RBF` · `Support Vector Regression and Kernel Ridge`
+- `01_classic_ml/instance_bayes.md`: `k-Nearest Neighbors` · `Distance Metrics` · `Curse of Dimensionality` · `Naive Bayes` · `Generative vs Discriminative Classifiers` · `Kernel Density Estimation`
+- `01_classic_ml/clustering_mixtures.md`: `k-Means and Initialization` · `Gaussian Mixture Models and EM` · `Hierarchical Clustering` · `DBSCAN and HDBSCAN` · `Spectral Clustering` · `Clustering Evaluation Metrics`
+- `01_classic_ml/dim_reduction.md`: `PCA` · `Kernel PCA and Incremental SVD` · `Linear Discriminant Analysis` · `t-SNE` · `UMAP` · `Random Projections and Johnson-Lindenstrauss`
+
 **Planned (not yet built):**
 
 | Directory | Files |
 | --- | --- |
-| `01_classic_ml/` | `ml_fundamentals.md`, `metrics.md`, `linear_models.md`, `trees_ensembles.md`, `svm_kernels.md`, `instance_bayes.md`, `clustering_mixtures.md`, `dim_reduction.md` |
 | `02_deep_learning/` | `nn_basics.md`, `optimizers.md`, `regularization_norm.md`, `training_dynamics.md`, `rnn_lstm.md` |
 | `03_transformers/` | `tokenization.md`, `embeddings_positional.md`, `attention.md`, `transformer_block.md`, `prediction_heads.md`, `moe.md` |
 | `04_llm_training/` | `pretraining_scaling.md`, `sft.md`, `peft.md`, `prompting.md`, `decoding.md`, `compression.md`, `hallucination_safety.md` |
