@@ -279,12 +279,27 @@ Resulting slugs, for example: `rank-span-and-null-space`, `forward-vs-reverse-mo
 - `01_classic_ml/clustering_mixtures.md`: `k-Means and Initialization` · `Gaussian Mixture Models and EM` · `Hierarchical Clustering` · `DBSCAN and HDBSCAN` · `Spectral Clustering` · `Clustering Evaluation Metrics`
 - `01_classic_ml/dim_reduction.md`: `PCA` · `Kernel PCA and Incremental SVD` · `Linear Discriminant Analysis` · `t-SNE` · `UMAP` · `Random Projections and Johnson-Lindenstrauss`
 
+**`02_deep_learning/` — ACTIVE NOW.** Files `README.md` (module index) plus five topic files with **locked H3 card names**:
+
+- `02_deep_learning/nn_basics.md`: `Perceptron and MLP` · `Activation Functions` · `Backpropagation in Neural Nets` · `Loss Functions in Deep Learning` · `Universal Approximation and Depth` · `Weight Tying and Parameter Sharing`
+- `02_deep_learning/optimizers.md`: `SGD and Momentum` · `AdaGrad and RMSProp` · `Adam` · `AdamW and Decoupled Weight Decay` · `Muon` · `Learning Rate Warmup and Schedules` · `Gradient Clipping and Mixed Precision`
+- `02_deep_learning/regularization_norm.md`: `Dropout and DropPath` · `Batch Normalization` · `Layer Normalization` · `RMSNorm` · `GroupNorm, InstanceNorm, and Weight Norm` · `Label Smoothing and Mixup` · `Data Augmentation and Early Stopping`
+- `02_deep_learning/training_dynamics.md`: `Xavier and He Initialization` · `Vanishing and Exploding Gradients` · `Residual Connections and Highway Paths` · `Batch Size, LR Scaling, and Gradient Accumulation` · `Double Descent and Interpolation` · `Grokking and Loss Landscape Geometry`
+- `02_deep_learning/rnn_lstm.md`: `Vanilla RNN and BPTT` · `LSTM` · `GRU` · `Bidirectional and Multi-Layer RNNs` · `Seq2Seq and Teacher Forcing` · `Bahdanau and Luong Attention`
+
+**`03_transformers/` — ACTIVE NOW.** Files `README.md` (module index) plus six topic files with **locked H3 card names**:
+
+- `03_transformers/tokenization.md`: `Subword Tokenization Tradeoffs` · `BPE and Byte-Level BPE` · `WordPiece` · `Unigram and SentencePiece` · `Special Tokens and Chat Templates` · `Tokenization Failure Modes`
+- `03_transformers/embeddings_positional.md`: `Token Embeddings and Weight Tying` · `Sinusoidal Positional Encoding` · `Learned Positional Embeddings` · `Rotary Position Embedding` · `ALiBi and Relative Position Biases` · `Context Extension with PI, NTK, and YaRN` · `NoPE and Position Implicitness`
+- `03_transformers/attention.md`: `Scaled Dot-Product Attention` · `Causal and Padding Masks` · `Multi-Head Attention` · `MQA and GQA` · `Multi-Head Latent Attention` · `Cross-Attention` · `Attention Sinks and Sliding Window` · `Attention Pathologies`
+- `03_transformers/transformer_block.md`: `Encoder-Only, Decoder-Only, and Encoder-Decoder` · `Pre-Norm vs Post-Norm` · `Feed-Forward Networks and SwiGLU` · `Residual Stream and Layer Scaling` · `Parameter and FLOP Accounting` · `Long-Context Architecture Tweaks`
+- `03_transformers/prediction_heads.md`: `Language Modeling Head` · `Conditional and Classification Heads` · `Value and Reward Heads` · `Multi-Token Prediction Heads` · `Logit Soft-Capping and z-Loss`
+- `03_transformers/moe.md`: `Sparse Mixture of Experts` · `Top-K and Noisy Top-K Routing` · `Load Balancing and Routing Collapse` · `Capacity Factor and Token Dropping` · `Fine-Grained and Shared Experts` · `MoE Training Stability and Router Z-Loss`
+
 **Planned (not yet built):**
 
 | Directory | Files |
 | --- | --- |
-| `02_deep_learning/` | `nn_basics.md`, `optimizers.md`, `regularization_norm.md`, `training_dynamics.md`, `rnn_lstm.md` |
-| `03_transformers/` | `tokenization.md`, `embeddings_positional.md`, `attention.md`, `transformer_block.md`, `prediction_heads.md`, `moe.md` |
 | `04_llm_training/` | `pretraining_scaling.md`, `sft.md`, `peft.md`, `prompting.md`, `decoding.md`, `compression.md`, `hallucination_safety.md` |
 | `05_llm_systems/` | `gpu_fundamentals.md`, `flashattention.md`, `inference_serving.md`, `speculative_decoding.md`, `distributed_training.md` |
 | `06_rl/` | `mdp_foundations.md`, `value_based.md`, `policy_gradients.md`, `exploration_rewards.md`, `imitation_offline.md`, `model_based_rl.md` |

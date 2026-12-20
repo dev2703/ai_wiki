@@ -37,14 +37,35 @@ Index & cross-cutting tabular gotchas: [01_classic_ml/README.md](01_classic_ml/R
 | [clustering_mixtures.md](01_classic_ml/clustering_mixtures.md) | k-means/k-means++, GMM/EM, hierarchical clustering, DBSCAN/HDBSCAN, spectral clustering, cluster metrics |
 | [dim_reduction.md](01_classic_ml/dim_reduction.md) | PCA, kernel PCA/incremental SVD, LDA, t-SNE, UMAP, random projections & Johnson–Lindenstrauss |
 
+### `02_deep_learning/` — Deep Learning Foundations
+Index & cross-cutting PyTorch training gotchas: [02_deep_learning/README.md](02_deep_learning/README.md)
+
+| File | Scope |
+| --- | --- |
+| [nn_basics.md](02_deep_learning/nn_basics.md) | Perceptron/MLP, activations (ReLU/GELU/SiLU), backprop, DL losses, universal approximation, weight tying |
+| [optimizers.md](02_deep_learning/optimizers.md) | SGD+momentum, AdaGrad/RMSProp, Adam, AdamW, Muon, LR warmup & schedules, gradient clipping & AMP |
+| [regularization_norm.md](02_deep_learning/regularization_norm.md) | Dropout/DropPath, BatchNorm, LayerNorm, RMSNorm, Group/Instance/WeightNorm, label smoothing/Mixup, early stopping |
+| [training_dynamics.md](02_deep_learning/training_dynamics.md) | Xavier/He init, vanishing/exploding gradients, residuals, batch size/LR scaling & grad accum, double descent, grokking |
+| [rnn_lstm.md](02_deep_learning/rnn_lstm.md) | Vanilla RNN/BPTT, LSTM, GRU, BiRNN/stacked, Seq2Seq/teacher forcing, Bahdanau & Luong attention |
+
+### `03_transformers/` — Transformers & LLM Architecture
+Index & cross-cutting architecture gotchas: [03_transformers/README.md](03_transformers/README.md)
+
+| File | Scope |
+| --- | --- |
+| [tokenization.md](03_transformers/tokenization.md) | Subword tradeoffs, BPE/byte-level BPE, WordPiece, Unigram/SentencePiece, special tokens & chat templates, failure modes |
+| [embeddings_positional.md](03_transformers/embeddings_positional.md) | Token embeddings & weight tying, sinusoidal, learned, RoPE, ALiBi, PI/NTK/YaRN context extension, NoPE |
+| [attention.md](03_transformers/attention.md) | Scaled dot-product attention, causal/padding masks, MHA, MQA/GQA, MLA, cross-attention, attention sinks, pathologies |
+| [transformer_block.md](03_transformers/transformer_block.md) | Enc-only/dec-only/enc-dec, pre- vs post-norm, FFN/SwiGLU, residual stream/LayerScale, param/FLOP accounting, long-context tweaks |
+| [prediction_heads.md](03_transformers/prediction_heads.md) | LM head, conditional/classification heads, value & reward heads, multi-token prediction, logit soft-capping & z-loss |
+| [moe.md](03_transformers/moe.md) | Sparse MoE, top-k & noisy routing, load balancing & collapse, capacity factor/token dropping, shared experts, router z-loss |
+
 ## Planned Roadmap
 
 Directories below are planned and will be added incrementally (listed as plain text until written so there are no broken links):
 
 | Directory | Planned Scope |
 | --- | --- |
-| `02_deep_learning/` | Neural network basics, optimizers (SGD/Adam/AdamW/Muon), regularization & norm, training dynamics, RNN/LSTM |
-| `03_transformers/` | Tokenization, embeddings & positional encodings, attention (MHA/MQA/GQA/MLA), transformer blocks, prediction heads, MoE |
 | `04_llm_training/` | Pretraining & scaling laws, SFT, PEFT (LoRA/QLoRA/DoRA), prompting, decoding, compression/quantization, hallucination & safety |
 | `05_llm_systems/` | GPU fundamentals, FlashAttention, inference serving & KV cache, speculative decoding, distributed training |
 | `06_rl/` | MDP foundations, value-based RL, policy gradients (REINFORCE/PPO/SAC), exploration & rewards, imitation/offline RL, model-based RL |
