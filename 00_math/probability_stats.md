@@ -194,7 +194,7 @@ print(StudentT(df=2.0).variance.item(), StudentT(df=3.0).variance.item())  # inf
 
 **What:** Softmax maps a real logit vector $z \in \mathbb{R}^K$ onto the probability simplex $\Delta^{K-1}$ via normalized exponentials. Temperature $T \gt 0$ rescales logits as $z/T$: lowering $T$ sharpens the distribution toward argmax, while raising $T$ flattens it toward uniform.
 
-**Why/When:** Converts transformer final-layer logits into next-token Categorical probabilities, forms attention weights (`03_transformers/attention.md`), shapes soft targets in knowledge distillation (`04_llm_training/compression.md`), and controls exploration vs determinism in decoding (`04_llm_training/decoding.md`).
+**Why/When:** Converts transformer final-layer logits into next-token Categorical probabilities, forms attention weights ([Scaled Dot-Product Attention](../03_transformers/attention.md#scaled-dot-product-attention)), shapes soft targets in knowledge distillation (`04_llm_training/compression.md`), and controls exploration vs determinism in decoding (`04_llm_training/decoding.md`).
 
 **Key eq:** $\mathrm{softmax}(z/T)_i = \frac{e^{(z_i - m)/T}}{\sum_{j=1}^K e^{(z_j - m)/T}}$ where $m = \max_j z_j$; Jacobian $\frac{\partial p_i}{\partial z_j} = \frac{1}{T} p_i(\delta_{ij} - p_j)$.
 
@@ -224,7 +224,7 @@ print([round(v, 4) for v in torch.softmax(z_big, dim=-1).tolist()])
 - **`log(softmax(z))` underflows:** Tiny probabilities underflow to `0`, making `log(0) = -inf` and producing `NaN` gradients. Always use fused `F.log_softmax(z, dim=-1)`.
 - **Distillation $T^2$ gradient scaling:** Softening logits by $1/T$ shrinks KL gradients by roughly $1/T^2$; multiply the distillation KL loss by $T^2$ so its gradient magnitude stays comparable to the hard-label cross-entropy term.
 
-**See:** [Log-Space Arithmetic and Log-Sum-Exp](calculus_autodiff.md#log-space-arithmetic-and-log-sum-exp) · [Lagrange Multipliers and KKT](calculus_autodiff.md#lagrange-multipliers-and-kkt) · [Cross-Entropy](information_theory.md#cross-entropy) · [Shannon Entropy](information_theory.md#shannon-entropy) · [Softmax Regression](../01_classic_ml/linear_models.md#softmax-regression) · **Learn more:** [Softmax function – Wikipedia](https://en.wikipedia.org/wiki/Softmax_function) · [LogSumExp – Wikipedia](https://en.wikipedia.org/wiki/LogSumExp)
+**See:** [Log-Space Arithmetic and Log-Sum-Exp](calculus_autodiff.md#log-space-arithmetic-and-log-sum-exp) · [Lagrange Multipliers and KKT](calculus_autodiff.md#lagrange-multipliers-and-kkt) · [Cross-Entropy](information_theory.md#cross-entropy) · [Shannon Entropy](information_theory.md#shannon-entropy) · [Softmax Regression](../01_classic_ml/linear_models.md#softmax-regression) · [Scaled Dot-Product Attention](../03_transformers/attention.md#scaled-dot-product-attention) · **Learn more:** [Softmax function – Wikipedia](https://en.wikipedia.org/wiki/Softmax_function) · [LogSumExp – Wikipedia](https://en.wikipedia.org/wiki/LogSumExp)
 
 ---
 
@@ -374,7 +374,7 @@ print("CLT N (p=0.5, hw=0.05):", math.ceil(1.96**2 * 0.25 / 0.05**2))  # 385
 
 **What:** Expected squared test error decomposes into three additive parts: squared **bias** (systematic mismatch between the average predictor and truth), **variance** (sensitivity of the predictor to finite training-set fluctuations), and **irreducible noise** $\sigma^2$.
 
-**Why/When:** Explains why regularization (ridge, weight decay, dropout, ensembling) lowers test error by trading small bias for larger variance reduction—and guides diagnosis of underfitting vs overfitting ([Bias-Variance and Model Complexity](../01_classic_ml/ml_fundamentals.md#bias-variance-and-model-complexity), `02_deep_learning/training_dynamics.md`).
+**Why/When:** Explains why regularization (ridge, weight decay, dropout, ensembling) lowers test error by trading small bias for larger variance reduction—and guides diagnosis of underfitting vs overfitting ([Bias-Variance and Model Complexity](../01_classic_ml/ml_fundamentals.md#bias-variance-and-model-complexity), [Double Descent and Interpolation](../02_deep_learning/training_dynamics.md#double-descent-and-interpolation)).
 
 **Key eq:**
 

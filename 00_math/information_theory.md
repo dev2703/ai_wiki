@@ -142,7 +142,7 @@ print("LS min CE:", round(-np.sum(pls * np.log(pls)), 4))  # 0.2911 nats
 - **Label noise & asymmetric penalty:** Because $H(P, Q)$ contains $D_{\mathrm{KL}}(P \Vert Q)$, predicting $q = 0$ on a single mislabeled example incurs infinite loss (and maximum gradient $\Vert p - q \Vert$). Label smoothing or focal loss mitigates gradient dominance by outliers.
 - **Base mismatch & target dtype:** Integer class targets must be `torch.long` (`int64`); soft targets must be float matching logits and sum to `1`. Note `H(P, Q)` is in **nats** in PyTorch/NumPy.
 
-**See:** [KL Divergence](#kl-divergence) · [Perplexity](#perplexity) · [Log Loss and Multi-Class Scoring](../01_classic_ml/metrics.md#log-loss-and-multi-class-scoring) · [Softmax and Temperature](probability_stats.md#softmax-and-temperature) · [Jacobian and Matrix Calculus](calculus_autodiff.md#jacobian-and-matrix-calculus) · [Log-Space Arithmetic and Log-Sum-Exp](calculus_autodiff.md#log-space-arithmetic-and-log-sum-exp) · [MLE and MAP](probability_stats.md#mle-and-map) · **Learn more:** [Cross-entropy – Wikipedia](https://en.wikipedia.org/wiki/Cross-entropy) · [Visual Information Theory – Chris Olah](https://colah.github.io/posts/2015-09-Visual-Information/)
+**See:** [KL Divergence](#kl-divergence) · [Perplexity](#perplexity) · [Log Loss and Multi-Class Scoring](../01_classic_ml/metrics.md#log-loss-and-multi-class-scoring) · [Loss Functions in Deep Learning](../02_deep_learning/nn_basics.md#loss-functions-in-deep-learning) · [Language Modeling Head](../03_transformers/prediction_heads.md#language-modeling-head) · [Softmax and Temperature](probability_stats.md#softmax-and-temperature) · [Jacobian and Matrix Calculus](calculus_autodiff.md#jacobian-and-matrix-calculus) · [Log-Space Arithmetic and Log-Sum-Exp](calculus_autodiff.md#log-space-arithmetic-and-log-sum-exp) · [MLE and MAP](probability_stats.md#mle-and-map) · **Learn more:** [Cross-entropy – Wikipedia](https://en.wikipedia.org/wiki/Cross-entropy) · [Visual Information Theory – Chris Olah](https://colah.github.io/posts/2015-09-Visual-Information/)
 
 ---
 
@@ -288,7 +288,7 @@ print([round(math.log(k), 4) for k in (16, 256, 4096, 65536)])
 - **Continuous MI is infinite for deterministic maps:** If $Y = f(X)$ is an invertible continuous function (like a normalizing flow or deterministic neural layer!), $I(X; Y) = +\infty$ mathematically; finite estimates in practice reflect added noise, finite bins, or estimator bounds.
 - **Symmetry vs chain rule:** $I(X; Y) = I(Y; X)$ is symmetric, but conditional MI $I(X; Y \mid Z)$ can be **larger** than $I(X; Y)$ (synergy, e.g., XOR where $I(X_1; X_2) = 0$ but $I(X_1; X_2 \mid X_1 \oplus X_2) = 1$ bit!).
 
-**See:** [Joint and Conditional Entropy](#joint-and-conditional-entropy) · [KL Divergence](#kl-divergence) · [Data Processing and Pinskers Inequalities](#data-processing-and-pinskers-inequalities) · [Expectation, Variance, and Covariance](probability_stats.md#expectation-variance-and-covariance) · **Learn more:** [Mutual information – Wikipedia](https://en.wikipedia.org/wiki/Mutual_information)
+**See:** [Joint and Conditional Entropy](#joint-and-conditional-entropy) · [KL Divergence](#kl-divergence) · [Data Processing and Pinskers Inequalities](#data-processing-and-pinskers-inequalities) · [WordPiece](../03_transformers/tokenization.md#wordpiece) · [Expectation, Variance, and Covariance](probability_stats.md#expectation-variance-and-covariance) · **Learn more:** [Mutual information – Wikipedia](https://en.wikipedia.org/wiki/Mutual_information)
 
 ---
 
@@ -362,7 +362,7 @@ print("Outlier PPL:", round(math.exp(nll_out), 4))  # 2.2804
 - **Hugging Face causal LMs shift `labels` internally:** Passing `labels` already shifted by 1 token causes an off-by-one loss (predicting $x_{t+2}$ from $x_{\le t}$); pass `labels=input_ids.clone()` and let the model shift internally.
 - **Low PPL does NOT guarantee factuality or reasoning:** Memorized training data gives artificially tiny PPL (contamination check!), and slight probability sharpness shifts move downstream accuracy unpredictably. Treat PPL as a likelihood/compression sanity check, not a capability benchmark.
 
-**See:** [Cross-Entropy](#cross-entropy) · [Surprisal and Bits vs Nats](#surprisal-and-bits-vs-nats) · [Jensens Inequality and Concentration Bounds](probability_stats.md#jensens-inequality-and-concentration-bounds) · **Learn more:** [Perplexity – Wikipedia](https://en.wikipedia.org/wiki/Perplexity)
+**See:** [Cross-Entropy](#cross-entropy) · [Surprisal and Bits vs Nats](#surprisal-and-bits-vs-nats) · [Subword Tokenization Tradeoffs](../03_transformers/tokenization.md#subword-tokenization-tradeoffs) · [Jensens Inequality and Concentration Bounds](probability_stats.md#jensens-inequality-and-concentration-bounds) · **Learn more:** [Perplexity – Wikipedia](https://en.wikipedia.org/wiki/Perplexity)
 
 ---
 

@@ -198,7 +198,7 @@ print("brier:", round(brier, 4), "ece(2-bin):", round(float(ece), 4))  # 0.2 0.0
 - **Multiclass Brier definition ambiguity:** Some libraries sum squared error over all $C$ classes ($\in [0, 2]$; original Brier definition), while others average over $C$ classes ($\in [0, 1]$). Check whether a binary score equals `2x` scikit-learn's `brier_score_loss` (scikit-learn ≥1.7 added multiclass support with `scale_by_half`; binary default scores the positive class in `[0, 1]`).
 - **Class-wise vs top-label ECE:** Standard multiclass ECE checks only $\max_c \hat p_c$, ignoring calibration on non-argmax classes. For cost-sensitive routing or top-$k$ retrieval, evaluate per-class reliability diagrams.
 
-**See:** [Log Loss and Multi-Class Scoring](#log-loss-and-multi-class-scoring) · [Class Imbalance](ml_fundamentals.md#class-imbalance) · [Threshold Selection and Cost Matrices](#threshold-selection-and-cost-matrices) · **Learn more:** [Brier score](https://en.wikipedia.org/wiki/Brier_score) · [scikit-learn Calibration](https://scikit-learn.org/stable/modules/calibration.html)
+**See:** [Log Loss and Multi-Class Scoring](#log-loss-and-multi-class-scoring) · [Label Smoothing and Mixup](../02_deep_learning/regularization_norm.md#label-smoothing-and-mixup) · [Class Imbalance](ml_fundamentals.md#class-imbalance) · [Threshold Selection and Cost Matrices](#threshold-selection-and-cost-matrices) · **Learn more:** [Brier score](https://en.wikipedia.org/wiki/Brier_score) · [scikit-learn Calibration](https://scikit-learn.org/stable/modules/calibration.html)
 
 ---
 
