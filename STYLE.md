@@ -42,7 +42,7 @@ File header (2 lines max, then straight into the first card):
 - **Example:** exactly one fenced block of ≤12 lines with concrete numbers, tensor shapes or runnable code. **Run every number through Python before committing.** Do not restate the definition with symbols.
 - **Gotchas & Edge Cases:** at least 3 bullets, aim for 5–8+, **no upper length cap**. Each bullet starts with a bold trap name and states the concrete failure plus the fix. Cover degenerate inputs, sign/base/shape conventions, dtype/precision, library defaults, and the ways the concept gets misused in ML practice.
 - **See / Learn more:** dense internal links to built files only (relative path + exact GitHub slug). External links must pass `python3 scripts/lint_wiki.py --check-urls`. Prefer official docs, original project pages, Distill, Lil'Log, and stable university course notes.
-- **Unbuilt directories** (`01_classic_ml/` … `99_cheatsheets/`) are referenced as inline code, e.g. `03_transformers/attention.md`, never as Markdown links, until the file exists.
+- **Unbuilt directories** (`08_reasoning/` … `99_cheatsheets/`) are referenced as inline code, e.g. `08_reasoning/test_time_scaling.md`, never as Markdown links, until the file exists.
 - **Banned filler** (linted, case-insensitive): `In this section`, `It is important to note`, `Essentially`, `Let's explore`. Cut the phrase; the sentence almost always survives without it.
 - **Canonical names:** card headings are short, stable, Title Case nouns without math, code or emoji. Anchors are derived from them, so renaming a heading breaks inbound links.
 
@@ -69,6 +69,7 @@ GitHub renders math with MathJax **after** the Markdown parser runs. Markdown th
 - **Escaped braces:** Markdown treats `\{` as an escaped `{` and may strip the backslash before MathJax sees it, so set braces vanish. Use `\lbrace ... \rbrace`, or `\\{` if you must.
 - **Double backslash:** `\\` becomes `\` after Markdown, which kills line breaks inside `aligned`. Use a fenced ` ```math ` block for multi-line environments.
 - **Angle brackets:** `$a<b$` is fine, but `<b` followed by letters can be read as an HTML tag. Use `\lt` and `\gt` when a letter follows.
+- **Spacing macros (`\,`, `\;`, `\:`, `\!`):** Markdown treats these as backslash escapes of ASCII punctuation and strips the backslash before MathJax sees them, so `\,` renders as a literal comma on GitHub (e.g. `min(a,b)\,c` becomes `min(a,b),c`). Use plain spaces, `\ ` (backslash-space), or a fenced ` ```math ` block.
 - **Inline code is not math:** nothing between backticks renders as LaTeX, and that is also the safe way to show a literal `$`.
 
 ### Pipes in Tables
@@ -217,7 +218,7 @@ The same symbol means different things across subfields. Every card **names the 
 - **Silent rounding mismatches:** prose saying `0.67` while the code prints `0.665` reads as an error. Copy printed values or state the rounding.
 - **Duplicate canonical cards:** before writing a card, check the [Canonical-Home Anti-Duplication Table](#canonical-home-anti-duplication-table). A non-home file gets a one-line pointer in **See**, not a second full card.
 - **Dead external URLs:** many sites return 403 to scripts, move docs, or go behind logins. Run `--check-urls`, prefer stable official docs, and never cite a URL you have not fetched.
-- **Links to unbuilt directories:** a Markdown link to `06_rl/policy_gradients.md` before it exists is a 404. Use inline code until the file lands, then convert all mentions in one pass.
+- **Links to unbuilt directories:** a Markdown link to `08_reasoning/test_time_scaling.md` before it exists is a 404. Use inline code until the file lands, then convert all mentions in one pass.
 - **Anchor mismatches between parallel writers:** agent A links `#kl-divergence` while agent B titles the card `KL-Divergence (Relative Entropy)`. Locked H3 names in the manifest below are the contract; do not rename them without updating every inbound link.
 - **Git staging races:** `git add -A` or `git commit -a` sweeps up other agents' work in progress. Stage explicit paths only (`git add 00_math/linear_algebra.md`), and review `git diff --cached` before committing.
 - **Concurrent edits to shared files:** README.md, STYLE.md and index files are edited by one owner at a time. Others propose changes rather than overwrite them.
@@ -314,12 +315,29 @@ Resulting slugs, for example: `rank-span-and-null-space`, `forward-vs-reverse-mo
 - `05_llm_systems/speculative_decoding.md`: `Lossless Speculative Decoding and Rejection Sampling` · `Acceptance Rate and Speedup Analysis` · `Draft Models, Medusa, EAGLE, and MTP` · `N-Gram, Prompt Lookup, and Tree Verification` · `Speculative Decoding in Production Serving`
 - `05_llm_systems/distributed_training.md`: `Collective Communication Primitives` · `Data Parallelism and DDP` · `ZeRO and FSDP Sharding` · `Tensor Parallelism and Sequence Parallelism` · `Pipeline Parallelism and Bubble Schedules` · `Context, Ring, and Expert Parallelism` · `3D-to-5D Parallelism Composition` · `MFU, Activation Checkpointing, and Fault Tolerance`
 
+**`06_rl/` — ACTIVE NOW.** Files `README.md` (module index) plus six topic files with **locked H3 card names**:
+
+- `06_rl/mdp_foundations.md`: `Markov Decision Processes and Returns` · `Policies, Value Functions, and Advantage` · `Bellman Expectation and Optimality Equations` · `Dynamic Programming and Policy Iteration` · `Monte Carlo Prediction and Control` · `On-Policy vs Off-Policy Learning`
+- `06_rl/value_based.md`: `Temporal Difference Learning and Bootstrapping` · `SARSA and Q-Learning` · `Deep Q-Networks and Replay Buffers` · `Double DQN and Overestimation Bias` · `Dueling, Prioritized, and Distributional DQN` · `Deadly Triad and Function Approximation Instability`
+- `06_rl/policy_gradients.md`: `Policy Gradient Theorem and REINFORCE` · `Baselines and Variance Reduction` · `Actor-Critic Methods and A2C` · `Generalized Advantage Estimation` · `TRPO and Proximal Policy Optimization` · `Continuous Control with DDPG, TD3, and SAC`
+- `06_rl/exploration_rewards.md`: `Exploration vs Exploitation and Multi-Armed Bandits` · `Epsilon-Greedy, UCB, and Thompson Sampling` · `Intrinsic Motivation and Curiosity Bonuses` · `Sparse Rewards and Hindsight Experience Replay` · `Potential-Based Reward Shaping` · `Reward Hacking and Specification Gaming`
+- `06_rl/imitation_offline.md`: `Behavior Cloning and Covariate Shift` · `DAgger and Interactive Imitation Learning` · `Inverse Reinforcement Learning and GAIL` · `Offline RL and Distribution Shift` · `Conservative Q-Learning and Implicit Q-Learning` · `Decision Transformer and Return-Conditioned Policies`
+- `06_rl/model_based_rl.md`: `Model-Based vs Model-Free Tradeoffs` · `Dyna Architecture and Learned Dynamics Models` · `Compounding Model Error and Short-Horizon Rollouts` · `MPC and Cross-Entropy Method Planning` · `Monte Carlo Tree Search and MuZero` · `Latent Dynamics Planning and World-Model Link`
+
+**`07_rl_for_llms/` — ACTIVE NOW.** Files `README.md` (module index) plus seven topic files with **locked H3 card names**:
+
+- `07_rl_for_llms/rlhf_pipeline.md`: `Text Generation as a Token-Level MDP` · `Four-Model RLHF Pipeline` · `KL-Regularized Objective and Optimal Policy` · `RLHF vs RLVR Paradigms` · `Alignment Tax, Mode Collapse, and Theoretical Limits`
+- `07_rl_for_llms/reward_models.md`: `Bradley-Terry Pairwise Preference Modeling` · `Reward Model Architectures and Training Tricks` · `Outcome vs Process Reward Models` · `Rule-Based Verifiers for RLVR` · `Multi-Objective and Listwise Reward Aggregation` · `Reward Overoptimization and Goodhart Dynamics`
+- `07_rl_for_llms/policy_optimization.md`: `Token-Level LLM PPO and KL Penalty Variants` · `Group Relative Policy Optimization` · `DAPO and Dr GRPO Fixes` · `RLOO and REINFORCE++ Baselines` · `Sequence-Level and Clipped Importance Ratios` · `LLM RL Optimizer Settings and Training Diagnostics`
+- `07_rl_for_llms/preference_optimization.md`: `Direct Preference Optimization` · `DPO Gradient Mechanics and Implicit Reward` · `Online and Iterative DPO` · `IPO and SimPO Objectives` · `KTO and Unpaired Preference Learning` · `ORPO and DPO Failure Modes`
+- `07_rl_for_llms/rl_training_systems.md`: `Four-Model Memory Footprint and Placement` · `Colocated vs Disaggregated RL Architectures` · `Rollout Generation Bottleneck and Stragglers` · `Weight Synchronization and Sleep-Mode Offloading` · `Async RL, Off-Policy Staleness, and DualKV` · `Hybrid RL Engines and Fault-Tolerant Checkpointing`
+- `07_rl_for_llms/agentic_rl.md`: `Multi-Turn Tool-Use MDP and Trajectory Buffers` · `Environment Output Masking in Agentic RL` · `Long-Horizon Credit Assignment and Step Rewards` · `Sandboxed Execution Environments and Determinism` · `Harness Distillation and Multi-Harness RL` · `Agentic RL Failure Modes and Reward Gaming`
+- `07_rl_for_llms/synthetic_data.md`: `Synthetic Task and Environment Generation` · `Programmatic Verifier Co-Generation` · `Rejection Sampling Fine-Tuning and STaR` · `Difficulty Calibration and Failure-Driven Curricula` · `Self-Play Proposer-Solver Loops and Collapse Prevention`
+
 **Planned (not yet built):**
 
 | Directory | Files |
 | --- | --- |
-| `06_rl/` | `mdp_foundations.md`, `value_based.md`, `policy_gradients.md`, `exploration_rewards.md`, `imitation_offline.md`, `model_based_rl.md` |
-| `07_rl_for_llms/` | `rlhf_pipeline.md`, `reward_models.md`, `policy_optimization.md`, `preference_optimization.md`, `rl_training_systems.md`, `agentic_rl.md`, `synthetic_data.md` |
 | `08_reasoning/` | `reasoning_models.md`, `rl_for_reasoning.md`, `test_time_scaling.md` |
 | `09_evaluation/` | `eval_design.md`, `gen_retrieval_metrics.md`, `agentic_metrics.md`, `llm_as_judge.md` |
 | `10_agentic_ai/` | `rag.md`, `agentic_rag.md`, `memory.md`, `context_engineering.md`, `harness_loops.md`, `graph_orchestration.md`, `protocols.md`, `multi_agent.md`, `patterns_security.md`, `environments_benchmarks.md`, `production_agentops.md`, `agentic_ui.md` |

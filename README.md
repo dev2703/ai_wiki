@@ -84,14 +84,37 @@ Index & cross-cutting systems gotchas: [05_llm_systems/README.md](05_llm_systems
 | [speculative_decoding.md](05_llm_systems/speculative_decoding.md) | Lossless rejection sampling, acceptance rate & speedup, draft/Medusa/EAGLE/MTP, n-gram & tree verification, production serving |
 | [distributed_training.md](05_llm_systems/distributed_training.md) | Collectives, DP/DDP, ZeRO & FSDP, TP/SP, PP bubble schedules, CP/Ring/EP, 3D-to-5D composition, MFU/checkpointing/fault tolerance |
 
+### `06_rl/` — Reinforcement Learning Foundations
+Index & cross-cutting RL gotchas: [06_rl/README.md](06_rl/README.md)
+
+| File | Scope |
+| --- | --- |
+| [mdp_foundations.md](06_rl/mdp_foundations.md) | MDPs & returns, policies/values/advantage, Bellman equations, dynamic programming, Monte Carlo, on-policy vs off-policy |
+| [value_based.md](06_rl/value_based.md) | TD learning & bootstrapping, SARSA & Q-learning, DQN & replay buffers, Double/Dueling/PER/C51 DQN, deadly triad |
+| [policy_gradients.md](06_rl/policy_gradients.md) | Policy gradient theorem & REINFORCE, baselines, Actor-Critic/A2C, GAE, TRPO & PPO (canonical), DDPG/TD3/SAC |
+| [exploration_rewards.md](06_rl/exploration_rewards.md) | Multi-armed bandits, $\epsilon$-greedy/UCB/Thompson, curiosity bonuses, sparse rewards & HER, PBRS, reward hacking |
+| [imitation_offline.md](06_rl/imitation_offline.md) | Behavior cloning (canonical), DAgger, IRL & GAIL, offline RL distribution shift, CQL & IQL, Decision Transformer |
+| [model_based_rl.md](06_rl/model_based_rl.md) | Model-based vs model-free, Dyna & learned dynamics, compounding error/MBPO, MPC/CEM, MCTS & MuZero, world-model link |
+
+### `07_rl_for_llms/` — RL for LLMs, Alignment & Post-Training Systems
+Index & cross-cutting LLM RL gotchas: [07_rl_for_llms/README.md](07_rl_for_llms/README.md)
+
+| File | Scope |
+| --- | --- |
+| [rlhf_pipeline.md](07_rl_for_llms/rlhf_pipeline.md) | Token-level MDP, 4-model RLHF setup (canonical), KL-regularized optimal policy, RLHF vs RLVR, alignment tax & limits |
+| [reward_models.md](07_rl_for_llms/reward_models.md) | Bradley-Terry modeling, RM architectures & tricks, ORM vs PRM (canonical), RLVR verifiers, multi-objective/listwise, Goodhart |
+| [policy_optimization.md](07_rl_for_llms/policy_optimization.md) | Token-level LLM PPO & KL estimators, GRPO, DAPO & Dr. GRPO, RLOO/REINFORCE++, sequence/clipped ratios, RL optimizer diagnostics |
+| [preference_optimization.md](07_rl_for_llms/preference_optimization.md) | DPO derivation & implicit reward, online/iterative DPO, IPO & SimPO, KTO unpaired learning, ORPO & DPO failure modes |
+| [rl_training_systems.md](07_rl_for_llms/rl_training_systems.md) | 4-model memory & placement, colocated vs disaggregated, rollout bottleneck/stragglers, weight sync & sleep mode, async/DualKV, veRL/fault tolerance |
+| [agentic_rl.md](07_rl_for_llms/agentic_rl.md) | Multi-turn tool-use MDP & trajectory buffers, environment masking, long-horizon credit, sandboxes, harness distillation, gaming |
+| [synthetic_data.md](07_rl_for_llms/synthetic_data.md) | Synthetic task/env generation, verifier co-generation, RFT & STaR, difficulty curricula, self-play proposer-solver & collapse prevention |
+
 ## Planned Roadmap
 
 Directories below are planned and will be added incrementally (listed as plain text until written so there are no broken links):
 
 | Directory | Planned Scope |
 | --- | --- |
-| `06_rl/` | MDP foundations, value-based RL, policy gradients (REINFORCE/PPO/SAC), exploration & rewards, imitation/offline RL, model-based RL |
-| `07_rl_for_llms/` | RLHF pipeline, reward models, GRPO/DAPO/RLOO, preference optimization (DPO/KTO/IPO/ORPO), RL training systems, agentic RL, synthetic data |
 | `08_reasoning/` | Reasoning models (o1/o3/R1/QwQ), RL for reasoning, test-time scaling |
 | `09_evaluation/` | Eval design, generation & retrieval metrics, agentic metrics (`pass@k`/`pass^k`), LLM-as-Judge |
 | `10_agentic_ai/` | RAG & Agentic RAG, memory, context engineering, harnesses & loops, graph orchestration, protocols (MCP/A2A), multi-agent, security, benchmarks, AgentOps, agentic UI |
