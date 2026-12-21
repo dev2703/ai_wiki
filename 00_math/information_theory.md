@@ -187,7 +187,7 @@ for name, e in [("k1", -lr), ("k2", 0.5 * lr**2), ("k3", (r - 1) - lr)]:
 
 **What:** Alternative ways to compare distributions when KL breaks on disjoint supports: **Jensen–Shannon (JS)** symmetrizes and bounds KL via the mixture $M = \frac{1}{2}(P+Q)$; **Total Variation (TV)** measures the maximum probability gap across any event; **Wasserstein-1 ($W_1$ / Earth Mover's)** measures minimum transport cost across the ground metric.
 
-**Why/When:** JS underlies the original GAN objective (`11_generative_models/gans.md`); TV bounds distribution shift and RL advantage error (`06_rl/`); Wasserstein fixes vanishing gradients on non-overlapping manifolds (WGAN, optimal transport, generative evaluation).
+**Why/When:** JS underlies the original GAN objective (`11_generative_models/gans.md`); TV bounds distribution shift and RL advantage error ([TRPO and Proximal Policy Optimization](../06_rl/policy_gradients.md#trpo-and-proximal-policy-optimization)); Wasserstein fixes vanishing gradients on non-overlapping manifolds (WGAN, optimal transport, generative evaluation).
 
 **Key eq:** $D_{\mathrm{JS}}(P \Vert Q) = \frac{1}{2}D_{\mathrm{KL}}(P \Vert M) + \frac{1}{2}D_{\mathrm{KL}}(Q \Vert M)$ ($M = \frac{P+Q}{2}$); $\mathrm{TV}(P, Q) = \frac{1}{2}\sum_x \lvert p(x) - q(x) \rvert$; $W_1(P, Q) = \sup_{\Vert f \Vert_L \le 1} \lvert \mathbb{E}_P[f] - \mathbb{E}_Q[f] \rvert$ (1D: $\int \lvert F_P(x) - F_Q(x) \rvert\,dx$).
 
@@ -370,7 +370,7 @@ print("Outlier PPL:", round(math.exp(nll_out), 4))  # 2.2804
 
 **What:** The Fisher Information Matrix (FIM) $F(\theta)$ is the covariance of the score function $\nabla_\theta \log p_\theta(x)$—under smoothness, it equals the **expected** Hessian of the negative log-likelihood and defines the local curvature (metric tensor) of KL divergence in parameter space.
 
-**Why/When:** Sets the Cramér–Rao variance lower bound for any unbiased estimator, powers **natural gradient descent** ($F^{-1}\nabla L$) and **K-FAC** / **TRPO** trust regions (`06_rl/policy_gradients.md`), and underlies diagonal curvature approximations (EWC continual learning, Adam/AdaGrad intuition).
+**Why/When:** Sets the Cramér–Rao variance lower bound for any unbiased estimator, powers **natural gradient descent** ($F^{-1}\nabla L$) and **K-FAC** / **TRPO** trust regions ([TRPO and Proximal Policy Optimization](../06_rl/policy_gradients.md#trpo-and-proximal-policy-optimization)), and underlies diagonal curvature approximations (EWC continual learning, Adam/AdaGrad intuition).
 
 **Key eq:** $F(\theta) = \mathbb{E}_{x \sim p_\theta}\left[g g^\top\right] = -\mathbb{E}_{x \sim p_\theta}\left[\nabla_\theta^2 \log p_\theta(x)\right]$ ($g = \nabla_\theta \log p_\theta(x)$); KL expansion $D_{\mathrm{KL}}(p_\theta \Vert p_{\theta + \delta}) \approx \frac{1}{2}\delta^\top F(\theta)\delta$; Cramér–Rao $\mathrm{Cov}(\hat\theta) \succeq F(\theta)^{-1}$.
 

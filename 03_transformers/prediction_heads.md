@@ -86,7 +86,7 @@ print(round(F.cross_entropy(tok_logits.view(-1, 10), tok_y.view(-1), ignore_inde
 
 **What:** A **value head** (PPO critic) projects each hidden state to a scalar estimate $V_\phi(s_t) \in \mathbb{R}$ of expected return-to-go, trained with MSE/clipped value loss. A **reward head** (RLHF outcome/preference model) outputs a scalar quality score $r_\psi(x, y) \in \mathbb{R}$ — typically read at the final EOS token — trained with Bradley-Terry pairwise ranking loss.
 
-**Why/When:** Core components of 4-model RLHF/PPO pipelines (`07_rl_for_llms/reward_models.md`, `07_rl_for_llms/policy_optimization.md`); swap `lm_head` (`[d, V]`) for a single linear vector (`[d, 1]`).
+**Why/When:** Core components of 4-model RLHF/PPO pipelines ([Reward Model Architectures and Training Tricks](../07_rl_for_llms/reward_models.md#reward-model-architectures-and-training-tricks), [Token-Level LLM PPO and KL Penalty Variants](../07_rl_for_llms/policy_optimization.md#token-level-llm-ppo-and-kl-penalty-variants)); swap `lm_head` (`[d, V]`) for a single linear vector (`[d, 1]`).
 
 **Key eq:**
 

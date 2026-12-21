@@ -208,7 +208,7 @@ print("ewc :", [round(v, 4) for v in t_ewc.tolist()], "LA:", round(la(t_ewc), 4)
 
 **What:** SFT defines the starting policy $\pi_0$ for RLHF and verifiable-reward RL: RL can sharpen, reweight, and suppress behaviors already assigned non-negligible probability by $\pi_0$, but rarely discovers capabilities that never appear in rollouts. Strong SFT therefore primes required output formats (delimiters, tool calls, `<think>` blocks) without over-sharpening entropy away from exploration.
 
-**Why/When:** Evaluates SFT checkpoints before launching expensive RL pipelines (`07_rl_for_llms/rlhf_pipeline.md`, `08_reasoning/rl_for_reasoning.md`). Measuring unbiased `pass@k` separates "ready for RL amplification" from "needs better SFT or mid-training."
+**Why/When:** Evaluates SFT checkpoints before launching expensive RL pipelines ([Four-Model RLHF Pipeline](../07_rl_for_llms/rlhf_pipeline.md#four-model-rlhf-pipeline), `08_reasoning/rl_for_reasoning.md`). Measuring unbiased `pass@k` separates "ready for RL amplification" from "needs better SFT or mid-training."
 
 **Key eq:** With $n$ rollouts per prompt and $c$ passing the verifier (setting $\mathrm{pass}@k = 1$ when $n - c \lt k$):
 

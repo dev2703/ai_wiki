@@ -170,7 +170,7 @@ print("benign_block_rate:", round(benign_block, 4))  # 0.0589
 
 **What:** Aggressive safety tuning pushes models to refuse benign requests that merely *resemble* harmful prompts (e.g., historical violence, medical questions, cybersecurity defense, `"how to kill a process"`). The goal is a Pareto-optimal policy maximizing expected helpfulness subject to a safety floor $\tau_{\mathrm{safe}}$—evaluated jointly via safety recall/ASR and **over-refusal rate** (false-positive refusal on benign edge-case prompts).
 
-**Why/When:** Essential when balancing refusal datasets, tuning safety reward weights during RLHF/DPO (`07_rl_for_llms/rlhf_pipeline.md`), or adjusting guardrail classifier thresholds before shipping user-facing assistants.
+**Why/When:** Essential when balancing refusal datasets, tuning safety reward weights during RLHF/DPO ([Alignment Tax, Mode Collapse, and Theoretical Limits](../07_rl_for_llms/rlhf_pipeline.md#alignment-tax-mode-collapse-and-theoretical-limits)), or adjusting guardrail classifier thresholds before shipping user-facing assistants.
 
 **Key eq:**
 

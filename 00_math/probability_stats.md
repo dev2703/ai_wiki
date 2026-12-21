@@ -76,7 +76,7 @@ print(round((80+10)/120, 2), round((17+55)/120, 2))  # 0.75 vs 0.60
 
 **What:** Bayes' theorem inverts a conditional probability to update prior belief $P(\theta)$ into posterior belief $P(\theta \mid \mathcal{D})$ after observing data $\mathcal{D}$ via the likelihood $P(\mathcal{D} \mid \theta)$. The denominator $P(\mathcal{D})$ normalizes the posterior so it integrates or sums to 1.
 
-**Why/When:** Underpins Bayesian inference, conjugate updates for bandit/exploration priors (`06_rl/exploration_rewards.md`), uncertainty calibration, and the closed-form KL-regularized optimal policy in DPO/RLHF ($\pi^{\ast}(y \mid x) \propto \pi_{\mathrm{ref}}(y \mid x)\exp(r(x, y)/\beta_{\mathrm{KL}})$), which has the exact prior-times-likelihood structure.
+**Why/When:** Underpins Bayesian inference, conjugate updates for bandit/exploration priors ([Epsilon-Greedy, UCB, and Thompson Sampling](../06_rl/exploration_rewards.md#epsilon-greedy-ucb-and-thompson-sampling)), uncertainty calibration, and the closed-form KL-regularized optimal policy in DPO/RLHF ($\pi^{\ast}(y \mid x) \propto \pi_{\mathrm{ref}}(y \mid x)\exp(r(x, y)/\beta_{\mathrm{KL}})$), which has the exact prior-times-likelihood structure.
 
 **Key eq:** $P(\theta \mid \mathcal{D}) = \frac{P(\mathcal{D} \mid \theta)\,P(\theta)}{P(\mathcal{D})}$, where $P(\mathcal{D}) = \int P(\mathcal{D} \mid \theta)\,P(\theta)\,d\theta$ (or $\sum_\theta$ if discrete).
 
@@ -339,7 +339,7 @@ print(f"Wilson: [{c-h:.3f}, {c+h:.3f}]")  # [0.722, 1.000]
 
 **What:** Jensen's inequality relates the expectation of a convex (or concave) function to the function of the expectation. Concentration bounds (Markov, Chebyshev, Hoeffding, Bernstein) give non-asymptotic, finite-sample upper bounds on the probability that a random variable deviates from its mean.
 
-**Why/When:** Jensen's inequality derives the ELBO in VAEs, non-negativity of KL divergence (Gibbs' inequality), and the log-sum-exp / perplexity relationship. Concentration bounds underpin PAC generalization bounds, bandit UCB bonuses (`06_rl/exploration_rewards.md`), and distribution-free eval guarantees.
+**Why/When:** Jensen's inequality derives the ELBO in VAEs, non-negativity of KL divergence (Gibbs' inequality), and the log-sum-exp / perplexity relationship. Concentration bounds underpin PAC generalization bounds, bandit UCB bonuses ([Epsilon-Greedy, UCB, and Thompson Sampling](../06_rl/exploration_rewards.md#epsilon-greedy-ucb-and-thompson-sampling)), and distribution-free eval guarantees.
 
 **Key eq:** Convex $\varphi$: $\varphi(\mathbb{E}[X]) \le \mathbb{E}[\varphi(X)]$ (flips for concave $\varphi$); Markov ($X \ge 0$): $P(X \ge t) \le \frac{\mathbb{E}[X]}{t}$; Chebyshev: $P(\lvert X - \mu \rvert \ge t) \le \frac{\sigma^2}{t^2}$; Hoeffding (i.i.d. $X_i \in [a_i, b_i]$): $P(\lvert \bar X_N - \mu \rvert \ge \epsilon) \le 2\exp\left(-\frac{2N^2\epsilon^2}{\sum_i (b_i - a_i)^2}\right)$.
 
