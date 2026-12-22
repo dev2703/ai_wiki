@@ -332,7 +332,7 @@ print(round(1 - hb(0.1), 4), ">=", round(1 - hb(0.26), 4))  # 0.531 >= 0.1733 bi
 
 **What:** Perplexity (PPL) is the exponentiated average negative log-likelihood per token—intuitively, the effective vocabulary size (branching factor) the model is choosing uniformly among at each step. Lower is better; a uniform model over vocab size $V$ has $\mathrm{PPL} = V$.
 
-**Why/When:** Primary sanity check and scaling-law metric for language model pre-training ([Neural Scaling Laws and Chinchilla](../04_llm_training/pretraining_scaling.md#neural-scaling-laws-and-chinchilla), `09_evaluation/gen_retrieval_metrics.md`): detects broken loss masks, data leaks, or tokenizer bugs immediately, and tracks validation progress across checkpoints sharing a tokenizer.
+**Why/When:** Primary sanity check and scaling-law metric for language model pre-training ([Neural Scaling Laws and Chinchilla](../04_llm_training/pretraining_scaling.md#neural-scaling-laws-and-chinchilla), [Calibration, Perplexity, and Distribution Metrics](../09_evaluation/gen_retrieval_metrics.md#calibration-perplexity-and-distribution-metrics)): detects broken loss masks, data leaks, or tokenizer bugs immediately, and tracks validation progress across checkpoints sharing a tokenizer.
 
 **Key eq:** $\mathrm{PPL} = \exp\left(-\frac{1}{N}\sum_{t=1}^N \ln p_\theta(x_t \mid x_{\lt t})\right) = \exp\left(H_{\mathrm{nats}}(P, Q_\theta)\right) = 2^{H_{\mathrm{bits}}(P, Q_\theta)}$.
 

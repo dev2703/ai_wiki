@@ -99,7 +99,7 @@ print(((ids != PAD).sum(1) - 1).tolist())  # [2, 4]
 
 **What:** An outcome reward model (ORM) predicts from the finished solution whether the final answer is correct. A process reward model (PRM) scores every reasoning step given the steps before it, then reduces the step scores to one number. PRMs localize errors, at the price of step labels that are costly or noisy.
 
-**Why/When:** Reranking and step-level search on math and code, and dense rewards for long reasoning. Best-of-N selection itself is covered in `08_reasoning/test_time_scaling.md`.
+**Why/When:** Reranking and step-level search on math and code, and dense rewards for long reasoning. Best-of-N selection itself is covered in [Best-of-N Sampling and Majority Voting](../08_reasoning/test_time_scaling.md#best-of-n-sampling-and-majority-voting).
 
 **Key eq:** Steps $s_{1:K}$, step score $p_k$, step-correctness indicator $c_k$, final answer $a$, gold answer $a^\ast$, and answers $a_1, \dots, a_N$ reached by $N$ completions sampled from step $k$:
 
@@ -241,7 +241,7 @@ print(round(pl_nll(r[:2]).item(), 4), round(-torch.nn.functional.logsigmoid(r[0]
 
 **What:** Optimizing hard against a proxy reward first raises true quality, then lowers it while the proxy keeps climbing. Gao et al. fit the true ("gold") reward as a function of distance from the initial policy, $d = \sqrt{D_{\mathrm{KL}}(\pi \Vert \pi_{\mathrm{init}})}$, with one curve for best-of-n and another for RL.
 
-**Why/When:** Choosing a KL budget, a best-of-n size or an early-stopping point, and explaining why a rising reward curve comes with worse human evaluations.
+**Why/When:** Choosing a KL budget, a best-of-n size or an early-stopping point, and explaining why a rising reward curve comes with worse human evaluations. The Best-of-N KL formula is exact when no ties occur among the $n$ samples (duplicates included) and is an upper bound otherwise.
 
 **Key eq:** Fitted coefficients $\alpha_{\mathrm{RM}}, \beta_{\mathrm{RM}}$ (one pair per method; unrelated to the learning rate or to $\beta_{\mathrm{KL}}$):
 
@@ -263,7 +263,7 @@ rl = lambda d: d * (a_rl - b_rl * math.log(d))
 d1, d2 = a_bon / (2 * b_bon), math.exp(a_rl / b_rl - 1)       # stationary points
 print(d1, d1 ** 2, bon(d1), bon(2 * d1))  # 2.0 4.0 1.0 0.0
 print(round(d2, 3), round(d2 ** 2, 3), round(rl(d2), 3))  # 2.718 7.389 1.359
-kl_bon = lambda n: math.log(n) - (n - 1) / n                  # exact KL of best-of-n, in nats
+kl_bon = lambda n: math.log(n) - (n - 1) / n                  # exact KL of best-of-n without ties, in nats
 print([round(kl_bon(n), 3) for n in (1, 4, 16, 64, 1024)])  # [0.0, 0.636, 1.835, 3.175, 5.932]
 print(next(n for n in range(1, 10**6) if kl_bon(n) >= d1 ** 2))  # 148
 ```
@@ -274,7 +274,7 @@ print(next(n for n in range(1, 10**6) if kl_bon(n) >= d1 ** 2))  # 148
 - **$d$ is the square root of the KL:** in the toy example the peak sits at $d = 2$, which is 4 nats, not 2. Plotting against raw KL changes the shape of the curve.
 - **Past the peak you give everything back:** the best-of-n curve returns to 0 at $2 d^\ast$ (here $d = 4$, 16 nats), and beyond that the policy is worse than where it started.
 - **The proxy curve does not show the peak:** proxy reward keeps rising while gold falls, so training reward alone cannot tell you when to stop. Track an independent judge, human samples or a held-out RM.
-- **Best-of-n drifts slowly:** its KL is only `3.175` nats at $n = 64$ and `5.932` at $n = 1024$. Reaching 4 nats takes $n = 148$. RL has no such logarithmic brake, so watch its KL directly.
+- **Best-of-n drifts slowly:** its KL is only `3.175` nats at $n = 64$ and `5.932` at $n = 1024$. Reaching 4 nats takes $n = 148$. Exact when no ties occur among the $n$ samples (duplicates included); otherwise an upper bound, and a pass/fail verifier saturates at $\ln(1/p)$ (see [Best-of-N Sampling and Majority Voting](../08_reasoning/test_time_scaling.md#best-of-n-sampling-and-majority-voting)). RL has no such logarithmic brake, so watch its KL directly.
 - **KL is not a common currency:** at equal KL, RL both optimizes and overoptimizes more slowly than best-of-n. Do not compare methods at matched KL and conclude that one is safer.
 - **A KL penalty may act like early stopping:** in Gao et al. it did not measurably improve the gold-vs-KL frontier, although they note this could be hyperparameter-sensitive. It limits how far you go rather than fixing the RM.
 - **More RM data first:** below roughly 2,000 comparisons their RMs stayed close to chance. Beyond that, more data and more RM parameters both improved peak gold reward, while policy size had only a weak effect.
@@ -282,4 +282,4 @@ print(next(n for n in range(1, 10**6) if kl_bon(n) >= d1 ** 2))  # 148
 - **Code edge case:** $d \log d \to 0$ as $d \to 0$, but `d * math.log(d)` raises at `d = 0`. Special-case the starting point.
 - **Refresh the RM on-policy:** its errors concentrate where the policy has moved. Label fresh samples from the current policy and retrain; ensembles help only against errors the members do not share.
 
-**See:** [KL-Regularized Objective and Optimal Policy](rlhf_pipeline.md#kl-regularized-objective-and-optimal-policy) · [Reward Hacking and Specification Gaming](../06_rl/exploration_rewards.md#reward-hacking-and-specification-gaming) · [KL Divergence](../00_math/information_theory.md#kl-divergence) · [Sampling Diversity and Best-of-N Link](../04_llm_training/decoding.md#sampling-diversity-and-best-of-n-link) · **Learn more:** [Scaling Laws for Reward Model Overoptimization](https://arxiv.org/abs/2210.10760) · [Goodhart's law](https://en.wikipedia.org/wiki/Goodhart%27s_law)
+**See:** [KL-Regularized Objective and Optimal Policy](rlhf_pipeline.md#kl-regularized-objective-and-optimal-policy) · [Reward Hacking and Specification Gaming](../06_rl/exploration_rewards.md#reward-hacking-and-specification-gaming) · [KL Divergence](../00_math/information_theory.md#kl-divergence) · [Sampling Diversity and Best-of-N Link](../04_llm_training/decoding.md#sampling-diversity-and-best-of-n-link) · [Best-of-N Sampling and Majority Voting](../08_reasoning/test_time_scaling.md#best-of-n-sampling-and-majority-voting) · **Learn more:** [Scaling Laws for Reward Model Overoptimization](https://arxiv.org/abs/2210.10760) · [Goodhart's law](https://en.wikipedia.org/wiki/Goodhart%27s_law)

@@ -303,7 +303,7 @@ print("log-ratio:", round(math.exp(-1000.0 - (-999.5)), 4))  # 0.6065 (not 0/0!)
 
 **What:** The Law of Large Numbers (LLN) guarantees that the sample mean $\bar X_N$ converges to $\mu$ as $N \to \infty$ (given finite mean). The Central Limit Theorem (CLT) states that $\sqrt{N}(\bar X_N - \mu)/\sigma$ approaches $\mathcal{N}(0, 1)$ (given finite variance), yielding approximate confidence intervals (CIs).
 
-**Why/When:** Sets benchmark sample sizes in LLM evaluation (`09_evaluation/eval_design.md`), quantifies uncertainty on win-rates and pass@k, drives minibatch gradient-noise intuition, and explains why small A/B tests routinely produce false positives.
+**Why/When:** Sets benchmark sample sizes in LLM evaluation ([Statistical Power, Sample Sizing, and Confidence Intervals](../09_evaluation/eval_design.md#statistical-power-sample-sizing-and-confidence-intervals)), quantifies uncertainty on win-rates and pass@k, drives minibatch gradient-noise intuition, and explains why small A/B tests routinely produce false positives.
 
 **Key eq:** $\bar X_N \xrightarrow{p} \mu$ (WLLN); $\frac{\bar X_N - \mu}{\sigma / \sqrt{N}} \xrightarrow{d} \mathcal{N}(0, 1)$ (CLT); 95% Wald CI: $\bar X_N \pm 1.96\,\hat\sigma/\sqrt{N}$ (for binary $p$, $\hat\sigma = \sqrt{\hat p(1-\hat p)}$).
 

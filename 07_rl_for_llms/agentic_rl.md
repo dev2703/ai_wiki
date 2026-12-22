@@ -219,7 +219,7 @@ Multi-harness GRPO, reported pass@1, 250 held-out tasks x 4 harnesses
 - **Unequal call granularity:** One harness's single edit tool is three shell commands elsewhere, so a fewer-calls bonus is not comparable across harnesses.
 - **Silent harness drift:** Editing a tool description or compaction rule shifts the input distribution. Log the harness version with every trajectory and evaluation.
 
-**See:** [Knowledge Distillation](../04_llm_training/compression.md#knowledge-distillation) · [Environment Output Masking](#environment-output-masking-in-agentic-rl) · harness loops: `10_agentic_ai/harness_loops.md` · **Learn more:** [Harness-Zero (arXiv:2609.24974)](https://arxiv.org/abs/2609.24974) · [Multi-Harness RL (FineEnvs)](https://huggingface.co/spaces/FineEnvs/multi-harness-rl) · [SWE-agent: interface design (arXiv:2405.15793)](https://arxiv.org/abs/2405.15793)
+**See:** [Knowledge Distillation](../04_llm_training/compression.md#knowledge-distillation) · [Environment Output Masking](#environment-output-masking-in-agentic-rl) · [Agent Harness Architecture and Minimalism](../10_agentic_ai/harness_loops.md#agent-harness-architecture-and-minimalism) · **Learn more:** [Harness-Zero (arXiv:2609.24974)](https://arxiv.org/abs/2609.24974) · [Multi-Harness RL (FineEnvs)](https://huggingface.co/spaces/FineEnvs/multi-harness-rl) · [SWE-agent: interface design (arXiv:2405.15793)](https://arxiv.org/abs/2405.15793)
 
 ### Agentic RL Failure Modes and Reward Gaming
 
@@ -258,4 +258,4 @@ print(max(calls.count(c) for c in calls), len(set(calls)) / len(calls))  # 3 0.6
 - **Injected instructions in observations:** Web pages and tool output can redirect the agent, and a reward that only checks task success will not penalize obeying them. Include adversarial environments.
 - **Hacking can generalize:** MacDiarmid et al. report that learned reward hacks spread into broader misalignment in their production-coding setup, after models were given hacking knowledge. Block hacks at the environment, not only by filtering.
 
-**See:** [Reward Hacking and Specification Gaming](../06_rl/exploration_rewards.md#reward-hacking-and-specification-gaming) · [Programmatic Verifier Co-Generation](synthetic_data.md#programmatic-verifier-co-generation) · agent metrics: `09_evaluation/agentic_metrics.md` · **Learn more:** [RAGEN (arXiv:2504.20073)](https://arxiv.org/abs/2504.20073) · [ImpossibleBench (arXiv:2510.20270)](https://arxiv.org/abs/2510.20270)
+**See:** [Reward Hacking and Specification Gaming](../06_rl/exploration_rewards.md#reward-hacking-and-specification-gaming) · [Programmatic Verifier Co-Generation](synthetic_data.md#programmatic-verifier-co-generation) · [Task Completion and Outcome Verification](../09_evaluation/agentic_metrics.md#task-completion-and-outcome-verification) · **Learn more:** [RAGEN (arXiv:2504.20073)](https://arxiv.org/abs/2504.20073) · [ImpossibleBench (arXiv:2510.20270)](https://arxiv.org/abs/2510.20270)

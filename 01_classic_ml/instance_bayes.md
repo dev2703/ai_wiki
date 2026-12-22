@@ -7,7 +7,7 @@
 
 **What:** $k$-nearest neighbors (kNN) is a nonparametric, lazy learner that stores the entire training set and predicts a query's label from the $k$ closest points under a distance metric (majority/weighted vote for classification, mean/weighted mean for regression). Small $k$ yields jagged low-bias, high-variance boundaries; large $k$ smooths toward the global prior.
 
-**Why/When:** Simple baseline for low-dimensional smooth decision surfaces, recommender item-item lookup, anomaly scoring, imputation (`KNNImputer`), and embedding retrieval (`09_evaluation/` / `10_agentic_ai/`). Virtually zero training time, expensive query time without approximate nearest-neighbor indexes.
+**Why/When:** Simple baseline for low-dimensional smooth decision surfaces, recommender item-item lookup, anomaly scoring, imputation (`KNNImputer`), and embedding retrieval ([Ranking and Retrieval Metrics](../09_evaluation/gen_retrieval_metrics.md#ranking-and-retrieval-metrics) / [Dense, Sparse, and Hybrid Retrieval](../10_agentic_ai/rag.md#dense-sparse-and-hybrid-retrieval)). Virtually zero training time, expensive query time without approximate nearest-neighbor indexes.
 
 **Key eq:** With neighbor set $\mathcal{N}_k(x)$ and weights $w_i = 1$ (`uniform`) or $w_i = 1 / d(x, x_i)$ (`distance`):
 

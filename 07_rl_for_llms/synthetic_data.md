@@ -40,7 +40,7 @@ print(fails["minus"], fails["times"])  # [(2, 2), (1, 3)] [(1, 3)]
 - **No provenance:** Without generator version, seed, verifier and audit status per task, a regression or reward hack cannot be traced to its source.
 - **Mined data carries obligations:** Repositories and user traces bring licenses, secrets and personal data; filter before they become training tokens.
 
-**See:** [Programmatic Verifier Co-Generation](#programmatic-verifier-co-generation) · [Sandboxed Execution Environments](agentic_rl.md#sandboxed-execution-environments-and-determinism) · environment suites: `10_agentic_ai/environments_benchmarks.md` · **Learn more:** [Self-Instruct (arXiv:2212.10560)](https://arxiv.org/abs/2212.10560)
+**See:** [Programmatic Verifier Co-Generation](#programmatic-verifier-co-generation) · [Sandboxed Execution Environments](agentic_rl.md#sandboxed-execution-environments-and-determinism) · [Agentic Environment Design and OpenEnv Interfaces](../10_agentic_ai/environments_benchmarks.md#agentic-environment-design-and-openenv-interfaces) · **Learn more:** [Self-Instruct (arXiv:2212.10560)](https://arxiv.org/abs/2212.10560)
 
 ### Programmatic Verifier Co-Generation
 
@@ -128,7 +128,7 @@ print((keep_one / keep_one.sum()).round(3).tolist())  # [0.39, 0.388, 0.222, 0.0
 - **Successful trajectories include bad turns:** Filtered SFT on agent runs also imitates dead ends and redundant calls inside them. Mask or trim turns when you can judge them.
 - **Name collision:** This filter is not the token-level rejection sampling of speculative decoding, which exactly preserves the target distribution; verifier filtering deliberately changes it.
 
-**See:** [SFT as RL Ceiling](../04_llm_training/sft.md#sft-as-rl-ceiling-and-format-priming) · teacher-generated traces: [Knowledge Distillation](../04_llm_training/compression.md#knowledge-distillation) · best-of-N: `08_reasoning/test_time_scaling.md` · **Learn more:** [STaR (arXiv:2203.14465)](https://arxiv.org/abs/2203.14465) · [ReST (arXiv:2308.08998)](https://arxiv.org/abs/2308.08998) · [ReST-EM (arXiv:2312.06585)](https://arxiv.org/abs/2312.06585)
+**See:** [SFT as RL Ceiling](../04_llm_training/sft.md#sft-as-rl-ceiling-and-format-priming) · teacher-generated traces: [Knowledge Distillation](../04_llm_training/compression.md#knowledge-distillation) · [Best-of-N Sampling and Majority Voting](../08_reasoning/test_time_scaling.md#best-of-n-sampling-and-majority-voting) · **Learn more:** [STaR (arXiv:2203.14465)](https://arxiv.org/abs/2203.14465) · [ReST (arXiv:2308.08998)](https://arxiv.org/abs/2308.08998) · [ReST-EM (arXiv:2312.06585)](https://arxiv.org/abs/2312.06585)
 
 ### Difficulty Calibration and Failure-Driven Curricula
 

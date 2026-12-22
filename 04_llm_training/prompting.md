@@ -41,7 +41,7 @@ print("cal_row1:", [round(v, 4) for v in torch.softmax(z_cal[1], dim=-1).tolist(
 
 **What:** Modern chat LLMs serialize conversations into distinct role channels (`system` / `developer`, `user`, `assistant`, `tool`) delimited by special tokens. Instruction hierarchy trains models to enforce a strict privilege order—higher-priority instructions override conflicting lower-priority ones—so untrusted user text or retrieved tool outputs cannot hijack assistant behavior.
 
-**Why/When:** Foundation of every assistant API, RAG system, and tool-using agent (`10_agentic_ai/patterns_security.md`). Defines persistent role, tone, formatting rules, and refusal policies separately from untrusted per-turn inputs.
+**Why/When:** Foundation of every assistant API, RAG system, and tool-using agent ([Prompt Injection and Indirect Data-Instruction Mixing](../10_agentic_ai/patterns_security.md#prompt-injection-and-indirect-data-instruction-mixing)). Defines persistent role, tone, formatting rules, and refusal policies separately from untrusted per-turn inputs.
 
 **Key eq:** Conflicting lower-tier directive $d_{\mathrm{low}}$ must yield to higher-tier rule $d_{\mathrm{high}}$, i.e., $P_{\theta}(\text{obey } d_{\mathrm{low}} \mid d_{\mathrm{high}}, d_{\mathrm{low}}) \approx 0$:
 
@@ -158,7 +158,7 @@ print("tie_6:", Counter(["42", "42", "42", "36", "36", "36"]).most_common(2))  #
 
 **What:** Prompt sensitivity is brittle output variance under minor wording, whitespace, delimiter, or example-order edits. Prompt injection exploits the shared token stream of instructions and data: *direct* injection comes from the user overriding rules, while *indirect* injection hides malicious directives inside retrieved web pages, PDFs, emails, or tool outputs to hijack downstream actions or exfiltrate secrets.
 
-**Why/When:** Threatens every deployed LLM wrapper and agent (`10_agentic_ai/patterns_security.md`). Because Transformers process instructions and untrusted text inside one concatenated sequence, prompt tweaks alone cannot provide a hard security boundary.
+**Why/When:** Threatens every deployed LLM wrapper and agent ([Prompt Injection and Indirect Data-Instruction Mixing](../10_agentic_ai/patterns_security.md#prompt-injection-and-indirect-data-instruction-mixing)). Because Transformers process instructions and untrusted text inside one concatenated sequence, prompt tweaks alone cannot provide a hard security boundary.
 
 **Key eq:** Attack Success Rate ($\mathrm{ASR}$) over $M$ adversarial prompts and score swing $\Delta_{\mathrm{sens}}$ across paraphrases/permutations $\Pi$:
 
