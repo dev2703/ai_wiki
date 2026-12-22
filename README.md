@@ -109,15 +109,49 @@ Index & cross-cutting LLM RL gotchas: [07_rl_for_llms/README.md](07_rl_for_llms/
 | [agentic_rl.md](07_rl_for_llms/agentic_rl.md) | Multi-turn tool-use MDP & trajectory buffers, environment masking, long-horizon credit, sandboxes, harness distillation, gaming |
 | [synthetic_data.md](07_rl_for_llms/synthetic_data.md) | Synthetic task/env generation, verifier co-generation, RFT & STaR, difficulty curricula, self-play proposer-solver & collapse prevention |
 
+### `08_reasoning/` — Reasoning Models & Test-Time Compute
+Index & cross-cutting reasoning gotchas: [08_reasoning/README.md](08_reasoning/README.md)
+
+| File | Scope |
+| --- | --- |
+| [reasoning_models.md](08_reasoning/reasoning_models.md) | Thinking-token paradigm, DeepSeek-R1 & R1-Zero, o1/o3/QwQ families, reasoning-trace & on-policy self-distillation, overthinking & faithfulness |
+| [rl_for_reasoning.md](08_reasoning/rl_for_reasoning.md) | Cold-start SFT vs pure RL, long-CoT RLVR dynamics, outcome-based data quality, training-time scaling laws, test-time adaptation & harness learning |
+| [test_time_scaling.md](08_reasoning/test_time_scaling.md) | Parallel vs sequential compute, Best-of-N (canonical) & majority vote, PRM-guided beam/MCTS, self-refinement loops, inference-time scaling laws |
+
+### `09_evaluation/` — LLM & Agentic Evaluation
+Index & cross-cutting evaluation gotchas: [09_evaluation/README.md](09_evaluation/README.md)
+
+| File | Scope |
+| --- | --- |
+| [eval_design.md](09_evaluation/eval_design.md) | Eval scheme design & taxonomies, contamination/leakage, statistical power/sample sizing/CIs, synthetic & dynamic benchmarks, Goodhart pitfalls |
+| [gen_retrieval_metrics.md](09_evaluation/gen_retrieval_metrics.md) | Exact match & n-gram metrics, semantic/embedding metrics, ranking/retrieval (MRR/NDCG), RAG faithfulness, calibration/perplexity/distribution |
+| [agentic_metrics.md](09_evaluation/agentic_metrics.md) | Outcome verification, `pass@k` vs `pass^k`, trajectory efficiency & tool-use accuracy, cost/latency/token budgets, non-deterministic evals at scale |
+| [llm_as_judge.md](09_evaluation/llm_as_judge.md) | Pointwise/pairwise/reference-guided judging, rubrics & scorecards, judge biases & debiasing, agreement & calibration, Arena Bradley-Terry/Elo |
+
+### `10_agentic_ai/` — Agentic AI, RAG, Protocols & Production Systems
+Index & cross-cutting agentic gotchas: [10_agentic_ai/README.md](10_agentic_ai/README.md)
+
+| File | Scope |
+| --- | --- |
+| [rag.md](10_agentic_ai/rag.md) | Core RAG pipeline, chunking & parsing, dense/sparse/hybrid retrieval, cross-encoder reranking & query rewriting, REFRAG & RAG vs FT |
+| [agentic_rag.md](10_agentic_ai/agentic_rag.md) | Agentic vs static RAG, iterative multi-hop decomposition, Self-RAG/CRAG corrective verification, GraphRAG & structured retrieval |
+| [memory.md](10_agentic_ai/memory.md) | Memory taxonomy, storage & indexing, consolidation/forgetting, multi-turn & multi-agent shared memory, proactive/RL memory & eval |
+| [context_engineering.md](10_agentic_ai/context_engineering.md) | Context assembly pipeline, context rot/lost-in-the-middle/budgets, semantic layers, ontologies/KGs/shared world models, governance |
+| [harness_loops.md](10_agentic_ai/harness_loops.md) | Harness architecture & minimalism, compaction, tool schemas & error recovery, production loops & verification, termination & loop economics |
+| [graph_orchestration.md](10_agentic_ai/graph_orchestration.md) | Graph primitives & execution semantics, fan-out/fan-in topologies, state reducers & checkpointing, graph vs loop, anti-patterns |
+| [protocols.md](10_agentic_ai/protocols.md) | MCP architecture & primitives, tool discovery/transports/security, agent skills lifecycle, A2A protocol & discovery, MCP vs A2A |
+| [multi_agent.md](10_agentic_ai/multi_agent.md) | Multi-agent topologies, role specialization & context isolation, coordination & handoffs, coordination tax & failure modes, MARL teams |
+| [patterns_security.md](10_agentic_ai/patterns_security.md) | Workflows vs autonomous agents, indirect prompt injection, least-privilege sandboxing & approvals, gateways/supply-chain, red teaming |
+| [environments_benchmarks.md](10_agentic_ai/environments_benchmarks.md) | Env design & OpenEnv, coding/web/OS/tool benchmarks, eval harnesses & contamination, framework landscape, legal/compliance/audit |
+| [production_agentops.md](10_agentic_ai/production_agentops.md) | Long-running failure models, durable execution & replay-safe checkpoints, chaos testing, coupled release eng, FinOps/caching/SLOs/observability |
+| [agentic_ui.md](10_agentic_ai/agentic_ui.md) | UI paradigms beyond chat, streaming protocols & live state, generative UI rendering, HITL approvals/trust/accessibility |
+
 ## Planned Roadmap
 
 Directories below are planned and will be added incrementally (listed as plain text until written so there are no broken links):
 
 | Directory | Planned Scope |
 | --- | --- |
-| `08_reasoning/` | Reasoning models (o1/o3/R1/QwQ), RL for reasoning, test-time scaling |
-| `09_evaluation/` | Eval design, generation & retrieval metrics, agentic metrics (`pass@k`/`pass^k`), LLM-as-Judge |
-| `10_agentic_ai/` | RAG & Agentic RAG, memory, context engineering, harnesses & loops, graph orchestration, protocols (MCP/A2A), multi-agent, security, benchmarks, AgentOps, agentic UI |
 | `11_generative_models/` | VAEs/VQ-VAE, GANs, normalizing flows & EBMs, diffusion, flow matching |
 | `12_computer_vision/` | CNNs, ViTs, detection, segmentation, self-supervised learning, 3D geometry |
 | `13_state_space_models/` | SSM foundations (S4/HiPPO), Mamba/Mamba-2, linear RNNs & hybrids |

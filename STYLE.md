@@ -42,7 +42,7 @@ File header (2 lines max, then straight into the first card):
 - **Example:** exactly one fenced block of ≤12 lines with concrete numbers, tensor shapes or runnable code. **Run every number through Python before committing.** Do not restate the definition with symbols.
 - **Gotchas & Edge Cases:** at least 3 bullets, aim for 5–8+, **no upper length cap**. Each bullet starts with a bold trap name and states the concrete failure plus the fix. Cover degenerate inputs, sign/base/shape conventions, dtype/precision, library defaults, and the ways the concept gets misused in ML practice.
 - **See / Learn more:** dense internal links to built files only (relative path + exact GitHub slug). External links must pass `python3 scripts/lint_wiki.py --check-urls`. Prefer official docs, original project pages, Distill, Lil'Log, and stable university course notes.
-- **Unbuilt directories** (`08_reasoning/` … `99_cheatsheets/`) are referenced as inline code, e.g. `08_reasoning/test_time_scaling.md`, never as Markdown links, until the file exists.
+- **Unbuilt directories** (`11_generative_models/` … `99_cheatsheets/`) are referenced as inline code, e.g. `11_generative_models/diffusion.md`, never as Markdown links, until the file exists.
 - **Banned filler** (linted, case-insensitive): `In this section`, `It is important to note`, `Essentially`, `Let's explore`. Cut the phrase; the sentence almost always survives without it.
 - **Canonical names:** card headings are short, stable, Title Case nouns without math, code or emoji. Anchors are derived from them, so renaming a heading breaks inbound links.
 
@@ -218,7 +218,7 @@ The same symbol means different things across subfields. Every card **names the 
 - **Silent rounding mismatches:** prose saying `0.67` while the code prints `0.665` reads as an error. Copy printed values or state the rounding.
 - **Duplicate canonical cards:** before writing a card, check the [Canonical-Home Anti-Duplication Table](#canonical-home-anti-duplication-table). A non-home file gets a one-line pointer in **See**, not a second full card.
 - **Dead external URLs:** many sites return 403 to scripts, move docs, or go behind logins. Run `--check-urls`, prefer stable official docs, and never cite a URL you have not fetched.
-- **Links to unbuilt directories:** a Markdown link to `08_reasoning/test_time_scaling.md` before it exists is a 404. Use inline code until the file lands, then convert all mentions in one pass.
+- **Links to unbuilt directories:** a Markdown link to `11_generative_models/diffusion.md` before it exists is a 404. Use inline code until the file lands, then convert all mentions in one pass.
 - **Anchor mismatches between parallel writers:** agent A links `#kl-divergence` while agent B titles the card `KL-Divergence (Relative Entropy)`. Locked H3 names in the manifest below are the contract; do not rename them without updating every inbound link.
 - **Git staging races:** `git add -A` or `git commit -a` sweeps up other agents' work in progress. Stage explicit paths only (`git add 00_math/linear_algebra.md`), and review `git diff --cached` before committing.
 - **Concurrent edits to shared files:** README.md, STYLE.md and index files are edited by one owner at a time. Others propose changes rather than overwrite them.
@@ -334,13 +334,38 @@ Resulting slugs, for example: `rank-span-and-null-space`, `forward-vs-reverse-mo
 - `07_rl_for_llms/agentic_rl.md`: `Multi-Turn Tool-Use MDP and Trajectory Buffers` · `Environment Output Masking in Agentic RL` · `Long-Horizon Credit Assignment and Step Rewards` · `Sandboxed Execution Environments and Determinism` · `Harness Distillation and Multi-Harness RL` · `Agentic RL Failure Modes and Reward Gaming`
 - `07_rl_for_llms/synthetic_data.md`: `Synthetic Task and Environment Generation` · `Programmatic Verifier Co-Generation` · `Rejection Sampling Fine-Tuning and STaR` · `Difficulty Calibration and Failure-Driven Curricula` · `Self-Play Proposer-Solver Loops and Collapse Prevention`
 
+**`08_reasoning/` — ACTIVE NOW.** Files `README.md` (module index) plus three topic files with **locked H3 card names**:
+
+- `08_reasoning/reasoning_models.md`: `Reasoning Model Paradigm and Thinking Tokens` · `DeepSeek R1 and R1-Zero Training Pipeline` · `OpenAI o1, o3, and QwQ Families` · `Reasoning-Trace Distillation and On-Policy Self-Distillation` · `Overthinking, Faithfulness, and Reasoning Failure Modes`
+- `08_reasoning/rl_for_reasoning.md`: `Cold-Start SFT vs Pure RL Emergence` · `Long-CoT RLVR Training Dynamics` · `Data Quality and Outcome-Based Reasoning RL` · `Training-Time Reasoning Scaling Laws` · `Test-Time Adaptation and Harness Learning`
+- `08_reasoning/test_time_scaling.md`: `Parallel vs Sequential Test-Time Compute` · `Best-of-N Sampling and Majority Voting` · `PRM-Guided Beam Search and MCTS` · `Iterative Self-Refinement and Verifier Loops` · `Inference-Time Compute Scaling Laws and Allocation`
+
+**`09_evaluation/` — ACTIVE NOW.** Files `README.md` (module index) plus four topic files with **locked H3 card names**:
+
+- `09_evaluation/eval_design.md`: `Evaluation Scheme Design and Capability Taxonomies` · `Benchmark Contamination and Data Leakage` · `Statistical Power, Sample Sizing, and Confidence Intervals` · `Synthetic Evaluation Data and Dynamic Benchmarks` · `Evaluation Pitfalls and Goodhart Failure Modes`
+- `09_evaluation/gen_retrieval_metrics.md`: `Exact Match, Normalization, and N-Gram Metrics` · `Semantic Similarity and Embedding Metrics` · `Ranking and Retrieval Metrics` · `RAG Evaluation and Faithfulness Metrics` · `Calibration, Perplexity, and Distribution Metrics`
+- `09_evaluation/agentic_metrics.md`: `Task Completion and Outcome Verification` · `Pass@k vs Pass^k Reliability Metrics` · `Trajectory Efficiency and Tool-Use Accuracy` · `Cost, Latency, and Token-Budget Metrics` · `Evaluating Non-Deterministic Agents at Scale`
+- `09_evaluation/llm_as_judge.md`: `Pointwise, Pairwise, and Reference-Guided Judging` · `Rubric Design and Structured Scorecards` · `Judge Biases and Debiasing Protocols` · `Inter-Rater Agreement and Judge Calibration` · `Arena Leaderboards and Bradley-Terry Elo Ratings`
+
+**`10_agentic_ai/` — ACTIVE NOW.** Files `README.md` (module index) plus twelve topic files with **locked H3 card names**:
+
+- `10_agentic_ai/rag.md`: `Core RAG Architecture and Failure Points` · `Chunking Strategies and Document Parsing` · `Dense, Sparse, and Hybrid Retrieval` · `Cross-Encoder Reranking and Query Rewriting` · `Efficient RAG Decoding and RAG vs Fine-Tuning`
+- `10_agentic_ai/agentic_rag.md`: `Agentic RAG vs Static Retrieval Pipelines` · `Iterative Multi-Hop Retrieval and Decomposition` · `Self-RAG, CRAG, and Corrective Verification` · `GraphRAG and Structured Knowledge Retrieval`
+- `10_agentic_ai/memory.md`: `Taxonomy of Agentic Memory` · `Memory Storage Architectures and Indexing` · `Memory Operations and Consolidation` · `Multi-Turn and Multi-Agent Shared Memory` · `Proactive Memory, RL-Trained Memory, and Evaluation`
+- `10_agentic_ai/context_engineering.md`: `Context Assembly as an Engineered Pipeline` · `Context Rot, Lost-in-the-Middle, and Token Budgets` · `Semantic Layers and Governed Enterprise Metrics` · `Ontologies, Knowledge Graphs, and Shared World Models` · `Context Quality Governance and Anti-Patterns`
+- `10_agentic_ai/harness_loops.md`: `Agent Harness Architecture and Minimalism` · `Context Window Management and Compaction` · `Tool Integration, Schemas, and Error Recovery` · `Production Agent Loops and Verification Engineering` · `Termination Engineering, Escalation, and Loop Economics`
+- `10_agentic_ai/graph_orchestration.md`: `Graph Primitives and Execution Semantics` · `Core Graph Topologies and Fan-Out Fan-In` · `Graph State Management, Reducers, and Checkpointing` · `Graph Engineering vs Loop Engineering` · `Graph Failure Modes and Anti-Patterns`
+- `10_agentic_ai/protocols.md`: `Model Context Protocol Architecture and Primitives` · `MCP Tool Discovery, Transports, and Security` · `Agent Skills Architecture and Lifecycle` · `Agent-to-Agent Protocol and Discovery` · `MCP vs A2A Composition and Interoperability`
+- `10_agentic_ai/multi_agent.md`: `Multi-Agent Architectures and Topologies` · `Role Specialization and Context Isolation` · `Coordination Mechanisms and Handoff Protocols` · `Multi-Agent Failure Modes and Coordination Tax` · `Multi-Agent RL and Process-Centric Teams`
+- `10_agentic_ai/patterns_security.md`: `Deterministic Workflows vs Autonomous Agent Patterns` · `Prompt Injection and Indirect Data-Instruction Mixing` · `Least-Privilege Tool Sandboxing and Human Approvals` · `Agent Gateways, Guardrails, and Supply-Chain Risks` · `Adversarial Red Teaming for Tool-Using Agents`
+- `10_agentic_ai/environments_benchmarks.md`: `Agentic Environment Design and OpenEnv Interfaces` · `Coding, Web, OS, and Tool-Use Benchmarks` · `Evaluation Harnesses and Contamination Controls` · `Agent Framework Landscape and Tradeoffs` · `Legal, Compliance, and Audit Trails for Agents`
+- `10_agentic_ai/production_agentops.md`: `Failure Models of Long-Running Agents` · `Durable Execution and Replay-Safe Checkpointing` · `Chaos Engineering and Fault Injection for Agents` · `Release Engineering for Coupled Agent Changes` · `Agent FinOps, Caching, SLOs, and Observability`
+- `10_agentic_ai/agentic_ui.md`: `Agentic UI Paradigms Beyond Chat` · `Streaming Protocols and Real-Time Execution State` · `Generative UI and Structured Component Rendering` · `Human-in-the-Loop Approvals, Trust, and Accessibility`
+
 **Planned (not yet built):**
 
 | Directory | Files |
 | --- | --- |
-| `08_reasoning/` | `reasoning_models.md`, `rl_for_reasoning.md`, `test_time_scaling.md` |
-| `09_evaluation/` | `eval_design.md`, `gen_retrieval_metrics.md`, `agentic_metrics.md`, `llm_as_judge.md` |
-| `10_agentic_ai/` | `rag.md`, `agentic_rag.md`, `memory.md`, `context_engineering.md`, `harness_loops.md`, `graph_orchestration.md`, `protocols.md`, `multi_agent.md`, `patterns_security.md`, `environments_benchmarks.md`, `production_agentops.md`, `agentic_ui.md` |
 | `11_generative_models/` | `autoencoders_vae.md`, `gans.md`, `flows_ebms.md`, `diffusion.md`, `flow_matching.md` |
 | `12_computer_vision/` | `cnns.md`, `vision_transformers.md`, `detection.md`, `segmentation.md`, `self_supervised.md`, `geometry_3d.md` |
 | `13_state_space_models/` | `ssm_foundations.md`, `mamba.md`, `linear_rnns_hybrids.md` |
