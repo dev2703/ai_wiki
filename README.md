@@ -146,15 +146,44 @@ Index & cross-cutting agentic gotchas: [10_agentic_ai/README.md](10_agentic_ai/R
 | [production_agentops.md](10_agentic_ai/production_agentops.md) | Long-running failure models, durable execution & replay-safe checkpoints, chaos testing, coupled release eng, FinOps/caching/SLOs/observability |
 | [agentic_ui.md](10_agentic_ai/agentic_ui.md) | UI paradigms beyond chat, streaming protocols & live state, generative UI rendering, HITL approvals/trust/accessibility |
 
+### `11_generative_models/` — Generative Models
+Index & cross-cutting generative gotchas: [11_generative_models/README.md](11_generative_models/README.md)
+
+| File | Scope |
+| --- | --- |
+| [autoencoders_vae.md](11_generative_models/autoencoders_vae.md) | Autoencoders, VAEs & ELBO, reparameterization & posterior collapse, beta-VAE, VQ-VAE & codebook collapse, latent spaces |
+| [gans.md](11_generative_models/gans.md) | Minimax & JS divergence, non-saturating loss & mode collapse, WGAN/WGAN-GP, spectral normalization, conditional/StyleGAN/PatchGAN |
+| [flows_ebms.md](11_generative_models/flows_ebms.md) | Change of variables & normalizing flows, RealNVP/Glow, CNFs & Hutchinson trace, EBMs & partition functions, CD & score matching |
+| [diffusion.md](11_generative_models/diffusion.md) | DDPM, eps/x0/v-prediction, score SDEs & PF-ODE, DDIM/DPM-Solver, CFG & schedules, latent diffusion/DiT/noise schedules |
+| [flow_matching.md](11_generative_models/flow_matching.md) | Conditional flow matching, OT/rectified flow, equivalence to diffusion, logit-normal time shifting, consistency/reflow, discrete FM |
+
+### `12_computer_vision/` — Computer Vision
+Index & cross-cutting vision gotchas: [12_computer_vision/README.md](12_computer_vision/README.md)
+
+| File | Scope |
+| --- | --- |
+| [cnns.md](12_computer_vision/cnns.md) | 2D convs & receptive field, depthwise/dilated/grouped, pooling/transposed/checkerboard, ResNet, ConvNeXt, FPN |
+| [vision_transformers.md](12_computer_vision/vision_transformers.md) | Patch embeddings & ViT, 2D pos embeds & 2D RoPE, hierarchical/Swin window attention, NaViT & registers, hybrids & attention pooling |
+| [detection.md](12_computer_vision/detection.md) | Boxes & IoU/GIoU/CIoU, NMS & decoding, two-stage vs one-stage, DETR/Hungarian/Deformable, open-vocab & detection metrics |
+| [segmentation.md](12_computer_vision/segmentation.md) | Semantic/instance/panoptic, U-Net decoders, segmentation losses & imbalance, Mask R-CNN/Mask2Former, SAM & promptable masks |
+| [self_supervised.md](12_computer_vision/self_supervised.md) | Contrastive/InfoNCE (canonical), SimCLR/MoCo, BYOL/DINO self-distillation, MAE, I-JEPA, collapse & probing/kNN eval |
+| [geometry_3d.md](12_computer_vision/geometry_3d.md) | Pinhole camera/intrinsics/extrinsics, epipolar geometry/triangulation/PnP, monocular depth & point clouds, NeRF, 3DGS |
+
+### `13_state_space_models/` — State Space Models & Linear RNNs
+Index & cross-cutting SSM gotchas: [13_state_space_models/README.md](13_state_space_models/README.md)
+
+| File | Scope |
+| --- | --- |
+| [ssm_foundations.md](13_state_space_models/ssm_foundations.md) | Continuous linear SSMs, ZOH & bilinear discretization, recurrent vs conv duality, HiPPO initialization, S4 & S4D |
+| [mamba.md](13_state_space_models/mamba.md) | Selective SSMs, parallel associative scan, Mamba block & O(1) memory, Mamba-2/SSD, recall limits & capacity, stability/init |
+| [linear_rnns_hybrids.md](13_state_space_models/linear_rnns_hybrids.md) | Linear attention & feature maps, GLA/DeltaNet/Gated DeltaNet, RWKV/RetNet/parallel RNNs, Transformer-SSM hybrids, selection guide |
+
 ## Planned Roadmap
 
 Directories below are planned and will be added incrementally (listed as plain text until written so there are no broken links):
 
 | Directory | Planned Scope |
 | --- | --- |
-| `11_generative_models/` | VAEs/VQ-VAE, GANs, normalizing flows & EBMs, diffusion, flow matching |
-| `12_computer_vision/` | CNNs, ViTs, detection, segmentation, self-supervised learning, 3D geometry |
-| `13_state_space_models/` | SSM foundations (S4/HiPPO), Mamba/Mamba-2, linear RNNs & hybrids |
 | `14_multimodal_vlm/` | Contrastive VL (CLIP/SigLIP), VLM architectures, VLM tasks & eval |
 | `15_robotics_embodied/` | Robotics basics, robot learning/ACT, policy architectures, VLAs (OpenVLA/Octo/pi0), sim2real & data, embodied reasoning & eval |
 | `16_world_models/` | Latent world models (RSSM/Dreamer), video world models, JEPA/V-JEPA, world models for robotics |

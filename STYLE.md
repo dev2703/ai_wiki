@@ -42,7 +42,7 @@ File header (2 lines max, then straight into the first card):
 - **Example:** exactly one fenced block of ≤12 lines with concrete numbers, tensor shapes or runnable code. **Run every number through Python before committing.** Do not restate the definition with symbols.
 - **Gotchas & Edge Cases:** at least 3 bullets, aim for 5–8+, **no upper length cap**. Each bullet starts with a bold trap name and states the concrete failure plus the fix. Cover degenerate inputs, sign/base/shape conventions, dtype/precision, library defaults, and the ways the concept gets misused in ML practice.
 - **See / Learn more:** dense internal links to built files only (relative path + exact GitHub slug). External links must pass `python3 scripts/lint_wiki.py --check-urls`. Prefer official docs, original project pages, Distill, Lil'Log, and stable university course notes.
-- **Unbuilt directories** (`11_generative_models/` … `99_cheatsheets/`) are referenced as inline code, e.g. `11_generative_models/diffusion.md`, never as Markdown links, until the file exists.
+- **Unbuilt directories** (`14_multimodal_vlm/` … `99_cheatsheets/`) are referenced as inline code, e.g. `14_multimodal_vlm/contrastive_vl.md`, never as Markdown links, until the file exists.
 - **Banned filler** (linted, case-insensitive): `In this section`, `It is important to note`, `Essentially`, `Let's explore`. Cut the phrase; the sentence almost always survives without it.
 - **Canonical names:** card headings are short, stable, Title Case nouns without math, code or emoji. Anchors are derived from them, so renaming a heading breaks inbound links.
 
@@ -218,7 +218,7 @@ The same symbol means different things across subfields. Every card **names the 
 - **Silent rounding mismatches:** prose saying `0.67` while the code prints `0.665` reads as an error. Copy printed values or state the rounding.
 - **Duplicate canonical cards:** before writing a card, check the [Canonical-Home Anti-Duplication Table](#canonical-home-anti-duplication-table). A non-home file gets a one-line pointer in **See**, not a second full card.
 - **Dead external URLs:** many sites return 403 to scripts, move docs, or go behind logins. Run `--check-urls`, prefer stable official docs, and never cite a URL you have not fetched.
-- **Links to unbuilt directories:** a Markdown link to `11_generative_models/diffusion.md` before it exists is a 404. Use inline code until the file lands, then convert all mentions in one pass.
+- **Links to unbuilt directories:** a Markdown link to `14_multimodal_vlm/contrastive_vl.md` before it exists is a 404. Use inline code until the file lands, then convert all mentions in one pass.
 - **Anchor mismatches between parallel writers:** agent A links `#kl-divergence` while agent B titles the card `KL-Divergence (Relative Entropy)`. Locked H3 names in the manifest below are the contract; do not rename them without updating every inbound link.
 - **Git staging races:** `git add -A` or `git commit -a` sweeps up other agents' work in progress. Stage explicit paths only (`git add 00_math/linear_algebra.md`), and review `git diff --cached` before committing.
 - **Concurrent edits to shared files:** README.md, STYLE.md and index files are edited by one owner at a time. Others propose changes rather than overwrite them.
@@ -238,7 +238,8 @@ One full card lives in the **canonical home**. Every other file links there and 
 | LayerNorm, RMSNorm | `02_deep_learning/regularization_norm.md` | `03_transformers/transformer_block.md` (pre- vs post-norm placement) |
 | Adam, AdamW, Muon, LR schedules (warmup, cosine, WSD) | `02_deep_learning/optimizers.md` | `04_llm_training/pretraining_scaling.md`, `05_llm_systems/distributed_training.md` (optimizer-state memory) |
 | PPO (clipped surrogate, GAE) | `06_rl/policy_gradients.md` | `07_rl_for_llms/policy_optimization.md` (token-level LLM PPO, GRPO deltas) |
-| Diffusion (DDPM/DDIM, score matching, CFG) | `11_generative_models/diffusion.md` | `15_robotics_embodied/policy_architectures.md` (diffusion policy), `16_world_models/video_world_models.md` |
+| Diffusion (DDPM/DDIM, score SDEs, CFG) | `11_generative_models/diffusion.md` | `15_robotics_embodied/policy_architectures.md` (diffusion policy), `16_world_models/video_world_models.md` |
+| Score matching foundations, CD | `11_generative_models/flows_ebms.md` | `11_generative_models/diffusion.md` (score SDEs, noise-prediction link) |
 | Flow matching / rectified flow | `11_generative_models/flow_matching.md` | `15_robotics_embodied/vla_models.md` (flow-matching action heads) |
 | Behavior cloning | `06_rl/imitation_offline.md` | `15_robotics_embodied/robot_learning.md` (ACT, action chunking) |
 | Contrastive learning / InfoNCE | `12_computer_vision/self_supervised.md` | `14_multimodal_vlm/contrastive_vl.md` (CLIP/SigLIP), `00_math/information_theory.md` (MI lower bound) |
@@ -362,13 +363,33 @@ Resulting slugs, for example: `rank-span-and-null-space`, `forward-vs-reverse-mo
 - `10_agentic_ai/production_agentops.md`: `Failure Models of Long-Running Agents` · `Durable Execution and Replay-Safe Checkpointing` · `Chaos Engineering and Fault Injection for Agents` · `Release Engineering for Coupled Agent Changes` · `Agent FinOps, Caching, SLOs, and Observability`
 - `10_agentic_ai/agentic_ui.md`: `Agentic UI Paradigms Beyond Chat` · `Streaming Protocols and Real-Time Execution State` · `Generative UI and Structured Component Rendering` · `Human-in-the-Loop Approvals, Trust, and Accessibility`
 
+**`11_generative_models/` — ACTIVE NOW.** Files `README.md` (module index) plus five topic files with **locked H3 card names**:
+
+- `11_generative_models/autoencoders_vae.md`: `Autoencoders and Bottleneck Representations` · `Variational Autoencoders and the ELBO` · `Reparameterization Trick and Posterior Collapse` · `Beta-VAE and Disentangled Representations` · `VQ-VAE and Discrete Codebook Collapse` · `Latent Spaces for Modern Generative Pipelines`
+- `11_generative_models/gans.md`: `GAN Minimax Objective and JS Divergence` · `Non-Saturating Loss and Mode Collapse` · `Wasserstein GAN and Gradient Penalty` · `Spectral Normalization and GAN Stabilization` · `Conditional GANs, StyleGAN, and PatchGAN`
+- `11_generative_models/flows_ebms.md`: `Change of Variables and Normalizing Flows` · `Coupling Layers, RealNVP, and Glow` · `Continuous Normalizing Flows and Hutchinson Trace` · `Energy-Based Models and Partition Functions` · `Contrastive Divergence and Score Matching Foundations`
+- `11_generative_models/diffusion.md`: `Forward Noising and DDPM Reverse Process` · `Epsilon, x0, and v-Prediction Parameterizations` · `Score-Based SDEs and Probability Flow ODE` · `DDIM and High-Order Diffusion Samplers` · `Classifier-Free Guidance and Guidance Schedules` · `Latent Diffusion, DiT, and Noise Schedules`
+- `11_generative_models/flow_matching.md`: `Conditional Flow Matching Objective` · `Optimal Transport Paths and Rectified Flow` · `Flow Matching vs Diffusion Equivalence` · `Time Sampling, Logit-Normal Weighting, and Shifting` · `Distillation, Consistency Models, and Reflow` · `Discrete Flow Matching and Masked Diffusion`
+
+**`12_computer_vision/` — ACTIVE NOW.** Files `README.md` (module index) plus six topic files with **locked H3 card names**:
+
+- `12_computer_vision/cnns.md`: `2D Convolutions, Stride, Padding, and Receptive Field` · `Depthwise Separable, Dilated, and Grouped Convolutions` · `Pooling, Transposed Convolutions, and Checkerboard Artifacts` · `ResNet, Bottlenecks, and Inductive Biases` · `Modern ConvNets and ConvNeXt Design` · `CNN Feature Pyramids and Multi-Scale Representations`
+- `12_computer_vision/vision_transformers.md`: `Patch Embeddings and Standard ViT Architecture` · `2D Positional Embeddings, Interpolation, and 2D RoPE` · `Hierarchical Vision Transformers and Window Attention` · `Dynamic Resolution, NaViT, and Register Tokens` · `Hybrid Conv-Transformer Backbones and Attention Pooling`
+- `12_computer_vision/detection.md`: `Bounding Boxes, IoU, GIoU, and CIoU Losses` · `Non-Maximum Suppression and Box Decoding` · `Two-Stage vs One-Stage Detectors` · `DETR, Hungarian Matching, and Deformable Attention` · `Open-Vocabulary Detection and Detection Metrics`
+- `12_computer_vision/segmentation.md`: `Semantic, Instance, and Panoptic Segmentation` · `U-Net, Skip Connections, and Dense Decoders` · `Segmentation Losses and Class Imbalance` · `Mask R-CNN, Mask2Former, and Query-Based Masks` · `Promptable Segmentation and SAM Architecture`
+- `12_computer_vision/self_supervised.md`: `Contrastive Learning and InfoNCE Loss` · `SimCLR, MoCo, and Augmentation Invariance` · `Non-Contrastive Self-Distillation with BYOL and DINO` · `Masked Image Modeling and MAE` · `Joint-Embedding Predictive Architectures and I-JEPA` · `Representation Collapse, Linear Probing, and kNN Eval`
+- `12_computer_vision/geometry_3d.md`: `Pinhole Camera Model, Intrinsics, and Extrinsics` · `Epipolar Geometry, Triangulation, and PnP` · `Monocular Depth Estimation and Point Clouds` · `Neural Radiance Fields and Volume Rendering` · `3D Gaussian Splatting and Differentiable Rasterization`
+
+**`13_state_space_models/` — ACTIVE NOW.** Files `README.md` (module index) plus three topic files with **locked H3 card names**:
+
+- `13_state_space_models/ssm_foundations.md`: `Continuous-Time Linear State Space Models` · `Discretization with Zero-Order Hold and Bilinear Transform` · `Recurrent vs Convolutional Duality` · `HiPPO Matrix and Long-Range Memory Initialization` · `Structured State Spaces with S4 and S4D`
+- `13_state_space_models/mamba.md`: `Input-Dependent Selection in Mamba` · `Hardware-Aware Parallel Associative Scan` · `Mamba Block Architecture and Constant-Memory Inference` · `Mamba-2 and State Space Duality` · `State Capacity, Recall Limits, and Associative Memory` · `Mamba Training Stability, Initialization, and Discretization Tricks`
+- `13_state_space_models/linear_rnns_hybrids.md`: `Linear Attention and Kernel Feature Maps` · `Gated Linear Attention, DeltaNet, and Gated DeltaNet` · `RWKV, RetNet, and Modern Parallelizable RNNs` · `Hybrid Transformer-SSM Architectures` · `Choosing Between Full Attention, SSMs, and Hybrids`
+
 **Planned (not yet built):**
 
 | Directory | Files |
 | --- | --- |
-| `11_generative_models/` | `autoencoders_vae.md`, `gans.md`, `flows_ebms.md`, `diffusion.md`, `flow_matching.md` |
-| `12_computer_vision/` | `cnns.md`, `vision_transformers.md`, `detection.md`, `segmentation.md`, `self_supervised.md`, `geometry_3d.md` |
-| `13_state_space_models/` | `ssm_foundations.md`, `mamba.md`, `linear_rnns_hybrids.md` |
 | `14_multimodal_vlm/` | `contrastive_vl.md`, `vlm_architectures.md`, `vlm_tasks_eval.md` |
 | `15_robotics_embodied/` | `robotics_basics.md`, `robot_learning.md`, `policy_architectures.md`, `vla_models.md`, `sim2real_data.md`, `embodied_reasoning_eval.md` |
 | `16_world_models/` | `latent_world_models.md`, `video_world_models.md`, `jepa_predictive.md`, `world_models_for_robotics.md` |
