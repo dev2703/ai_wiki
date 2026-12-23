@@ -201,7 +201,7 @@ print(round(6 * n_non_emb / 1e9, 2), round(12 * L * d * T / 1e9, 2)) # 39.64 6.4
 
 ### Long-Context Architecture Tweaks
 
-**What:** Naive full causal attention scales as $O(T^2)$ compute and $O(L \cdot T)$ KV-cache VRAM. Production long-context architectures cut both by interleaving **sliding-window local attention** with sparse **global full-attention** layers, combining **GQA/MLA**, **QK-Norm**, **RoPE base/YaRN scaling**, and hybrid attention + linear/SSM layers (`13_state_space_models/linear_rnns_hybrids.md`).
+**What:** Naive full causal attention scales as $O(T^2)$ compute and $O(L \cdot T)$ KV-cache VRAM. Production long-context architectures cut both by interleaving **sliding-window local attention** with sparse **global full-attention** layers, combining **GQA/MLA**, **QK-Norm**, **RoPE base/YaRN scaling**, and hybrid attention + linear/SSM layers ([Hybrid Transformer-SSM Architectures](../13_state_space_models/linear_rnns_hybrids.md#hybrid-transformer-ssm-architectures)).
 
 **Why/When:** Enables `128k` to `1M+` token contexts (Gemma-3, Command-R, Llama-4, Jamba, DeepSeek-V3) without prohibitive KV-cache memory or attention score collapse.
 

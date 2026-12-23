@@ -5,7 +5,7 @@
 
 **What:** A vanilla RNN processes sequences step-by-step by updating a fixed-size hidden state $h_t$ with shared weights $(W_{xh}, W_{hh})$. Backpropagation Through Time (BPTT) unrolls the recurrence across $T$ steps and sums parameter gradients, turning gradient propagation across lag $k$ into a $k$-fold matrix product.
 
-**Why/When:** Conceptually foundational for understanding vanishing gradients, hidden-state bottlenecks, and modern recurrent/SSM hybrids (`13_state_space_models/ssm_foundations.md`).
+**Why/When:** Conceptually foundational for understanding vanishing gradients, hidden-state bottlenecks, and modern recurrent/SSM hybrids ([Continuous-Time Linear State Space Models](../13_state_space_models/ssm_foundations.md#continuous-time-linear-state-space-models)).
 
 **Key eq:**
 

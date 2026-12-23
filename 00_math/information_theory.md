@@ -187,7 +187,7 @@ for name, e in [("k1", -lr), ("k2", 0.5 * lr**2), ("k3", (r - 1) - lr)]:
 
 **What:** Alternative ways to compare distributions when KL breaks on disjoint supports: **Jensen–Shannon (JS)** symmetrizes and bounds KL via the mixture $M = \frac{1}{2}(P+Q)$; **Total Variation (TV)** measures the maximum probability gap across any event; **Wasserstein-1 ($W_1$ / Earth Mover's)** measures minimum transport cost across the ground metric.
 
-**Why/When:** JS underlies the original GAN objective (`11_generative_models/gans.md`); TV bounds distribution shift and RL advantage error ([TRPO and Proximal Policy Optimization](../06_rl/policy_gradients.md#trpo-and-proximal-policy-optimization)); Wasserstein fixes vanishing gradients on non-overlapping manifolds (WGAN, optimal transport, generative evaluation).
+**Why/When:** JS underlies the original GAN objective ([GAN Minimax Objective and JS Divergence](../11_generative_models/gans.md#gan-minimax-objective-and-js-divergence)); TV bounds distribution shift and RL advantage error ([TRPO and Proximal Policy Optimization](../06_rl/policy_gradients.md#trpo-and-proximal-policy-optimization)); Wasserstein fixes vanishing gradients on non-overlapping manifolds (WGAN, optimal transport, generative evaluation).
 
 **Key eq:** $D_{\mathrm{JS}}(P \Vert Q) = \frac{1}{2}D_{\mathrm{KL}}(P \Vert M) + \frac{1}{2}D_{\mathrm{KL}}(Q \Vert M)$ ($M = \frac{P+Q}{2}$); $\mathrm{TV}(P, Q) = \frac{1}{2}\sum_x \lvert p(x) - q(x) \rvert$; $W_1(P, Q) = \sup_{\Vert f \Vert_L \le 1} \lvert \mathbb{E}_P[f] - \mathbb{E}_Q[f] \rvert$ (1D: $\int \lvert F_P(x) - F_Q(x) \rvert\,dx$).
 
@@ -259,7 +259,7 @@ print(f"I(X;Y)={Hx + Hy - Hxy:.4f} nats ({(Hx+Hy-Hxy)/math.log(2):.4f} bits)")
 
 **What:** Mutual information (MI) $I(X; Y)$ measures how much knowing one variable reduces uncertainty about the other—equivalently, the KL divergence between the joint and the product of marginals. Pointwise mutual information (PMI) evaluates that log-ratio for a single pair $(x, y)$.
 
-**Why/When:** Drives contrastive representation learning (**InfoNCE** maximizes a lower bound on $I(X; Y)$; see `12_computer_vision/self_supervised.md` and `14_multimodal_vlm/contrastive_vl.md`), feature selection, word co-occurrence analysis (PMI / word2vec), and the Information Bottleneck.
+**Why/When:** Drives contrastive representation learning (**InfoNCE** maximizes a lower bound on $I(X; Y)$; see [Contrastive Learning and InfoNCE Loss](../12_computer_vision/self_supervised.md#contrastive-learning-and-infonce-loss) and `14_multimodal_vlm/contrastive_vl.md`), feature selection, word co-occurrence analysis (PMI / word2vec), and the Information Bottleneck.
 
 **Key eq:** $I(X; Y) = D_{\mathrm{KL}}(P_{XY} \Vert P_X P_Y) = H(X) - H(X \mid Y) = \mathbb{E}_{P_{XY}}[\mathrm{PMI}(x, y)]$; $\mathrm{PMI}(x, y) = \log\frac{p(x, y)}{p(x)p(y)}$; InfoNCE bound $I(X; Y) \ge \log K - \mathcal{L}_{\mathrm{InfoNCE}}$.
 
