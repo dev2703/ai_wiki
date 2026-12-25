@@ -97,7 +97,7 @@ print(kv_cache_gb(S), kv_cache_gb(N))  # 1.6 25.8
 
 **Why/When:** Playable simulators, training agents inside generated games, and testing policies that take camera images. Prefer a latent model when nothing downstream needs pixels.
 
-**Key eq:** Noise estimate $\epsilon_\theta$, noisy next frames $x$, past frames $h$, action $a$, guidance scale $s$ (1 means no guidance). Genie's $\Delta_t$ scores the frame $\hat{x}_t$ made with the right actions against $\tilde{x}_t$ made with random ones:
+**Key eq:** Noise estimate $\epsilon_\theta$, noisy next frames $x$, past frames $h$, action $a$, guidance scale $s$ (1 means no guidance). Genie's $\Delta_t$ compares two versions of the real frame $x_t$: $\hat{x}_t$ made with the actions inferred from the real clip, and $\tilde{x}_t$ made with random ones:
 
 $$
 \hat{\epsilon} = s \epsilon_\theta(x, h, a) - (s - 1) \epsilon_\theta(x, h), \qquad \Delta_t = \mathrm{PSNR}(x_t, \hat{x}_t) - \mathrm{PSNR}(x_t, \tilde{x}_t)
@@ -229,7 +229,7 @@ print([round(float(np.mean([frechet(*rng.normal(size=(2, n, 16))) for _ in range
 - **Realism did not predict physics:** Physics-IQ found no significant correlation between the two across 8 models (Pearson $r = -0.46$, $p = 0.249$). With so few models this does not show a trade-off either. Measure both.
 - **The best model was far from reality:** on Physics-IQ in January 2025 the top score was 29.5%, where two real recordings of the same event reach 100%. Rerun the test on newer models instead of quoting this number.
 - **Benchmarks also punish style:** Physics-IQ films with a fixed camera, so a model that adds cuts or camera moves loses points even when its physics is fine. Watch the failures before you blame the dynamics.
-- **Scale fills gaps, not new ranges:** in a study of simple simulated scenes, going from 6 to 60 scene templates cut visibly wrong videos of new combinations from 67% to 10%. For speeds outside the training range, errors stayed about ten times higher at every scale.
+- **Scale fills gaps, not new ranges:** in a study of simple simulated scenes, going from 6 to 60 scene templates cut visibly wrong videos of new combinations from 67% to 10%. For speeds outside the training range, errors stayed an order of magnitude higher at every scale.
 - **Models copy the nearest example:** in the same study a red square could turn into a ball, because all red training objects were balls. Color outweighed size, speed and shape. Vary such properties independently in the training data.
 - **Automatic judges need checking:** VideoPhy asked people whether clips match their caption and obey everyday physics, and its best model as of October 2024, CogVideoX-5B, passed in 39.6% of cases. Test a learned judge against such human labels again for each new generator.
 

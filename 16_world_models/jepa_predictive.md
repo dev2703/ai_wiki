@@ -104,7 +104,7 @@ print(twin(tube), twin(rand))  # 0.0 0.52
 
 **What:** Freeze a visual encoder, then train a predictor that maps current features and an action to the next features. To act, search for the action sequence whose predicted features end closest to those of a goal image. Training needs no reward, decoder or task label.
 
-**Why/When:** Goal-image control for robots with reward-free robot data with recorded actions (about 62 hours for V-JEPA 2-AC), as in V-JEPA 2-AC. DINO-WM plans the same way on DINOv2 features, which were not trained as a JEPA.
+**Why/When:** Goal-image control for robots that have reward-free data with recorded actions; V-JEPA 2-AC used about 62 hours of it. DINO-WM plans the same way on DINOv2 features, which were not trained as a JEPA.
 
 **Key eq:** Frozen encoder $f$ with features $z_t = f(o_t)$, predictor $P_\phi$, goal image $o_g$, planning horizon $H$. The second loss term feeds the predictor its own output once:
 
