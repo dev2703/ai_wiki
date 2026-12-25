@@ -178,15 +178,43 @@ Index & cross-cutting SSM gotchas: [13_state_space_models/README.md](13_state_sp
 | [mamba.md](13_state_space_models/mamba.md) | Selective SSMs, parallel associative scan, Mamba block & O(1) memory, Mamba-2/SSD, recall limits & capacity, stability/init |
 | [linear_rnns_hybrids.md](13_state_space_models/linear_rnns_hybrids.md) | Linear attention & feature maps, GLA/DeltaNet/Gated DeltaNet, RWKV/RetNet/parallel RNNs, Transformer-SSM hybrids, selection guide |
 
+### `14_multimodal_vlm/` — Multimodal & Vision-Language Models
+Index & cross-cutting multimodal gotchas: [14_multimodal_vlm/README.md](14_multimodal_vlm/README.md)
+
+| File | Scope |
+| --- | --- |
+| [contrastive_vl.md](14_multimodal_vlm/contrastive_vl.md) | CLIP dual-encoder, SigLIP sigmoid loss, zero-shot/modality gap, retrieval/hard negatives/compositionality, web data curation |
+| [vlm_architectures.md](14_multimodal_vlm/vlm_architectures.md) | VL projectors/Q-Former, AnyRes/native-res tiling, cross-attn vs early fusion, video tokenization, unified gen/understanding, stages |
+| [vlm_tasks_eval.md](14_multimodal_vlm/vlm_tasks_eval.md) | Grounding/referring/GUI, DocVQA/OCR/charts, multimodal hallucination, spatial/compositional blind spots, eval hygiene |
+
+### `15_robotics_embodied/` — Robotics & Embodied AI
+Index & cross-cutting robotics gotchas: [15_robotics_embodied/README.md](15_robotics_embodied/README.md)
+
+| File | Scope |
+| --- | --- |
+| [robotics_basics.md](15_robotics_embodied/robotics_basics.md) | Coordinate frames/SE(3)/rotations, FK/IK/Jacobians, PID/impedance/WBC, action spaces/proprioception, contact & safety |
+| [robot_learning.md](15_robotics_embodied/robot_learning.md) | Teleop/imitation, action chunking & temporal ensembling, multimodal mode averaging, HG-DAgger/online RL, visual rewards |
+| [policy_architectures.md](15_robotics_embodied/policy_architectures.md) | Diffusion Policy, flow-matching/consistency policies, FAST action tokens, 3D/equivariant policies, real-time latency |
+| [vla_models.md](15_robotics_embodied/vla_models.md) | VLA paradigm, discrete vs continuous action experts, cross-embodiment alignment, co-training, dual-system control, OOD/deploy |
+| [sim2real_data.md](15_robotics_embodied/sim2real_data.md) | Simulators & contact fidelity, domain randomization/SysID, real-to-sim twins, OXE/datasets, normalization & leakage |
+| [embodied_reasoning_eval.md](15_robotics_embodied/embodied_reasoning_eval.md) | SayCan/affordances, ECoT/subtasks, closed-loop recovery, SIMPLER/sim benchmarks, real-world eval protocols |
+
+### `16_world_models/` — World Models
+Index & cross-cutting world-model gotchas: [16_world_models/README.md](16_world_models/README.md)
+
+| File | Scope |
+| --- | --- |
+| [latent_world_models.md](16_world_models/latent_world_models.md) | RSSM & stochastic latents, Dreamer imagination, TD-MPC2, discrete token dynamics, collapse & reconstruction tradeoffs |
+| [video_world_models.md](16_world_models/video_world_models.md) | Causal video VAEs, DiT spatiotemporal attn, action-conditioned video models, long-horizon drift, physics vs visual fidelity |
+| [jepa_predictive.md](16_world_models/jepa_predictive.md) | JEPA foundations, V-JEPA spatiotemporal masking, action-conditioned JEPA, multimodal futures, JEPA vs generative models |
+| [world_models_for_robotics.md](16_world_models/world_models_for_robotics.md) | MPC/MPPI in learned models, synthetic policy eval, counterfactual augmentation, IDM/video-to-action, deployment limits |
+
 ## Planned Roadmap
 
 Directories below are planned and will be added incrementally (listed as plain text until written so there are no broken links):
 
 | Directory | Planned Scope |
 | --- | --- |
-| `14_multimodal_vlm/` | Contrastive VL (CLIP/SigLIP), VLM architectures, VLM tasks & eval |
-| `15_robotics_embodied/` | Robotics basics, robot learning/ACT, policy architectures, VLAs (OpenVLA/Octo/pi0), sim2real & data, embodied reasoning & eval |
-| `16_world_models/` | Latent world models (RSSM/Dreamer), video world models, JEPA/V-JEPA, world models for robotics |
 | `17_frontier/` | Dated frontier research snapshots (reasoning/agents, robotics/VLA, world models, architectures/efficiency) |
 | `99_cheatsheets/` | Compiled cross-wiki cheatsheets: equations, decoding, memory/parallelism formulas, failure modes, decision trees, notation glossary |
 

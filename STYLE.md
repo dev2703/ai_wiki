@@ -42,7 +42,7 @@ File header (2 lines max, then straight into the first card):
 - **Example:** exactly one fenced block of ≤12 lines with concrete numbers, tensor shapes or runnable code. **Run every number through Python before committing.** Do not restate the definition with symbols.
 - **Gotchas & Edge Cases:** at least 3 bullets, aim for 5–8+, **no upper length cap**. Each bullet starts with a bold trap name and states the concrete failure plus the fix. Cover degenerate inputs, sign/base/shape conventions, dtype/precision, library defaults, and the ways the concept gets misused in ML practice.
 - **See / Learn more:** dense internal links to built files only (relative path + exact GitHub slug). External links must pass `python3 scripts/lint_wiki.py --check-urls`. Prefer official docs, original project pages, Distill, Lil'Log, and stable university course notes.
-- **Unbuilt directories** (`14_multimodal_vlm/` … `99_cheatsheets/`) are referenced as inline code, e.g. `14_multimodal_vlm/contrastive_vl.md`, never as Markdown links, until the file exists.
+- **Unbuilt directories** (`17_frontier/` … `99_cheatsheets/`) are referenced as inline code, e.g. `17_frontier/reasoning_agents.md`, never as Markdown links, until the file exists.
 - **Banned filler** (linted, case-insensitive): `In this section`, `It is important to note`, `Essentially`, `Let's explore`. Cut the phrase; the sentence almost always survives without it.
 - **Canonical names:** card headings are short, stable, Title Case nouns without math, code or emoji. Anchors are derived from them, so renaming a heading breaks inbound links.
 
@@ -218,7 +218,7 @@ The same symbol means different things across subfields. Every card **names the 
 - **Silent rounding mismatches:** prose saying `0.67` while the code prints `0.665` reads as an error. Copy printed values or state the rounding.
 - **Duplicate canonical cards:** before writing a card, check the [Canonical-Home Anti-Duplication Table](#canonical-home-anti-duplication-table). A non-home file gets a one-line pointer in **See**, not a second full card.
 - **Dead external URLs:** many sites return 403 to scripts, move docs, or go behind logins. Run `--check-urls`, prefer stable official docs, and never cite a URL you have not fetched.
-- **Links to unbuilt directories:** a Markdown link to `14_multimodal_vlm/contrastive_vl.md` before it exists is a 404. Use inline code until the file lands, then convert all mentions in one pass.
+- **Links to unbuilt directories:** a Markdown link to `17_frontier/reasoning_agents.md` before it exists is a 404. Use inline code until the file lands, then convert all mentions in one pass.
 - **Anchor mismatches between parallel writers:** agent A links `#kl-divergence` while agent B titles the card `KL-Divergence (Relative Entropy)`. Locked H3 names in the manifest below are the contract; do not rename them without updating every inbound link.
 - **Git staging races:** `git add -A` or `git commit -a` sweeps up other agents' work in progress. Stage explicit paths only (`git add 00_math/linear_algebra.md`), and review `git diff --cached` before committing.
 - **Concurrent edits to shared files:** README.md, STYLE.md and index files are edited by one owner at a time. Others propose changes rather than overwrite them.
@@ -240,7 +240,8 @@ One full card lives in the **canonical home**. Every other file links there and 
 | PPO (clipped surrogate, GAE) | `06_rl/policy_gradients.md` | `07_rl_for_llms/policy_optimization.md` (token-level LLM PPO, GRPO deltas) |
 | Diffusion (DDPM/DDIM, score SDEs, CFG) | `11_generative_models/diffusion.md` | `15_robotics_embodied/policy_architectures.md` (diffusion policy), `16_world_models/video_world_models.md` |
 | Score matching foundations, CD | `11_generative_models/flows_ebms.md` | `11_generative_models/diffusion.md` (score SDEs, noise-prediction link) |
-| Flow matching / rectified flow | `11_generative_models/flow_matching.md` | `15_robotics_embodied/vla_models.md` (flow-matching action heads) |
+| Flow matching / rectified flow | `11_generative_models/flow_matching.md` | `15_robotics_embodied/policy_architectures.md` (few-step action policies), `15_robotics_embodied/vla_models.md` (action experts), `16_world_models/video_world_models.md` |
+| Confidence intervals, power, sample size | `09_evaluation/eval_design.md` | `00_math/probability_stats.md` (CLT, Wald vs Wilson), `15_robotics_embodied/embodied_reasoning_eval.md` (robot trials) |
 | Behavior cloning | `06_rl/imitation_offline.md` | `15_robotics_embodied/robot_learning.md` (ACT, action chunking) |
 | Contrastive learning / InfoNCE | `12_computer_vision/self_supervised.md` | `14_multimodal_vlm/contrastive_vl.md` (CLIP/SigLIP), `00_math/information_theory.md` (MI lower bound) |
 | KV cache | `05_llm_systems/inference_serving.md` | `03_transformers/attention.md` (MQA/GQA/MLA savings), `05_llm_systems/speculative_decoding.md` |
@@ -254,6 +255,8 @@ One full card lives in the **canonical home**. Every other file links there and 
 | Ordinary least squares / normal eqs | `00_math/linear_algebra.md` | `01_classic_ml/linear_models.md` (inference, VIF, heteroscedasticity delta) |
 | Cross-entropy / log loss | `00_math/information_theory.md` | `01_classic_ml/metrics.md` (clipping `eps`, proper scoring, multiclass delta) |
 | PCA / SVD low-rank | `00_math/linear_algebra.md` | `01_classic_ml/dim_reduction.md` (centering, sign flips, whitening, explained var delta) |
+| I-JEPA and self-supervised JEPA | `12_computer_vision/self_supervised.md` | `16_world_models/jepa_predictive.md` (world-model JEPA, V-JEPA, action-conditioned planning) |
+| MMRV (rank violation) | `15_robotics_embodied/embodied_reasoning_eval.md` | `16_world_models/world_models_for_robotics.md` (synthetic policy evaluation) |
 
 ---
 
@@ -386,13 +389,32 @@ Resulting slugs, for example: `rank-span-and-null-space`, `forward-vs-reverse-mo
 - `13_state_space_models/mamba.md`: `Input-Dependent Selection in Mamba` · `Hardware-Aware Parallel Associative Scan` · `Mamba Block Architecture and Constant-Memory Inference` · `Mamba-2 and State Space Duality` · `State Capacity, Recall Limits, and Associative Memory` · `Mamba Training Stability, Initialization, and Discretization Tricks`
 - `13_state_space_models/linear_rnns_hybrids.md`: `Linear Attention and Kernel Feature Maps` · `Gated Linear Attention, DeltaNet, and Gated DeltaNet` · `RWKV, RetNet, and Modern Parallelizable RNNs` · `Hybrid Transformer-SSM Architectures` · `Choosing Between Full Attention, SSMs, and Hybrids`
 
+**`14_multimodal_vlm/` — ACTIVE NOW.** Files `README.md` (module index) plus three topic files with **locked H3 card names**:
+
+- `14_multimodal_vlm/contrastive_vl.md`: `CLIP Dual-Encoder Contrastive Pretraining` · `SigLIP Sigmoid Pairwise Contrastive Loss` · `Zero-Shot Classification, Prompt Ensembling, and Modality Gap` · `Image-Text Retrieval, Hard Negatives, and Compositional Limits` · `Web-Scale Caption Data Curation and Scaling Laws`
+- `14_multimodal_vlm/vlm_architectures.md`: `Vision-Language Connectors and Projector Designs` · `High-Resolution Tiling, AnyRes, and Native-Resolution VLMs` · `Cross-Attention vs Decoder-Only Early Fusion VLMs` · `Video Tokenization, Frame Sampling, and Temporal Encoding` · `Unified Multimodal Understanding and Generation` · `VLM Training Stages and Multimodal Data Mixing`
+- `14_multimodal_vlm/vlm_tasks_eval.md`: `Visual Grounding, Referring Expressions, and GUI Agents` · `Document OCR, Charts, and Structured Visual Parsing` · `Multimodal Hallucination and Language-Prior Dominance` · `Spatial Reasoning and Compositional Vision Blind Spots` · `VLM Benchmark Design, Contamination, and Evaluation Hygiene`
+
+**`15_robotics_embodied/` — ACTIVE NOW.** Files `README.md` (module index) plus six topic files with **locked H3 card names**:
+
+- `15_robotics_embodied/robotics_basics.md`: `Coordinate Frames, SE3 Transforms, and Rotations` · `Forward and Inverse Kinematics and Jacobians` · `Control Loops, PID, Impedance, and Whole-Body Control` · `Action Spaces, Proprioception, and State Representations` · `State Estimation, Contact Dynamics, and Safety Limits`
+- `15_robotics_embodied/robot_learning.md`: `Teleoperation, Demonstrations, and Imitation in Robotics` · `Action Chunking and Temporal Ensembling` · `Multimodal Action Distributions and Mode Averaging` · `Interactive Corrections, HG-DAgger, and Online RL Fine-Tuning` · `Offline-to-Online Robot RL and Visual Reward Learning`
+- `15_robotics_embodied/policy_architectures.md`: `Diffusion Policy for Visuomotor Control` · `Flow-Matching and Consistency Action Policies` · `Autoregressive Action Tokenization and FAST` · `3D Point-Cloud and Equivariant Visuomotor Policies` · `Observation Conditioning, History Windows, and Real-Time Latency`
+- `15_robotics_embodied/vla_models.md`: `Vision-Language-Action Model Paradigm` · `Discrete Action Tokens vs Continuous Action Experts` · `Cross-Embodiment Action Spaces and Morphology Alignment` · `VLA Pretraining, Co-Training, and Post-Training Recipes` · `Hierarchical Dual-System Control for Fast and Slow VLAs` · `VLA Generalization, OOD Failure Modes, and Inference Deployment`
+- `15_robotics_embodied/sim2real_data.md`: `Physics Simulation Engines and Contact Fidelity` · `Domain Randomization and System Identification` · `Real-to-Sim Reconstruction and Digital Twins` · `Robot Datasets, OXE, and Scaling Data Collection` · `Data Quality, Action Normalization, and Leakage in Robot Learning`
+- `15_robotics_embodied/embodied_reasoning_eval.md`: `Task Planning, Affordances, and SayCan Grounding` · `Embodied Chain-of-Thought and Subtask Decomposition` · `Closed-Loop Failure Detection and Recovery` · `Simulation Benchmarks and SIMPLER Evaluation` · `Real-World Robot Evaluation Protocols and Statistical Rigor`
+
+**`16_world_models/` — ACTIVE NOW.** Files `README.md` (module index) plus four topic files with **locked H3 card names**:
+
+- `16_world_models/latent_world_models.md`: `Recurrent State-Space Models and Stochastic Latents` · `Dreamer Imagination Rollouts and Actor-Critic Learning` · `TD-MPC and Implicit Latent Dynamics Planning` · `Discrete Token World Models and Transformer Dynamics` · `Latent Representation Collapse and Reconstruction Tradeoffs`
+- `16_world_models/video_world_models.md`: `Spatiotemporal Compression and Causal Video VAEs` · `DiT Video Architectures and Spatiotemporal Attention` · `Action-Conditioned and Interactive Video World Models` · `Long-Horizon Drift, Exposure Bias, and Error Accumulation` · `Physical Plausibility vs Visual Fidelity in Video Models`
+- `16_world_models/jepa_predictive.md`: `Joint-Embedding Predictive Architecture Foundations` · `V-JEPA and Spatiotemporal Masking in Video` · `Action-Conditioned JEPA and Latent Planning` · `Handling Stochasticity and Multimodal Futures in JEPA` · `JEPA vs Generative Reconstruction World Models`
+- `16_world_models/world_models_for_robotics.md`: `Model-Predictive Planning in Learned World Models` · `Synthetic Policy Evaluation with World Models` · `World Models for Data Augmentation and Counterfactual Rollouts` · `Inverse Dynamics Models and Video-to-Action Pretraining` · `Deployment Limits, Latency, and Safety of Embodied World Models`
+
 **Planned (not yet built):**
 
 | Directory | Files |
 | --- | --- |
-| `14_multimodal_vlm/` | `contrastive_vl.md`, `vlm_architectures.md`, `vlm_tasks_eval.md` |
-| `15_robotics_embodied/` | `robotics_basics.md`, `robot_learning.md`, `policy_architectures.md`, `vla_models.md`, `sim2real_data.md`, `embodied_reasoning_eval.md` |
-| `16_world_models/` | `latent_world_models.md`, `video_world_models.md`, `jepa_predictive.md`, `world_models_for_robotics.md` |
 | `17_frontier/` | `README.md`, `reasoning_agents.md`, `robotics_vla.md`, `world_models.md`, `architectures_efficiency.md` |
 | `99_cheatsheets/` | `equations.md`, `decoding_table.md`, `memory_parallelism_formulas.md`, `failure_modes_fixes.md`, `decision_trees.md`, `notation_glossary.md` |
 
