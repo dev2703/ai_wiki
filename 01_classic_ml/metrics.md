@@ -90,7 +90,7 @@ print("mac/mic/wtd:", round(float(macro), 4), round(float(micro), 4), round(floa
 
 **Key eq:** $\mathrm{TPR} = \frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}}$, $\mathrm{FPR} = \frac{\mathrm{FP}}{\mathrm{TN}+\mathrm{FP}}$, and (Mann-Whitney $U$ equivalence):
 
-$$\mathrm{ROC\text{-}AUC} = \int_0^1 \mathrm{TPR}(\mathrm{FPR})\,d\mathrm{FPR} = P(s(X^+) \gt s(X^-)) + \frac{1}{2}P(s(X^+) = s(X^-))$$
+$$\mathrm{ROC\text{-}AUC} = \int_0^1 \mathrm{TPR}(\mathrm{FPR}) d\mathrm{FPR} = P(s(X^+) \gt s(X^-)) + \frac{1}{2}P(s(X^+) = s(X^-))$$
 
 **Example:**
 
@@ -127,9 +127,9 @@ print("(TPR+TNR)/2:", 0.5 * (0.5 + 1.0))  # 0.75
 
 **Why/When:** Primary ranking metric for heavily imbalanced problems (fraud, anomaly detection, retrieval, rare clinical events) because precision explicitly exposes false positives against true positives rather than diluting them by huge negative counts.
 
-**Key eq:** Ordered by descending score $s_{(1)} \ge \cdots \ge s_{(N)}$, with cumulative precision $P_k$ and recall $R_k$ at rank $k$ (baseline random AP equals positive prevalence $\pi = P(y=1)$):
+**Key eq:** Ordered by descending score $s_{(1)} \ge \cdots \ge s_{(N)}$, with cumulative precision $P_k$ and recall $R_k$ at rank $k$ (baseline random AP equals positive prevalence ${\pi = P(y=1)}$):
 
-$$\mathrm{AP} = \sum_{k=1}^{N} (R_k - R_{k-1})\,P_k = \frac{1}{N^+}\sum_{k: y_{(k)}=1} P_k$$
+$$\mathrm{AP} = \sum_{k=1}^{N} (R_k - R_{k-1}) P_k = \frac{1}{N^+}\sum_{k: y_{(k)}=1} P_k$$
 
 **Example:**
 
@@ -169,7 +169,7 @@ print("AP:", round(ap, 4), "trapz:", round(trap, 4))  # 0.8333 0.7917
 
 **Key eq:** $\mathrm{BS} = \frac{1}{N}\sum_{i=1}^N (\hat p_i - y_i)^2$ (Murphy decomposition: $\mathrm{BS} = \mathrm{REL} - \mathrm{RES} + \mathrm{UNC}$), and for bins $B_1,\dots,B_M$:
 
-$$\mathrm{ECE} = \sum_{m=1}^{M} \frac{\lvert B_m \rvert}{N}\,\left\lvert \mathrm{acc}(B_m) - \mathrm{conf}(B_m) \right\rvert$$
+$$\mathrm{ECE} = \sum_{m=1}^{M} \frac{\lvert B_m \rvert}{N} \left\lvert \mathrm{acc}(B_m) - \mathrm{conf}(B_m) \right\rvert$$
 
 **Example:**
 
@@ -196,7 +196,7 @@ print("brier:", round(brier, 4), "ece(2-bin):", round(float(ece), 4))  # 0.2 0.0
 - **Calibrator leakage:** Fitting Platt/isotonic calibration on the *same* training residuals as the base model teaches the calibrator to trust overconfident training scores. Always calibrate on held-out validation or out-of-fold predictions (`CalibratedClassifierCV`).
 - **Base-rate / prior shift breaks calibration:** Even a perfectly calibrated model becomes miscalibrated when deployment prevalence drifts from training prevalence (or after `class_weight="balanced"`). Reapply Bayes log-odds adjustment or recalibrate on recent target-prior data.
 - **Multiclass Brier definition ambiguity:** Some libraries sum squared error over all $C$ classes ($\in [0, 2]$; original Brier definition), while others average over $C$ classes ($\in [0, 1]$). Check whether a binary score equals `2x` scikit-learn's `brier_score_loss` (scikit-learn ≥1.7 added multiclass support with `scale_by_half`; binary default scores the positive class in `[0, 1]`).
-- **Class-wise vs top-label ECE:** Standard multiclass ECE checks only $\max_c \hat p_c$, ignoring calibration on non-argmax classes. For cost-sensitive routing or top-$k$ retrieval, evaluate per-class reliability diagrams.
+- **Class-wise vs top-label ECE:** Standard multiclass ECE checks only $\max_c \hat p_c$, ignoring calibration on non-argmax classes. For cost-sensitive routing or top-k retrieval, evaluate per-class reliability diagrams.
 
 **See:** [Log Loss and Multi-Class Scoring](#log-loss-and-multi-class-scoring) · [Label Smoothing and Mixup](../02_deep_learning/regularization_norm.md#label-smoothing-and-mixup) · [Class Imbalance](ml_fundamentals.md#class-imbalance) · [Threshold Selection and Cost Matrices](#threshold-selection-and-cost-matrices) · **Learn more:** [Brier score](https://en.wikipedia.org/wiki/Brier_score) · [scikit-learn Calibration](https://scikit-learn.org/stable/modules/calibration.html)
 
@@ -210,7 +210,7 @@ print("brier:", round(brier, 4), "ece(2-bin):", round(float(ece), 4))  # 0.2 0.0
 
 **Key eq:** See [Cross-Entropy](../00_math/information_theory.md#cross-entropy). With clipping $\tilde p = \mathrm{clip}(p, \varepsilon, 1 - \varepsilon)$ (and $\log$ = natural log, nats):
 
-$$\mathcal{L}_{\mathrm{log}} = -\frac{1}{N}\sum_{i=1}^{N}\sum_{c=1}^{C} y_{ic}\,\log\tilde p_{ic}$$
+$$\mathcal{L}_{\mathrm{log}} = -\frac{1}{N}\sum_{i=1}^{N}\sum_{c=1}^{C} y_{ic} \log\tilde p_{ic}$$
 
 **Example:**
 
@@ -309,11 +309,11 @@ for tau in (0.5, tau_star):
 
 - **Analytical $\tau^{\ast}$ fails on uncalibrated scores:** Plugging $C_{\mathrm{FP}}/(C_{\mathrm{FP}}+C_{\mathrm{FN}})$ into raw SVM margins, Naive Bayes outputs, or `class_weight="balanced"` probabilities produces the wrong operating point. Calibrate probabilities to the **true** deployment prior first, or optimize $\tau$ empirically directly on expected validation cost.
 - **Overfitting $\tau$ to validation set:** Grid-searching 1,000 thresholds to maximize F1 on a small validation set picks a noisy local spike. Report performance using nested/out-of-fold threshold tuning (pick $\tau$ on train/inner-val, evaluate on held-out test).
-- **Instance-dependent costs invalidate a single $\tau$:** In fraud or credit underwriting, a `$50,000` transaction has a totally different $C_{\mathrm{FN}}$ than a `$5` transaction. Use per-row expected-value decisioning $\hat p_i \cdot \mathrm{loss}_i \gt C_{\mathrm{fric}, i}$ rather than one global threshold!
-- **Capacity constraints beat fixed thresholds:** If a human review team can inspect at most 100 alerts/day, a fixed threshold drifts wildly in queue volume under score shift. Rank daily items and take top-$K$ (or adjust $\tau$ dynamically on rolling quantiles).
-- **Reject option / abstention region:** When both errors are expensive and human review is cheap ($C_{\mathrm{abstain}} \lt \min(C_{\mathrm{FP}}, C_{\mathrm{FN}})$), replace a single threshold with an abstention band $[\tau_{\mathrm{low}}, \tau_{\mathrm{high}}]$ where uncertain cases route to humans.
+- **Instance-dependent costs invalidate a single $\tau$:** In fraud or credit underwriting, a `$50,000` transaction has a totally different $C_{\mathrm{FN}}$ than a `$5` transaction. Use per-row expected-value decisioning $\hat p_i \cdot \mathrm{loss}_ i \gt C_{\mathrm{fric}, i}$ rather than one global threshold!
+- **Capacity constraints beat fixed thresholds:** If a human review team can inspect at most 100 alerts/day, a fixed threshold drifts wildly in queue volume under score shift. Rank daily items and take top-K (or adjust $\tau$ dynamically on rolling quantiles).
+- **Reject option / abstention region:** When both errors are expensive and human review is cheap (${C_{\mathrm{abstain}} \lt \min(C_{\mathrm{FP}}, C_{\mathrm{FN}})}$), replace a single threshold with an abstention band $[\tau_{\mathrm{low}}, \tau_{\mathrm{high}}]$ where uncertain cases route to humans.
 - **Thresholding `class_weight` double-counts cost:** Changing `class_weight` during training *already* moves the effective `0.5` boundary toward minority recall. Using $\tau^{\ast} = C_{\mathrm{FP}}/(C_{\mathrm{FP}}+C_{\mathrm{FN}})$ on top of weighted probabilities double-penalizes false negatives!
 - **Non-binary tie and boundary convention:** `p >= tau` vs `p > tau` matters for discrete tree leaves producing identical probabilities (e.g., `0.10` exactly). Document the inequality consistently between offline eval and serving code.
-- **Multiclass Bayes decision rule:** Picking `argmax p` minimizes 0-1 error only. Under an asymmetric $C \times C$ cost matrix $\mathbf{C}$ (where $C_{a, y}$ is cost of action $a$ given truth $y$), choose $\arg\min_a \sum_y C_{a,y}\,\hat p(y \mid x)$, **not** `argmax` over probabilities.
+- **Multiclass Bayes decision rule:** Picking `argmax p` minimizes 0-1 error only. Under an asymmetric $C \times C$ cost matrix $\mathbf{C}$ (where $C_{a, y}$ is cost of action $a$ given truth $y$), choose $\arg\min_a \sum_y C_{a,y} \hat p(y \mid x)$, **not** `argmax` over probabilities.
 
 **See:** [Calibration, Brier Score, and ECE](#calibration-brier-score-and-ece) · [Confusion Matrix and Accuracy](#confusion-matrix-and-accuracy) · [Class Imbalance](ml_fundamentals.md#class-imbalance) · [Precision, Recall, and F1](#precision-recall-and-f1) · **Learn more:** [scikit-learn Model Evaluation](https://scikit-learn.org/stable/modules/model_evaluation.html) · [scikit-learn Calibration](https://scikit-learn.org/stable/modules/calibration.html)

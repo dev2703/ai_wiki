@@ -47,7 +47,7 @@ print(tuple(lin.weight.shape), tuple(lin.bias.shape))    # (1, 2) (1,)
 
 **Key eq:**
 
-$$\mathrm{ReLU}(x)=\max(0,x), \quad \mathrm{GELU}(x)=x\,\Phi(x), \quad \mathrm{SiLU}(x)=x\,\sigma(x)$$
+$$\mathrm{ReLU}(x)=\max(0,x), \quad \mathrm{GELU}(x)=x \Phi(x), \quad \mathrm{SiLU}(x)=x \sigma(x)$$
 
 **Example:**
 
@@ -188,7 +188,7 @@ print([round(v, 4) for v in g(g(t)).tolist()])        # [0.0, 0.5, 1.0, 0.5, 0.0
 
 - **Approximation $\neq$ optimization $\neq$ generalization:** Universal approximation is an *existence* statement — it does not guarantee SGD finds the weights, nor that the fitted function generalizes outside the training points.
 - **Compact domain only:** Error guarantees hold only inside a bounded compact set $K \subset \mathbb{R}^d$. MLPs extrapolate poorly outside training support (ReLU nets become piecewise affine; periodic or polynomial tasks fail abruptly out of range).
-- **Polynomial activations fail the theorem:** A network whose activation is a degree-$k$ polynomial can only represent polynomials of degree at most $k^L$; it can never uniformly approximate non-polynomial targets like $\sin(x)$ over an interval with fixed depth.
+- **Polynomial activations fail the theorem:** A network whose activation is a degree-k polynomial can only represent polynomials of degree at most $k^L$; it can never uniformly approximate non-polynomial targets like $\sin(x)$ over an interval with fixed depth.
 - **Width vs depth bottleneck in narrow ReLU nets:** A ReLU MLP whose width $w \le d$ in an intermediate layer cannot approximate arbitrary continuous functions (it lacks room to preserve the input manifold). Minimum width for $L^p$ universality scales as $d + 1$ for ReLU.
 - **Deep plain networks lose trainability:** Depth buys exponential linear regions theoretically, yet without residual connections, normalization, and proper init, very deep networks suffer vanishing/exploding gradients or rank collapse, performing worse than shallower ones.
 - **Transformers have separate sequence-length limits:** Standard self-attention is a universal approximator of continuous sequence-to-sequence functions, yet fixed-precision single-layer transformers struggle with global parity, counting, or exact long-range indexing (see [Attention Pathologies](../03_transformers/attention.md#attention-pathologies)).
@@ -205,7 +205,7 @@ print([round(v, 4) for v in g(g(t)).tolist()])        # [0.0, 0.5, 1.0, 0.5, 0.0
 
 **Key eq:**
 
-$$W_{\mathrm{out}} = W_{\mathrm{emb}}^\top \implies z_t = W_{\mathrm{emb}}\, h_t, \qquad \frac{\partial \mathcal{L}}{\partial W_{\mathrm{emb}}} = g_{\mathrm{in}} + g_{\mathrm{out}}$$
+$$W_{\mathrm{out}} = W_{\mathrm{emb}}^\top \implies z_t = W_{\mathrm{emb}} h_t, \qquad \frac{\partial \mathcal{L}}{\partial W_{\mathrm{emb}}} = g_{\mathrm{in}} + g_{\mathrm{out}}$$
 
 **Example:**
 

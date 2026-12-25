@@ -9,7 +9,7 @@
 
 **Key eq:**
 
-$$\mathcal{L}_{\mathrm{CLM}} = -\frac{1}{T}\sum_{t=1}^{T}\log P_\theta(x_t \mid x_{\lt t}), \qquad \mathrm{BPB} = \frac{\mathcal{L}_{\mathrm{nats}}\,N_{\mathrm{tok}}}{N_{\mathrm{bytes}}\ln 2}, \qquad J(A,B) = \frac{\lvert A \cap B\rvert}{\lvert A \cup B\rvert}$$
+$$\mathcal{L}_{\mathrm{CLM}} = -\frac{1}{T}\sum_{t=1}^{T}\log P_\theta(x_t \mid x_{\lt t}), \qquad \mathrm{BPB} = \frac{\mathcal{L}_{\mathrm{nats}} N_{\mathrm{tok}}}{N_{\mathrm{bytes}}\ln 2}, \qquad J(A,B) = \frac{\lvert A \cap B\rvert}{\lvert A \cup B\rvert}$$
 
 **Example:**
 
@@ -87,7 +87,7 @@ print(15e12 / 8e9)                                        # 1875.0 : Llama-3 8B 
 
 **Key eq:**
 
-$$p_i = \frac{n_i^{1/T_{\mathrm{mix}}}}{\sum_j n_j^{1/T_{\mathrm{mix}}}}, \qquad \mathrm{epochs}_i = \frac{p_i\,D_{\mathrm{budget}}}{n_i}$$
+$$p_i = \frac{n_i^{1/T_{\mathrm{mix}}}}{\sum_j n_j^{1/T_{\mathrm{mix}}}}, \qquad \mathrm{epochs}_i = \frac{p_i D_{\mathrm{budget}}}{n_i}$$
 
 **Example:**
 
@@ -128,7 +128,7 @@ for T_mix in (1.0, 2.0):
 
 **Key eq:**
 
-$$\theta_i = b_{\mathrm{rope}}^{-2i/d_h}, \qquad \ell_i = 2\pi\, b_{\mathrm{rope}}^{2i/d_h}$$
+$$\theta_i = b_{\mathrm{rope}}^{-2i/d_h}, \qquad \ell_i = 2\pi b_{\mathrm{rope}}^{2i/d_h}$$
 
 **Example:**
 
@@ -167,7 +167,7 @@ for base in (1e4, 5e5):
 
 **Key eq:**
 
-$$\hat\nabla = \nabla \cdot \min\left(1, \frac{c_{\mathrm{clip}}}{\lVert \nabla\rVert_2}\right), \qquad \mathcal{L}_z = \lambda_z\,(\log Z)^2, \quad Z = \sum_v e^{z_v}$$
+$$\hat\nabla = \nabla \cdot \min\left(1, \frac{c_{\mathrm{clip}}}{\lVert \nabla\rVert_2}\right), \qquad \mathcal{L}_z = \lambda_z (\log Z)^2, \quad Z = \sum_v e^{z_v}$$
 
 **Example:**
 
@@ -209,7 +209,7 @@ print(n.item(), [round(v, 4) for v in p.grad.tolist()])  # 50.0 [0.6, 0.8]
 
 **Key eq:**
 
-$$m = \frac{d}{d_{\mathrm{base}}}, \qquad \eta_{\mathrm{hid}} = \frac{\eta_{\mathrm{base}}}{m}, \qquad \eta_{\mathrm{emb/out}} = \eta_{\mathrm{base}}, \qquad z = \frac{1}{m}\,W_{\mathrm{out}}\,h, \qquad \mathrm{attn\ scale} = \frac{1}{d_k}$$
+$$m = \frac{d}{d_{\mathrm{base}}}, \qquad \eta_{\mathrm{hid}} = \frac{\eta_{\mathrm{base}}}{m}, \qquad \eta_{\mathrm{emb/out}} = \eta_{\mathrm{base}}, \qquad z = \frac{1}{m} W_{\mathrm{out}} h, \qquad \mathrm{attn\ scale} = \frac{1}{d_k}$$
 
 **Example:**
 

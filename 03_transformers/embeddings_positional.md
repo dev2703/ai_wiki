@@ -9,7 +9,7 @@
 
 **Key eq:**
 
-$$x_t=E[\mathrm{id}_t]=\mathrm{onehot}(\mathrm{id}_t)\,E,\qquad \mathrm{logits}=h\,E^\top\ \ (\text{tied}),\qquad \text{saved params}=V\,d$$
+$$x_t=E[\mathrm{id}_t]=\mathrm{onehot}(\mathrm{id}_t) E,\qquad \mathrm{logits}=h E^\top\ \ (\text{tied}),\qquad \text{saved params}=V d$$
 
 **Example:**
 
@@ -26,10 +26,10 @@ print(sum(p.numel() for m in (emb, head) for p in m.parameters()))  # 80
 **Gotchas & Edge Cases:**
 
 - **Parameter count is easy to double:** `model.parameters()` deduplicates the shared tensor (40 above), but summing per module counts it twice (80), and the saved amount is $V\cdot d$, about 524M for $V=128\text{k}$, $d=4096$. Checkpoint size, FLOP and memory accounting must use the deduplicated count.
-- **Index dtype and range:** ids must be `int64` or `int32`; an id $\ge V$ raises `IndexError` on CPU but a device-side assert on CUDA that surfaces at a later, unrelated kernel. Resizing the vocabulary after adding special tokens requires `resize_token_embeddings`-style handling of the new rows (initialise to the mean embedding, not random $\mathcal N(0,1)$).
+- **Index dtype and range:** ids must be `int64` or `int32`; an id $\ge V$ raises `IndexError` on CPU but a device-side assert on CUDA that surfaces at a later, unrelated kernel. Resizing the vocabulary after adding special tokens requires `resize_token_embeddings`-style handling of the new rows (initialise to the mean embedding, not random ${\mathcal N(0,1)}$).
 - **`padding_idx` freezes one row:** its gradient is exactly zero (the row stays at its init, zero) while other rows still move; but it is a convention, not a mask, so attention still sees the pad row unless you pass a padding mask. See [Causal and Padding Masks](attention.md#causal-and-padding-masks).
 - **`max_norm` mutates weights in place during forward:** `nn.Embedding(max_norm=...)` renormalises the looked-up rows under `no_grad`, which interacts badly with optimizers that keep state, tied heads and `torch.compile`; prefer explicit normalisation or weight decay.
-- **Init scale and tying interact:** `nn.Embedding` initialises $\mathcal N(0,1)$ while Linear layers use about $1/\sqrt{d}$; with tied weights the output logits explode at step 0 unless the table is re-initialised (e.g. $\mathcal N(0,0.02)$) or the input embeddings are scaled by $\sqrt d$ as in the original Transformer. Rare tokens receive gradient mostly from the softmax denominator, so they drift toward a common negative direction.
+- **Init scale and tying interact:** `nn.Embedding` initialises $\mathcal N(0,1)$ while Linear layers use about $1/\sqrt{d}$; with tied weights the output logits explode at step 0 unless the table is re-initialised (e.g. ${\mathcal N(0,0.02)}$) or the input embeddings are scaled by $\sqrt d$ as in the original Transformer. Rare tokens receive gradient mostly from the softmax denominator, so they drift toward a common negative direction.
 - **Tied head changes the optimum:** input embeddings want to be similar for interchangeable tokens, while output rows must separate them for the softmax; tying works well at small scale but many large models untie, trading $V\cdot d$ parameters for a head that can specialise. Treat it as a tuning choice, not free.
 - **Weight decay and sparse gradients:** under AdamW the embedding table is usually put in the no-decay group (otherwise rarely seen rows shrink toward 0); `sparse=True` embeddings work only with SGD, Adagrad or `SparseAdam`, not AdamW. See [AdamW and Decoupled Weight Decay](../02_deep_learning/optimizers.md#adamw-and-decoupled-weight-decay).
 - **Untrained rows are real bugs:** tokens that never appeared in training (glitch tokens) keep near-initial embeddings and can produce erratic outputs; see [Tokenization Failure Modes](tokenization.md#tokenization-failure-modes).
@@ -66,7 +66,7 @@ print(round((pe(0.0) @ pe(0.0)).item(), 4))  # 2.0
 - **Dot product sees only $\lvert p-q\rvert$:** $PE(5)\cdot PE(8)=PE(10)\cdot PE(13)$ (second line), a symmetric function of the offset, so the raw encoding cannot tell "3 before" from "3 after"; direction must be learned through the later $W_QW_K^\top$ projection.
 - **Norm is constant:** $\Vert PE(p)\Vert^2=d/2$ (2.0 for $d=4$), so the encoding competes with token embeddings of scale $\mathcal N(0,1)$ or $0.02$; the original recipe multiplies embeddings by $\sqrt d$ before adding to keep the position signal proportionate. Adding rather than concatenating also entangles content and position.
 - **Interleaved vs concatenated layout:** the paper interleaves sin at even and cos at odd indices (as above); other code stacks all sines then all cosines. Both are fine alone but loading a pretrained model with the other layout silently breaks it.
-- **Precision of $p\cdot\omega$:** compute the table in FP32/FP64 and cache it with `register_buffer(..., persistent=False)`; in BF16 the product $p\,\omega_0$ (e.g. 4096) has 8-bit mantissa error larger than the high-frequency period, destroying fine position.
+- **Precision of $p\cdot\omega$:** compute the table in FP32/FP64 and cache it with `register_buffer(..., persistent=False)`; in BF16 the product $p \omega_0$ (e.g. 4096) has 8-bit mantissa error larger than the high-frequency period, destroying fine position.
 - **Poor extrapolation in practice:** despite being defined for any $p$, models trained to length $L$ degrade beyond it because attention heads learn $L$-specific patterns of the low-frequency phases; "theoretically unbounded" is not "works unbounded" (HG Part I).
 - **Base 10000 is a convention:** the longest wavelength is $2\pi\cdot10000$ positions; for contexts well under that, many low-frequency channels are nearly constant and carry little position information, which is why long-context variants change the base.
 - **Not trained, but still fed:** the table is a buffer, not a parameter; ensure it is on the right device and dtype, and sliced to the current sequence length (`pe[:T]`) rather than the maximum.
@@ -84,7 +84,7 @@ print(round((pe(0.0) @ pe(0.0)).item(), 4))  # 2.0
 
 **Key eq:**
 
-$$h^{(0)}_p=E[x_p]+P[p],\qquad P\in\mathbb R^{L_{\max}\times d},\qquad \#\text{params}=L_{\max}\,d$$
+$$h^{(0)}_p=E[x_p]+P[p],\qquad P\in\mathbb R^{L_{\max}\times d},\qquad \text{number of params}=L_{\max} d$$
 
 **Example:**
 
@@ -107,7 +107,7 @@ print(ok(4), ok(5))  # True False
 - **Left padding shifts positions:** with left-padded batches, `arange(T)` assigns pad slots positions 0..k-1 and real tokens the wrong ones; pass explicit `position_ids` from the attention mask (`cumsum(-1) - 1`). Training with right padding and generating with left padding is a classic train/serve mismatch.
 - **Packing and document boundaries:** when multiple documents are packed into one sequence, positions should restart per document (together with a block-diagonal mask), otherwise the model sees positions that never occurred at that offset in single-document training.
 - **Extending length:** copy or linearly interpolate the table to a larger $L'$ and fine-tune; ViT interpolates 2D positional grids (bicubic) when image resolution changes, which is the same idea as position interpolation for RoPE.
-- **Parameter cost:** $L_{\max}\,d$ extra weights (e.g. 2048x768 is 1.6M), negligible compared with the token table but not free for very long contexts, and each row needs its own optimizer state; decide on the decay group.
+- **Parameter cost:** $L_{\max} d$ extra weights (e.g. 2048x768 is 1.6M), negligible compared with the token table but not free for very long contexts, and each row needs its own optimizer state; decide on the decay group.
 - **Not shift-invariant:** the same phrase at positions 3 and 300 has unrelated added vectors, so the model must relearn patterns per position region; relative schemes (RoPE, ALiBi) build in translation equivariance.
 
 **See:** [Sinusoidal Positional Encoding](#sinusoidal-positional-encoding) · [Rotary Position Embedding](#rotary-position-embedding) · [Context Extension with PI, NTK, and YaRN](#context-extension-with-pi-ntk-and-yarn) · [Encoder-Only, Decoder-Only, and Encoder-Decoder](transformer_block.md#encoder-only-decoder-only-and-encoder-decoder) · [Causal and Padding Masks](attention.md#causal-and-padding-masks) · **Learn more:** [Designing positional encoding (HF)](https://huggingface.co/blog/designing-positional-encoding)
@@ -141,7 +141,7 @@ print(torch.allclose(rope(q, 5.).norm(), q.norm()))  # True
 **Gotchas & Edge Cases:**
 
 - **Pairing convention must match the weights:** this code pairs `(x[:d/2], x[d/2:])` (GPT-NeoX/HF Llama, "rotate-half"); the RoFormer paper and GPT-J pair adjacent `(x[0::2], x[1::2])`. Using the wrong one on the same $q,k$ gives $-2.3887$ vs $12.2861$ for offset 4 and garbage attention, with identical shapes and no error; converting checkpoints requires permuting the $W_Q,W_K$ rows.
-- **Relative and norm preserving:** equal offsets give equal scores ($-2.3887$ for both $(7,3)$ and $(14,10)$), and offset 0 recovers $q\cdot k$ (8.5); each rotation preserves vector norm. Only $q$ and $k$ are rotated, never $v$, so there is no positional signal in the value stream.
+- **Relative and norm preserving:** equal offsets give equal scores ($-2.3887$ for both $(7,3)$ and ${(14,10)}$), and offset 0 recovers $q\cdot k$ (8.5); each rotation preserves vector norm. Only $q$ and $k$ are rotated, never $v$, so there is no positional signal in the value stream.
 - **Compute angles in FP32:** `pos * theta` for positions in the tens of thousands loses the high-frequency phase in BF16/FP16; compute cos/sin in FP32 (cache a `[T, d/2]` table), then cast the rotated $q,k$. Large `base` or long contexts make this worse.
 - **Frequencies span many scales:** $\theta_0=1$ rad per position wraps every 6 tokens, while the lowest frequencies rotate by a small fraction of a turn over the whole context, so they act as near-absolute/semantic channels. Raising `base` (Llama 3 uses 500000, Code Llama 1e6) stretches the low frequencies for longer contexts.
 - **Partial rotary:** many models rotate only a fraction of each head dimension (`rotary_dim < head_dim`, e.g. 25% in GPT-NeoX-style) and leave the rest position-free; shapes of `cos`/`sin` must match `rotary_dim`, not `head_dim`.
@@ -197,7 +197,7 @@ print([round(v, 4) + 0.0 for v in (-slopes[0] * (3 - torch.arange(T))).tolist()]
 
 **Key eq:**
 
-$$\text{PI: }\theta_i\to\theta_i/s,\qquad \text{NTK: }b'=b\,s^{\,d/(d-2)},\qquad \text{YaRN: }\theta_i\to\big[(1-\gamma_i)\tfrac{\theta_i}{s}+\gamma_i\theta_i\big],\ \ q,k\text{ scale }\sqrt{1/t}\approx0.1\ln s+1$$
+$$\text{PI: }\theta_i\to\theta_i/s,\qquad \text{NTK: }b'=b s^{ d/(d-2)},\qquad \text{YaRN: }\theta_i\to\big[(1-\gamma_i)\tfrac{\theta_i}{s}+\gamma_i\theta_i\big],\ \ q,k\text{ scale }\sqrt{1/t}\approx0.1\ln s+1$$
 
 **Example:**
 
@@ -214,7 +214,7 @@ print([round(v, 4) for v in (ntk / th).tolist()])  # [1.0, 0.63, 0.3969, 0.25]
 **Gotchas & Edge Cases:**
 
 - **PI shrinks every frequency by $s$:** the second line above divides all $\theta_i$ by 4, including the highest frequency, so adjacent tokens become 4x harder to tell apart; PI therefore needs a short fine-tune and costs local resolution, whereas high-frequency dims never needed interpolation.
-- **NTK-aware keeps the top frequency:** the ratio $\theta'_i/\theta_i$ runs from 1.0 for $i=0$ to exactly $1/s=0.25$ for the lowest-frequency dim (third line), because $b'=b\,s^{d/(d-2)}$ makes the last dimension scale by exactly $s$; it often works with no fine-tuning but extrapolates the low frequencies slightly beyond what they saw.
+- **NTK-aware keeps the top frequency:** the ratio $\theta'_i/\theta_i$ runs from 1.0 for $i=0$ to exactly $1/s=0.25$ for the lowest-frequency dim (third line), because $b'=b s^{d/(d-2)}$ makes the last dimension scale by exactly $s$; it often works with no fine-tuning but extrapolates the low frequencies slightly beyond what they saw.
 - **YaRN is a per-dimension ramp:** wavelengths much shorter than $L$ stay unscaled, wavelengths longer than $L$ are interpolated by $1/s$, and a linear ramp blends them; YaRN also scales attention logits via a temperature (about $0.1\ln s+1$ applied to $q$ and $k$ together, as in HF `attention_factor`, so logits receive its square). Forgetting the factor loses perplexity at long length.
 - **Dynamic NTK changes the base at inference:** as the sequence grows beyond $L$ the base is recomputed per step, so cached keys were rotated with a smaller base than new keys; the cache becomes inconsistent unless it is recomputed or the dynamic scaling is applied only to new positions.
 - **Short-context degradation:** static scaling alters all positions, so quality at lengths $\le L$ can drop a little (PI most, YaRN least); evaluate at short and long length and prefer the method trained for the target.

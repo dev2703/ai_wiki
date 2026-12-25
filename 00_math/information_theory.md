@@ -40,7 +40,7 @@ print(round(1 / math.log(2), 4), round(math.log(2), 4))  # 1.4427 0.6931
 
 **What:** Shannon entropy $H(P)$ is the expected surprisal of a discrete random variable—the average uncertainty (or minimum average code length) of draws from $P$. It equals $0$ for a deterministic point mass and peaks at $\log V$ for a uniform distribution over $V$ outcomes.
 
-**Why/When:** Entropy bonuses ($\alpha_{\mathrm{ent}} H(\pi_\theta)$) prevent premature policy collapse in RL (PPO, SAC), monitor LLM decoding diversity/temperature, measure label ambiguity, and bound lossless compression limits ([Quantization Fundamentals](../04_llm_training/compression.md#quantization-fundamentals)).
+**Why/When:** Entropy bonuses (${\alpha_{\mathrm{ent}} H(\pi_\theta)}$) prevent premature policy collapse in RL (PPO, SAC), monitor LLM decoding diversity/temperature, measure label ambiguity, and bound lossless compression limits ([Quantization Fundamentals](../04_llm_training/compression.md#quantization-fundamentals)).
 
 **Key eq:** $H(P) = -\sum_{x \in \mathcal{X}} p(x) \log p(x) = \mathbb{E}_{X \sim P}[-\log p(X)]$; bounds $0 \le H(P) \le \log \lvert \mathcal{X} \rvert$; convention $0 \log 0 = 0$.
 
@@ -65,9 +65,9 @@ print(torch.special.entr(torch.tensor([1.0, 0.0])).tolist(), p.grad.tolist())
 - **`xlogy` and `special.entr` fix forward, NOT backward at `p = 0`:** Verified in PyTorch 2.10: `torch.special.entr([0., 1.])` returns `[0., 0.]` but its gradient is `[inf, -1.0]`, and `torch.xlogy(p, p)` has gradient `[nan, 1.0]`! Always compute entropy from **logits** (`log_p = F.log_softmax(z, -1); -(log_p.exp() * log_p).sum(-1)`) or clamp/mask the **input**.
 - **`torch.where` still propagates `NaN` gradients:** `torch.where(p > 0, p * torch.log(p), 0)` yields `NaN` grads because autograd differentiates the unselected `log(0)` branch (`grad = [nan, 1.0]` for `[0.0, 1.0]`). Clamp inside `log` or use `log_softmax`.
 - **Discrete entropy is NOT invariant to merging outcomes:** Grouping two categories strictly decreases (or preserves) $H(P)$, while splitting one increases it; it *is* invariant to bijective relabeling of outcomes.
-- **Unnormalized probabilities give garbage:** Passing logits or truncated top-$k$ probabilities without renormalizing can yield negative "entropies" or values above $\log V$. Renormalize after top-$k$/top-$p$ truncation.
+- **Unnormalized probabilities give garbage:** Passing logits or truncated top-k probabilities without renormalizing can yield negative "entropies" or values above $\log V$. Renormalize after top-k/top-p truncation.
 - **Finite-sample entropy estimators are biased downward:** Plugging empirical histogram frequencies $\hat p$ into $-\sum \hat p \log \hat p$ systematically underestimates true entropy $H(P)$ (Miller-Madow bias $\approx \frac{V-1}{2N}$ nats), especially when $V$ is large relative to $N$.
-- **Entropy regularization sign:** In maximization objectives (RL return), **add** $+\alpha_{\mathrm{ent}} H(\pi)$; in minimization losses, **add** $-\alpha_{\mathrm{ent}} H(\pi)$ (i.e., subtract $\alpha_{\mathrm{ent}} H(\pi)$). Flipping the sign actively collapses the policy to deterministic actions!
+- **Entropy regularization sign:** In maximization objectives (RL return), **add** $+\alpha_{\mathrm{ent}} H(\pi)$; in minimization losses, **add** $-\alpha_{\mathrm{ent}} H(\pi)$ (i.e., subtract ${\alpha_{\mathrm{ent}} H(\pi)}$). Flipping the sign actively collapses the policy to deterministic actions!
 
 **See:** [Surprisal and Bits vs Nats](#surprisal-and-bits-vs-nats) · [Differential Entropy](#differential-entropy) · [Softmax and Temperature](probability_stats.md#softmax-and-temperature) · [Lagrange Multipliers and KKT](calculus_autodiff.md#lagrange-multipliers-and-kkt) · [Cross-Entropy](#cross-entropy) · **Learn more:** [Entropy (information theory) – Wikipedia](https://en.wikipedia.org/wiki/Entropy_(information_theory)) · [Visual Information Theory – Chris Olah](https://colah.github.io/posts/2015-09-Visual-Information/)
 
@@ -79,7 +79,7 @@ print(torch.special.entr(torch.tensor([1.0, 0.0])).tolist(), p.grad.tolist())
 
 **Why/When:** Sets the entropy term of continuous RL policies (squashed Gaussian SAC), bounds VAE latent information, and identifies maximum-entropy priors (Gaussian for fixed variance, Exponential for fixed positive mean, Uniform for bounded intervals).
 
-**Key eq:** $h(X) = -\int f(x) \log f(x)\,dx$; Gaussian $h(\mathcal{N}(\mu, \sigma^2)) = \frac{1}{2}\log(2\pi e \sigma^2)$; scaling $h(aX + b) = h(X) + \log \lvert a \rvert$; multivariate $h(AX) = h(X) + \log \lvert \det A \rvert$.
+**Key eq:** $h(X) = -\int f(x) \log f(x)\ dx$; Gaussian $h(\mathcal{N}(\mu, \sigma^2)) = \frac{1}{2}\log(2\pi e \sigma^2)$; scaling $h(aX + b) = h(X) + \log \lvert a \rvert$; multivariate $h(AX) = h(X) + \log \lvert \det A \rvert$.
 
 **Example:**
 ```python
@@ -97,7 +97,7 @@ for a in (0.25, 1.0, 4.0):  # Uniform(0, a): h = ln(a)
 ```
 
 **Gotchas & Edge Cases:**
-- **Can be negative and unbounded below:** Whenever $f(x) \gt 1$ over most of its support, $h(X) \lt 0$ (`-3.1862` nats for $\mathcal{N}(0, 0.01^2)$, `-1.3863` for $\mathrm{Uniform}(0, 0.25)$). In SAC, subtracting a fixed target entropy $\bar H = -\dim(\mathcal{A})$ accounts for this, whereas clamping entropy to `>= 0` breaks continuous RL.
+- **Can be negative and unbounded below:** Whenever $f(x) \gt 1$ over most of its support, $h(X) \lt 0$ (`-3.1862` nats for $\mathcal{N}(0, 0.01^2)$, `-1.3863` for ${\mathrm{Uniform}(0, 0.25)}$). In SAC, subtracting a fixed target entropy $\bar H = -\dim(\mathcal{A})$ accounts for this, whereas clamping entropy to `>= 0` breaks continuous RL.
 - **Unit/scale dependence:** Measuring meters instead of millimeters shifts $h(X)$ by $\ln(0.001) = -6.9078$ nats with zero change in actual information. Never compare raw $h(X)$ across differently scaled targets or features!
 - **Diverges to $-\infty$ as $\sigma \to 0$:** Because $h \to -\infty$ as $\sigma \to 0$, the entropy term has no floor: a collapsing policy makes $\alpha_{\mathrm{ent}} h(\pi)$ arbitrarily negative and $\log\sigma$ heads to `-inf`/`NaN`. Clamp $\log\sigma$ (SAC implementations typically use $[-20, 2]$).
 - **Nonlinear transforms need the Jacobian term:** For $Y = g(X)$ (like `tanh`-squashed actions in SAC), $h(Y) = h(X) + \mathbb{E}[\log \lvert \det J_g(X) \rvert]$. Omitting the `log(1 - tanh(u)^2)` correction silently mis-weights exploration.
@@ -112,7 +112,7 @@ for a in (0.25, 1.0, 4.0):  # Uniform(0, a): h = ln(a)
 
 **What:** Cross-entropy $H(P, Q)$ is the expected surprisal of samples drawn from true distribution $P$ when scored under model distribution $Q$. It equals the true data entropy plus the forward KL divergence, so minimizing $H(P, Q)$ with respect to $Q$ is identical to minimizing $D_{\mathrm{KL}}(P \Vert Q)$.
 
-**Why/When:** The universal supervised and pre-training loss: next-token prediction in LLMs (one-hot target reduces to $-\log q_\theta(x^{\ast})$), multi-class classification, binary classification (`BCEWithLogitsLoss`), and distillation against soft teacher targets.
+**Why/When:** The universal supervised and pre-training loss: next-token prediction in LLMs (one-hot target reduces to ${-\log q_\theta(x^{\ast})}$), multi-class classification, binary classification (`BCEWithLogitsLoss`), and distillation against soft teacher targets.
 
 **Key eq:** $H(P, Q) = -\sum_x p(x)\log q(x) = H(P) + D_{\mathrm{KL}}(P \Vert Q)$; one-hot target $y$: $H(y, q) = -\log q_y$; gradient w.r.t. logits $z$: $\nabla_z H(p, \mathrm{softmax}(z)) = \mathrm{softmax}(z) - p$.
 
@@ -152,7 +152,7 @@ print("LS min CE:", round(-np.sum(pls * np.log(pls)), 4))  # 0.2911 nats
 
 **Why/When:** Forward KL $D_{\mathrm{KL}}(P_{\mathrm{data}} \Vert Q_\theta)$ is MLE / SFT / distillation; reverse KL $D_{\mathrm{KL}}(\pi_\theta \Vert \pi_{\mathrm{ref}})$ is the standard RLHF/PPO/DPO anchor keeping the policy near the reference model, and the VAE regularization term against $\mathcal{N}(0, I)$.
 
-**Key eq:** $D_{\mathrm{KL}}(P \Vert Q) = \mathbb{E}_{x \sim P}\left[\log \frac{p(x)}{q(x)}\right] = H(P, Q) - H(P) \ge 0$; Gaussian $D_{\mathrm{KL}}(\mathcal{N}(\mu_1, \sigma_1^2) \Vert \mathcal{N}(\mu_2, \sigma_2^2)) = \log\frac{\sigma_2}{\sigma_1} + \frac{\sigma_1^2 + (\mu_1 - \mu_2)^2}{2\sigma_2^2} - \frac{1}{2}$.
+**Key eq:** $D_{\mathrm{KL}}(P \Vert Q) = \mathbb{E}_ {x \sim P}\left[\log \frac{p(x)}{q(x)}\right] = H(P, Q) - H(P) \ge 0$; Gaussian $D_{\mathrm{KL}}(\mathcal{N}(\mu_1, \sigma_1^2) \Vert \mathcal{N}(\mu_2, \sigma_2^2)) = \log\frac{\sigma_2}{\sigma_1} + \frac{\sigma_1^2 + (\mu_1 - \mu_2)^2}{2\sigma_2^2} - \frac{1}{2}$.
 
 **Example:**
 ```python
@@ -177,7 +177,7 @@ for name, e in [("k1", -lr), ("k2", 0.5 * lr**2), ("k3", (r - 1) - lr)]:
 - **Infinite penalty on disjoint support:** If $p(x) \gt 0$ and $q(x) = 0$, $D_{\mathrm{KL}}(P \Vert Q) = +\infty$. For example, $D_{\mathrm{KL}}(\mathcal{N}(0, 1) \Vert \mathcal{N}(0, 2^2)) = 0.3181$ vs reverse `0.8069`—already huge asymmetry even with full support!
 - **Negative single-sample KL estimators in RLHF:** The naive unbiased estimator $k_1 = \log q(x) - \log p(x) = -\log r$ can be **negative** for individual samples and has high variance (`0.251` vs `0.035` in our check). Schulman's $k_3 = (r - 1) - \log r$ is **both unbiased and guaranteed $\ge 0$** (use `torch.expm1(lr) - lr` for precision near `0`).
 - **Sampled-token vs full-vocab KL:** Estimating $D_{\mathrm{KL}}(\pi_\theta \Vert \pi_{\mathrm{ref}})$ only over *sampled* tokens from $\pi_\theta$ misses unsampled vocabulary tails (high variance); when logits fit in memory, compute exact per-position sum $\sum_v \pi_\theta(v)(\log\pi_\theta(v) - \log\pi_{\mathrm{ref}}(v))$ in FP32.
-- **Not a distance metric:** Fails symmetry ($D_{\mathrm{KL}}(P \Vert Q) \neq D_{\mathrm{KL}}(Q \Vert P)$) and the triangle inequality; never plug raw KL into metric-space clustering or k-NN.
+- **Not a distance metric:** Fails symmetry (${D_{\mathrm{KL}}(P \Vert Q) \neq D_{\mathrm{KL}}(Q \Vert P)}$) and the triangle inequality; never plug raw KL into metric-space clustering or k-NN.
 
 **See:** [Cross-Entropy](#cross-entropy) · [JS Divergence, TV, and Wasserstein](#js-divergence-tv-and-wasserstein) · [Data Processing and Pinskers Inequalities](#data-processing-and-pinskers-inequalities) · [MLE and MAP](probability_stats.md#mle-and-map) · [Lagrange Multipliers and KKT](calculus_autodiff.md#lagrange-multipliers-and-kkt) · [Taylor Expansion and Lipschitz Smoothness](calculus_autodiff.md#taylor-expansion-and-lipschitz-smoothness) · [Jensens Inequality and Concentration Bounds](probability_stats.md#jensens-inequality-and-concentration-bounds) · **Learn more:** [Kullback–Leibler divergence – Wikipedia](https://en.wikipedia.org/wiki/Kullback%E2%80%93Leibler_divergence)
 
@@ -189,7 +189,7 @@ for name, e in [("k1", -lr), ("k2", 0.5 * lr**2), ("k3", (r - 1) - lr)]:
 
 **Why/When:** JS underlies the original GAN objective ([GAN Minimax Objective and JS Divergence](../11_generative_models/gans.md#gan-minimax-objective-and-js-divergence)); TV bounds distribution shift and RL advantage error ([TRPO and Proximal Policy Optimization](../06_rl/policy_gradients.md#trpo-and-proximal-policy-optimization)); Wasserstein fixes vanishing gradients on non-overlapping manifolds (WGAN, optimal transport, generative evaluation).
 
-**Key eq:** $D_{\mathrm{JS}}(P \Vert Q) = \frac{1}{2}D_{\mathrm{KL}}(P \Vert M) + \frac{1}{2}D_{\mathrm{KL}}(Q \Vert M)$ ($M = \frac{P+Q}{2}$); $\mathrm{TV}(P, Q) = \frac{1}{2}\sum_x \lvert p(x) - q(x) \rvert$; $W_1(P, Q) = \sup_{\Vert f \Vert_L \le 1} \lvert \mathbb{E}_P[f] - \mathbb{E}_Q[f] \rvert$ (1D: $\int \lvert F_P(x) - F_Q(x) \rvert\,dx$).
+**Key eq:** $D_{\mathrm{JS}}(P \Vert Q) = \frac{1}{2}D_{\mathrm{KL}}(P \Vert M) + \frac{1}{2}D_{\mathrm{KL}}(Q \Vert M)$ ($M = \frac{P+Q}{2}$); $\mathrm{TV}(P, Q) = \frac{1}{2}\sum_x \lvert p(x) - q(x) \rvert$; $W_1(P, Q) = \sup_{\Vert f \Vert_L \le 1} \lvert \mathbb{E}_P[f] - \mathbb{E}_Q[f] \rvert$ (1D: $\int \lvert F_P(x) - F_Q(x) \rvert\ dx$).
 
 **Example:**
 ```python
@@ -224,7 +224,7 @@ print("W1 on {0,10}:", round(float(10 * np.sum(np.abs(np.cumsum(p) - np.cumsum(q
 
 **What:** Joint entropy $H(X, Y)$ measures total uncertainty in a pair $(X, Y)$, while conditional entropy $H(Y \mid X)$ measures the remaining uncertainty in $Y$ after observing $X$. The chain rule decomposes any joint entropy into sequential conditional terms.
 
-**Why/When:** Decomposes sequence entropy in autoregressive models ($H(X_{1:T}) = \sum_t H(X_t \mid X_{\lt t})$), quantifies label ambiguity $H(Y \mid X)$ (the Bayes-optimal floor of cross-entropy), and separates aleatoric vs epistemic uncertainty in model ensembles.
+**Why/When:** Decomposes sequence entropy in autoregressive models (${H(X_{1:T}) = \sum_t H(X_t \mid X_{\lt t})}$), quantifies label ambiguity $H(Y \mid X)$ (the Bayes-optimal floor of cross-entropy), and separates aleatoric vs epistemic uncertainty in model ensembles.
 
 **Key eq:** $H(X, Y) = H(X) + H(Y \mid X) = H(Y) + H(X \mid Y)$; subadditivity $H(X, Y) \le H(X) + H(Y)$; conditioning reduces entropy $H(Y \mid X) \le H(Y)$ (with $0 \le H(Y \mid X)$ discrete only!).
 
@@ -245,7 +245,7 @@ print(f"I(X;Y)={Hx + Hy - Hxy:.4f} nats ({(Hx+Hy-Hxy)/math.log(2):.4f} bits)")
 
 **Gotchas & Edge Cases:**
 - **Conditioning reduces entropy *in expectation*, NOT pointwise:** It is always true that $H(Y \mid X) = \mathbb{E}_x[H(Y \mid X = x)] \le H(Y)$, yet for a **specific** observation $x$, $H(Y \mid X = x)$ can be **higher** than $H(Y)$! (Example: a rare ambiguous prompt reveals that two outcomes are 50/50 when the prior was 99/1.)
-- **Conditional entropy is asymmetric:** $H(Y \mid X) \neq H(X \mid Y)$ unless $H(X) = H(Y)$ (Bayes symmetry: $H(Y \mid X) - H(X \mid Y) = H(Y) - H(X)$). Predicting a deterministic hash from text gives $H(\text{hash} \mid \text{text}) = 0$, while $H(\text{text} \mid \text{hash}) \gt 0$.
+- **Conditional entropy is asymmetric:** $H(Y \mid X) \neq H(X \mid Y)$ unless $H(X) = H(Y)$ (Bayes symmetry: ${H(Y \mid X) - H(X \mid Y) = H(Y) - H(X)}$). Predicting a deterministic hash from text gives $H(\text{hash} \mid \text{text}) = 0$, while $H(\text{text} \mid \text{hash}) \gt 0$.
 - **Differential $h(Y \mid X)$ can be negative:** Unlike discrete $H(Y \mid X) \ge 0$, continuous conditional entropy can be negative (or $-\infty$), though $h(Y \mid X) \le h(Y)$ still holds!
 - **Computing $H(Y \mid X)$ from marginal minus joint fails in FP32:** For nearly deterministic relationships where $H(Y \mid X) \ll H(X)$, subtracting nearly equal numbers $H(X, Y) - H(X)$ loses significant digits in FP32; prefer averaging the per-conditional entropy $\sum_x p(x) H(Y \mid X = x)$ directly.
 - **Chain rule breaks if conditioning changes the sample:** Autoregressive training with teacher forcing computes true $H(X_t \mid X_{\lt t})$, whereas evaluating on model-generated rollouts evaluates cross-entropy under the wrong distribution (exposure bias).
@@ -261,7 +261,7 @@ print(f"I(X;Y)={Hx + Hy - Hxy:.4f} nats ({(Hx+Hy-Hxy)/math.log(2):.4f} bits)")
 
 **Why/When:** Drives contrastive representation learning (**InfoNCE** maximizes a lower bound on $I(X; Y)$; see [Contrastive Learning and InfoNCE Loss](../12_computer_vision/self_supervised.md#contrastive-learning-and-infonce-loss) and [CLIP Dual-Encoder Contrastive Pretraining](../14_multimodal_vlm/contrastive_vl.md#clip-dual-encoder-contrastive-pretraining)), feature selection, word co-occurrence analysis (PMI / word2vec), and the Information Bottleneck.
 
-**Key eq:** $I(X; Y) = D_{\mathrm{KL}}(P_{XY} \Vert P_X P_Y) = H(X) - H(X \mid Y) = \mathbb{E}_{P_{XY}}[\mathrm{PMI}(x, y)]$; $\mathrm{PMI}(x, y) = \log\frac{p(x, y)}{p(x)p(y)}$; InfoNCE bound $I(X; Y) \ge \log K - \mathcal{L}_{\mathrm{InfoNCE}}$.
+**Key eq:** $I(X; Y) = D_{\mathrm{KL}}(P_{XY} \Vert P_X P_Y) = H(X) - H(X \mid Y) = \mathbb{E}_ {P_{XY}}[\mathrm{PMI}(x, y)]$; $\mathrm{PMI}(x, y) = \log\frac{p(x, y)}{p(x)p(y)}$; InfoNCE bound $I(X; Y) \ge \log K - \mathcal{L}_ {\mathrm{InfoNCE}}$.
 
 **Example:**
 ```python
@@ -322,7 +322,7 @@ print(round(1 - hb(0.1), 4), ">=", round(1 - hb(0.26), 4))  # 0.531 >= 0.1733 bi
 - **Reverse direction fails (small TV $\not\Rightarrow$ small KL):** You cannot bound KL from TV in general; moving a mass of $\epsilon$ onto a point where $Q(x) = 0$ gives $\mathrm{TV} = \epsilon$ while $D_{\mathrm{KL}}(P \Vert Q) = +\infty$.
 - **DPI needs a Markov chain ($X \perp Z \mid Y$):** If post-processing $Z = g(Y, \text{side info})$ peeks at extra data correlated with $X$, $I(X; Z)$ *can* exceed $I(X; Y)$ (this is why RAG, tool calls, or test-time search break single-model limits!).
 - **DPI does NOT mean representation learning is useless:** Computing a lower-dimensional $Z = g(X)$ cannot create information about $Y$, but it *makes relevant information linearly accessible* to simple heads and discards nuisance noise (generalization!).
-- **Direction of TV-to-reward bound:** For bounded reward $r(x) \in [0, R]$, $\lvert \mathbb{E}_P[r] - \mathbb{E}_Q[r] \rvert \le R \cdot \mathrm{TV}(P, Q)$ (for $r \in [-R, R]$, the constant is $2R$: $2R\,\mathrm{TV} \le R\sqrt{2 D_{\mathrm{KL}}}$ with $\mathrm{TV} = \frac{1}{2}\Vert P - Q \Vert_1$). Check the reward range!
+- **Direction of TV-to-reward bound:** For bounded reward $r(x) \in [0, R]$, $\lvert \mathbb{E}_ P[r] - \mathbb{E}_ Q[r] \rvert \le R \cdot \mathrm{TV}(P, Q)$ (for $r \in [-R, R]$, the constant is $2R$: $2R \mathrm{TV} \le R\sqrt{2 D_{\mathrm{KL}}}$ with $\mathrm{TV} = \frac{1}{2}\Vert P - Q \Vert_1$). Check the reward range!
 
 **See:** [KL Divergence](#kl-divergence) · [JS Divergence, TV, and Wasserstein](#js-divergence-tv-and-wasserstein) · [Mutual Information and PMI](#mutual-information-and-pmi) · **Learn more:** [Pinsker's inequality – Wikipedia](https://en.wikipedia.org/wiki/Pinsker%27s_inequality) · [Data processing inequality – Wikipedia](https://en.wikipedia.org/wiki/Data_processing_inequality)
 
@@ -372,7 +372,7 @@ print("Outlier PPL:", round(math.exp(nll_out), 4))  # 2.2804
 
 **Why/When:** Sets the Cramér–Rao variance lower bound for any unbiased estimator, powers **natural gradient descent** ($F^{-1}\nabla L$) and **K-FAC** / **TRPO** trust regions ([TRPO and Proximal Policy Optimization](../06_rl/policy_gradients.md#trpo-and-proximal-policy-optimization)), and underlies diagonal curvature approximations (EWC continual learning, Adam/AdaGrad intuition).
 
-**Key eq:** $F(\theta) = \mathbb{E}_{x \sim p_\theta}\left[g g^\top\right] = -\mathbb{E}_{x \sim p_\theta}\left[\nabla_\theta^2 \log p_\theta(x)\right]$ ($g = \nabla_\theta \log p_\theta(x)$); KL expansion $D_{\mathrm{KL}}(p_\theta \Vert p_{\theta + \delta}) \approx \frac{1}{2}\delta^\top F(\theta)\delta$; Cramér–Rao $\mathrm{Cov}(\hat\theta) \succeq F(\theta)^{-1}$.
+**Key eq:** $F(\theta) = \mathbb{E}_ {x \sim p_\theta}\left[g g^\top\right] = -\mathbb{E}_ {x \sim p_\theta}\left[\nabla_\theta^2 \log p_\theta(x)\right]$ (${g = \nabla_\theta \log p_\theta(x)}$); KL expansion $D_{\mathrm{KL}}(p_\theta \Vert p_{\theta + \delta}) \approx \frac{1}{2}\delta^\top F(\theta)\delta$; Cramér–Rao $\mathrm{Cov}(\hat\theta) \succeq F(\theta)^{-1}$.
 
 **Example:**
 ```python
@@ -390,7 +390,7 @@ print("Logit True F:", round(0.8 * 0.2, 4), "Emp F:", round(0.5 * (0.8-1)**2 + 0
 
 **Gotchas & Edge Cases:**
 - **Empirical Fisher $\neq$ True Fisher:** The **true** FIM takes expectation over **model samples** $y \sim p_\theta(y \mid x)$, whereas the **empirical** Fisher averages squared gradients over **data labels** $y_i$! As verified above (`6.25` vs `13.2813` in prob space; `0.16` vs `0.34` in logit space), they match only when the model matches the true data distribution ($p_\theta = p_{\mathrm{data}}$). Empirical Fisher does **not** generally approximate the Hessian or KL curvature away from the optimum!
-- **Not the Hessian of a single batch NLL:** $F(\theta) = \mathbb{E}_{p_\theta}[H_{\mathrm{NLL}}]$ is guaranteed PSD even when an individual data-point Hessian $H_{\mathrm{NLL}}(x_i)$ is indefinite (negative eigenvalues at saddles!). For exponential-family GLMs (e.g., logistic/softmax regression with canonical logits), $H_{\mathrm{NLL}}$ is independent of $y$, so expected and observed Hessians coincide.
+- **Not the Hessian of a single batch NLL:** $F(\theta) = \mathbb{E}_ {p_\theta}[H_{\mathrm{NLL}}]$ is guaranteed PSD even when an individual data-point Hessian $H_{\mathrm{NLL}}(x_i)$ is indefinite (negative eigenvalues at saddles!). For exponential-family GLMs (e.g., logistic/softmax regression with canonical logits), $H_{\mathrm{NLL}}$ is independent of $y$, so expected and observed Hessians coincide.
 - **Scale mismatch with reduction (`mean` vs `sum`):** For $N$ i.i.d. observations, $F_{\mathrm{sum}}(\theta) = N \cdot F_{\mathrm{one}}(\theta)$, while computing $\nabla(\frac{1}{N}\sum \ell_i)$ and squaring gives $F / N$ instead of $F$! Compute per-sample scores (`vmap` / `grad_sample`) or use the Gauss-Newton identity carefully.
 - **Singular FIM and damping:** Overparameterized neural networks have massive null spaces in $F(\theta)$ (rank $\ll$ parameter count), so $F^{-1}$ does not exist. Always add Levenberg–Marquardt damping $(F + \lambda_{\mathrm{damp}} I)^{-1} g$ (and cap the KL step size in TRPO).
 - **Cramér–Rao requires unbiasedness & regularity:** Regularity conditions fail when support depends on $\theta$ (e.g., $\mathrm{Uniform}(0, \theta)$, where MLE achieves $O(1/N^2)$ variance!). Also note biased estimators (like ridge/MAP) can strictly beat the unbiased Cramér–Rao lower bound.

@@ -9,7 +9,7 @@
 
 **Key eq:**
 
-$$q = \mathrm{clamp}\left(\mathrm{round}(x/s) + z,\ q_{\min},\ q_{\max}\right), \qquad \hat{x} = s\,(q - z)$$
+$$q = \mathrm{clamp}\left(\mathrm{round}(x/s) + z,\ q_{\min},\ q_{\max}\right), \qquad \hat{x} = s (q - z)$$
 
 $$s_{\mathrm{sym}} = \frac{\max\lvert x\rvert}{q_{\max}},\ z=0 \qquad s_{\mathrm{asym}} = \frac{x_{\max}-x_{\min}}{q_{\max}-q_{\min}},\ z = q_{\min} - \mathrm{round}(x_{\min}/s)$$
 
@@ -52,7 +52,7 @@ print(round(s.item(), 4), round(s2.item(), 4))  # 0.0197 0.0133
 
 $$\hat{W} = \arg\min_{\hat{W}\in\mathrm{grid}} \Vert WX - \hat{W}X\Vert_F^2, \qquad H = 2XX^\top$$
 
-$$Y = XW = \left(X\,\mathrm{diag}(d)^{-1}\right)\left(\mathrm{diag}(d)\,W\right), \qquad d_j = \frac{\max\lvert X_j\rvert^{\alpha_{\mathrm{SQ}}}}{\max\lvert W_j\rvert^{1-\alpha_{\mathrm{SQ}}}}$$
+$$Y = XW = \left(X \mathrm{diag}(d)^{-1}\right)\left(\mathrm{diag}(d) W\right), \qquad d_j = \frac{\max\lvert X_j\rvert^{\alpha_{\mathrm{SQ}}}}{\max\lvert W_j\rvert^{1-\alpha_{\mathrm{SQ}}}}$$
 
 **Example:**
 
@@ -131,7 +131,7 @@ print("2:4  ", m24.tolist())    # 2:4   [1, 0, 0, 1, 0, 0, 1, 1]
 
 $$p_i = \frac{e^{z^{\mathrm{t}}_i/T}}{\sum_j e^{z^{\mathrm{t}}_j/T}}, \qquad q_i = \frac{e^{z^{\mathrm{s}}_i/T}}{\sum_j e^{z^{\mathrm{s}}_j/T}}$$
 
-$$\mathcal{L} = \alpha_{\mathrm{KD}}\, T^2 D_{\mathrm{KL}}(p \Vert q) + (1-\alpha_{\mathrm{KD}})\,\mathrm{CE}(y, q_{T=1}), \qquad \frac{\partial D_{\mathrm{KL}}(p\Vert q)}{\partial z^{\mathrm{s}}_i} = \frac{1}{T}(q_i - p_i)$$
+$$\mathcal{L} = \alpha_{\mathrm{KD}} T^2 D_{\mathrm{KL}}(p \Vert q) + (1-\alpha_{\mathrm{KD}}) \mathrm{CE}(y, q_{T=1}), \qquad \frac{\partial D_{\mathrm{KL}}(p\Vert q)}{\partial z^{\mathrm{s}}_i} = \frac{1}{T}(q_i - p_i)$$
 
 **Example:**
 
@@ -156,9 +156,9 @@ print(round(F.kl_div(lq, p, reduction="batchmean").item(), 4), round(F.kl_div(lq
 - **Forward vs reverse KL:** Standard KD minimizes forward $D_{\mathrm{KL}}(p\Vert q)$, which is mass-covering and can push a small student to spread probability over implausible tokens. Reverse KL $D_{\mathrm{KL}}(q\Vert p)$ (MiniLLM) is mode-seeking but needs student samples and a policy-gradient-style estimator; GKD uses a generalized JSD with on-policy student outputs.
 - **Tokenizer or vocab mismatch:** Logit-level KD needs identical token ids, including padded vocabulary size; slice teacher logits to the real vocab if one model pads rows. With different tokenizers use sequence-level KD or a cross-tokenizer loss (for example Universal Logit Distillation).
 - **Sequence-level vs logit-level:** Sequence-level KD is SFT on teacher generations (greedy, beam or sampled), the only option for black-box APIs without logits; it loses dark knowledge and can amplify teacher hallucinations. Training on teacher prefixes also creates exposure bias, which on-policy distillation reduces.
-- **Logit storage explodes:** Full-vocab logits at $V=128{,}000$ in 2 bytes cost $256{,}000$ bytes per token, about $256$ TB for $10^9$ tokens. Store top-$k$ and renormalize (biasing the tail) or run the teacher online at roughly 2x compute.
+- **Logit storage explodes:** Full-vocab logits at $V=128{,}000$ in 2 bytes cost $256{,}000$ bytes per token, about $256$ TB for $10^9$ tokens. Store top-k and renormalize (biasing the tail) or run the teacher online at roughly 2x compute.
 - **Temperature applies only in training:** Apply the same $T$ to teacher and student, serve the student at $T=1$, and keep the teacher in `eval()` under `no_grad`. Compute softmax and KL in FP32 even if logits are BF16; KL is invariant to adding a constant to all logits.
-- **Capacity gap and inherited errors:** A teacher far larger than the student (HG Part I: students near a tenth of teacher size lose more per compression step) can distill worse than a mid-size one, and teacher miscalibration or bias transfers. Mixing in hard labels via $\alpha_{\mathrm{KD}}$ (typically $0.5$-$0.9$ with $T$ in $[2,20]$ for classification) anchors the student; LLM token-level KD often uses $T=1$.
+- **Capacity gap and inherited errors:** A teacher far larger than the student (HG Part I: students near a tenth of teacher size lose more per compression step) can distill worse than a mid-size one, and teacher miscalibration or bias transfers. Mixing in hard labels via $\alpha_{\mathrm{KD}}$ (typically $0.5$ to $0.9$ with $T$ in $[2,20]$ for classification) anchors the student; LLM token-level KD often uses $T=1$.
 
 **See:** [KL Divergence](../00_math/information_theory.md#kl-divergence) · [Cross-Entropy](../00_math/information_theory.md#cross-entropy) · [Softmax and Temperature](../00_math/probability_stats.md#softmax-and-temperature) · [Label Smoothing and Mixup](../02_deep_learning/regularization_norm.md#label-smoothing-and-mixup) · [Tokenization Failure Modes](../03_transformers/tokenization.md#tokenization-failure-modes) · [Language Modeling Head](../03_transformers/prediction_heads.md#language-modeling-head) · [SFT Objective and Completion-Only Masking](sft.md#sft-objective-and-completion-only-masking) · [Draft Models, Medusa, EAGLE, and MTP](../05_llm_systems/speculative_decoding.md#draft-models-medusa-eagle-and-mtp) · [Rejection Sampling Fine-Tuning and STaR](../07_rl_for_llms/synthetic_data.md#rejection-sampling-fine-tuning-and-star) · [Reasoning-Trace Distillation and On-Policy Self-Distillation](../08_reasoning/reasoning_models.md#reasoning-trace-distillation-and-on-policy-self-distillation) · **Learn more:** [Distilling the Knowledge in a Neural Network](https://arxiv.org/abs/1503.02531) · [Knowledge Distillation (Wikipedia)](https://en.wikipedia.org/wiki/Knowledge_distillation)
 
@@ -207,7 +207,7 @@ print(tuple((x @ B.T @ A.T).shape))           # (3, 64)
 
 ### Compression Evaluation and Failure Modes
 
-**What:** Judge compression by paired comparison against the uncompressed model on the target workload, not by WikiText perplexity alone. Report size including scale and index metadata, $\Delta\mathrm{NLL}=\ln(\mathrm{PPL}_q/\mathrm{PPL}_{\mathrm{fp}})$, task accuracy with confidence intervals, and probes for long context, code, math, tool-call validity and safety refusals, because averages hide localized damage.
+**What:** Judge compression by paired comparison against the uncompressed model on the target workload, not by WikiText perplexity alone. Report size including scale and index metadata, $\Delta\mathrm{NLL}=\ln(\mathrm{PPL}_ q/\mathrm{PPL}_ {\mathrm{fp}})$, task accuracy with confidence intervals, and probes for long context, code, math, tool-call validity and safety refusals, because averages hide localized damage.
 
 **Why/When:** Decides whether an INT4, pruned or distilled model ships. Quantization and pruning often barely move perplexity while collapsing needle retrieval, math accuracy, JSON validity or refusal boundaries.
 

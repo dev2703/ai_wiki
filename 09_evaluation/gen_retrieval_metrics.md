@@ -96,7 +96,7 @@ print(round(float((S.max(axis=0) * idf).sum() / idf.sum()), 3))  # 0.917
 
 **Why/When:** Tuning embedders, hybrid search and rerankers, and setting the ceiling for RAG, because a generator cannot cite a passage that was never retrieved.
 
-**Key eq:** Relevant set $\mathcal{R}_q$, top-$k$ list $D_k$, rank of the first relevant result $\mathrm{rank}_q$ (reciprocal is 0 if none), relevance grade $g_i$ at rank $i$:
+**Key eq:** Relevant set $\mathcal{R}_q$, top-k list $D_k$, rank of the first relevant result $\mathrm{rank}_q$ (reciprocal is 0 if none), relevance grade $g_i$ at rank $i$:
 
 $$
 \mathrm{Recall@}k = \frac{\lvert D_k \cap \mathcal{R}_q \rvert}{\lvert \mathcal{R}_q \rvert}, \quad \mathrm{MRR} = \frac{1}{\lvert \mathcal{Q} \rvert} \sum_{q \in \mathcal{Q}} \frac{1}{\mathrm{rank}_q}, \quad \mathrm{DCG@}k = \sum_{i=1}^{k} \frac{2^{g_i} - 1}{\log_2(i+1)}, \quad \mathrm{nDCG@}k = \frac{\mathrm{DCG@}k}{\mathrm{IDCG@}k}

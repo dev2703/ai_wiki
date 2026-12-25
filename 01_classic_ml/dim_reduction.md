@@ -3,7 +3,7 @@
 
 ### PCA
 
-**What:** PCA finds orthogonal directions of maximum variance of centred data: the eigenvectors of the covariance matrix, or equivalently the right singular vectors of $X_c$. Projecting on the top $k$ gives the best rank-$k$ reconstruction in squared error, and the discarded variance equals the sum of dropped eigenvalues.
+**What:** PCA finds orthogonal directions of maximum variance of centred data: the eigenvectors of the covariance matrix, or equivalently the right singular vectors of $X_c$. Projecting on the top $k$ gives the best rank-k reconstruction in squared error, and the discarded variance equals the sum of dropped eigenvalues.
 
 **Why/When:** Decorrelating and compressing features, denoising, visualising, and speeding up downstream models; the linear-algebra proof lives in the SVD card.
 
@@ -44,13 +44,13 @@ print((np.linalg.svd(Xs, compute_uv=False) ** 2 / 4).round(4).tolist())  # [1.99
 
 ### Kernel PCA and Incremental SVD
 
-**What:** Kernel PCA runs PCA in an implicit feature space by eigendecomposing the centred Gram matrix $\tilde K=HKH$; scores are $\sqrt{\lambda_j}\,v_j$. Incremental SVD processes data in batches by stacking the running summary $S V^\top$ with the next batch and re-factorising, so memory depends on $k$ and the batch size rather than $n$.
+**What:** Kernel PCA runs PCA in an implicit feature space by eigendecomposing the centred Gram matrix $\tilde K=HKH$; scores are $\sqrt{\lambda_j} v_j$. Incremental SVD processes data in batches by stacking the running summary $S V^\top$ with the next batch and re-factorising, so memory depends on $k$ and the batch size rather than $n$.
 
 **Why/When:** Nonlinear structure (rings, curves) for moderate $n$; out-of-core or streaming PCA when data does not fit in memory.
 
 **Key eq:**
 
-$$\tilde K=HKH,\ \ H=I-\tfrac1n\mathbf 1\mathbf 1^\top,\qquad z_j(x)=\frac{1}{\sqrt{\lambda_j}}\sum_i v_{ji}\,\tilde k(x_i,x),\qquad \mathrm{svd}\big([S_1V_1^\top;\,X_2]\big)\approx\mathrm{svd}\big([X_1;\,X_2]\big)$$
+$$\tilde K=HKH,\ \ H=I-\tfrac1n\mathbf 1\mathbf 1^\top,\qquad z_j(x)=\frac{1}{\sqrt{\lambda_j}}\sum_i v_{ji} \tilde k(x_i,x),\qquad \mathrm{svd}\big([S_1V_1^\top; X_2]\big)\approx\mathrm{svd}\big([X_1; X_2]\big)$$
 
 **Example:**
 
@@ -91,7 +91,7 @@ print(np.allclose(np.linalg.svd(M, compute_uv=False), s)) # True
 
 **Key eq:**
 
-$$J(w)=\frac{w^\top S_Bw}{w^\top S_Ww},\qquad w_{\mathrm{two\,class}}\propto S_W^{-1}(\mu_1-\mu_0),\qquad S_W^{-1}S_B\,w=\lambda_{\mathrm{eig}}\,w$$
+$$J(w)=\frac{w^\top S_Bw}{w^\top S_Ww},\qquad w_{\mathrm{two class}}\propto S_W^{-1}(\mu_1-\mu_0),\qquad S_W^{-1}S_B w=\lambda_{\mathrm{eig}} w$$
 
 **Example:**
 
@@ -124,7 +124,7 @@ print(round(abs(w @ d), 4))                                 # 0.9096  cosine bet
 
 ### t-SNE
 
-**What:** t-SNE converts pairwise distances into neighbour probabilities $p_{ij}$ (Gaussian, bandwidth $\sigma_i$ tuned to a target perplexity) and finds low-dimensional points whose heavy-tailed Student-$t$ similarities $q_{ij}$ match them, minimising $\mathrm{KL}(P\Vert Q)$ by gradient descent. It preserves local neighbourhoods, not global geometry.
+**What:** t-SNE converts pairwise distances into neighbour probabilities $p_{ij}$ (Gaussian, bandwidth $\sigma_i$ tuned to a target perplexity) and finds low-dimensional points whose heavy-tailed Student-t similarities $q_{ij}$ match them, minimising $\mathrm{KL}(P\Vert Q)$ by gradient descent. It preserves local neighbourhoods, not global geometry.
 
 **Why/When:** 2-D visualisation of embeddings and learned features for exploratory inspection.
 
@@ -153,9 +153,9 @@ q = 1 / (1 + d2); print((q / q.sum()).round(4).tolist())   # [0.2953, 0.2685, 0.
 - **Distances between clusters are meaningless:** cluster size, density and inter-cluster gaps in the plot do not reflect the data (the Distill article demonstrates this); do not run k-means or measure distances on t-SNE coordinates for conclusions.
 - **Non-parametric and stochastic:** there is no `transform` for new points (`fit_transform` only), and results depend on `random_state`. Recent defaults are `init='pca'` (better global layout than random), `learning_rate='auto'` and `max_iter=1000` (renamed from `n_iter` in 1.5), with `early_exaggeration=12`.
 - **Preprocess first:** reduce to about 50 dimensions with PCA before t-SNE to cut noise and time; run it on standardised or cosine-normalised embeddings, and set `metric='cosine'` for text vectors.
-- **Cost:** `method='barnes_hut'` (default, $O(n\log n)$) supports at most 3 output dimensions; `method='exact'` is $O(n^2)$ and impractical past a few thousand points.
+- **Cost:** `method='barnes_hut'` (default, ${O(n\log n)}$) supports at most 3 output dimensions; `method='exact'` is $O(n^2)$ and impractical past a few thousand points.
 - **KL asymmetry:** neighbours placed far apart are penalised heavily while false neighbours are tolerated, so spurious clusters can appear; optimisation can also stop in poor local minima or leave a "ball of string" if learning rate is too low.
-- **Crowding and heavy tails:** the Student-$t$ with one degree of freedom pushes moderately distant points apart (the 25-unit squared distance keeps 0.0227 mass under $t$ but about 0 under the Gaussian), which creates visible gaps.
+- **Crowding and heavy tails:** the Student-t with one degree of freedom pushes moderately distant points apart (the 25-unit squared distance keeps 0.0227 mass under $t$ but about 0 under the Gaussian), which creates visible gaps.
 - **Duplicates and zero distances:** identical points make $\sigma_i$ calibration degenerate for tiny perplexity; deduplicate.
 - **Not a feature extractor:** the embedding is for display; models trained on it generalise poorly and cannot embed new samples consistently.
 
@@ -171,7 +171,7 @@ q = 1 / (1 + d2); print((q / q.sum()).round(4).tolist())   # [0.2953, 0.2685, 0.
 
 **Key eq:**
 
-$$\mu_{j\mid i}=\exp\Big(-\frac{\max(0,\,d_{ij}-\rho_i)}{\sigma_i}\Big),\quad \sum_j\mu_{j\mid i}=\log_2k,\quad \mu_{ij}=a+b-ab$$
+$$\mu_{j\mid i}=\exp\Big(-\frac{\max(0, d_{ij}-\rho_i)}{\sigma_i}\Big),\quad \sum_j\mu_{j\mid i}=\log_2k,\quad \mu_{ij}=a+b-ab$$
 
 **Example:**
 

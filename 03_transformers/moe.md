@@ -3,13 +3,13 @@
 
 ### Sparse Mixture of Experts
 
-**What:** A sparse MoE layer replaces the dense feed-forward block with $E$ expert FFNs and a small router. Each token is sent to its top-$k$ experts and the outputs are combined with the router weights, so total parameters grow with $E$ while per-token compute grows only with $k$.
+**What:** A sparse MoE layer replaces the dense feed-forward block with $E$ expert FFNs and a small router. Each token is sent to its top-k experts and the outputs are combined with the router weights, so total parameters grow with $E$ while per-token compute grows only with $k$.
 
 **Why/When:** Scaling parameter count (capacity) at near-constant FLOPs; Mixtral-style models use 8 experts with top-2 per layer, and many larger models use hundreds of small experts.
 
 **Key eq:**
 
-$$y=\sum_{i\in\mathrm{TopK}(p)}g_i\,\mathrm{FFN}_i(x),\qquad p=\mathrm{softmax}(xW_r),\qquad g_i=\frac{p_i}{\sum_{j\in\mathrm{TopK}(p)}p_j}$$
+$$y=\sum_{i\in\mathrm{TopK}(p)}g_i \mathrm{FFN}_i(x),\qquad p=\mathrm{softmax}(xW_r),\qquad g_i=\frac{p_i}{\sum_{j\in\mathrm{TopK}(p)}p_j}$$
 
 **Example:**
 
@@ -30,7 +30,7 @@ print([3 * 4096 * 14336 * n for n in (1, 2, 8)])  # [176160768, 352321536, 14092
 
 - **Active FLOPs are not memory:** a top-2-of-8 layer computes 2 SwiGLU experts (352M parameters for $d=4096$, $d_{\mathrm{ff}}=14336$) but must store all 8 (1.41B per layer, last line above); weights, gradients and optimizer states of every expert occupy VRAM, so "13B active" can still need a 47B-parameter memory budget.
 - **Decode is memory-bound across experts:** at small batch the union of selected experts across tokens covers most of the layer, so each step reads nearly all expert weights; throughput gains from sparsity appear at large batch or with expert parallelism, not for single-stream latency.
-- **Selection is non-differentiable:** gradients reach the router only through the gate values $g_i$ of chosen experts; unchosen experts get no signal for that token, and renormalising over the top-$k$ (sum exactly 1.0, versus raw mass 0.77 above) changes both gradient and output scale. Mixtral-style code applies softmax over the chosen logits, which is identical.
+- **Selection is non-differentiable:** gradients reach the router only through the gate values $g_i$ of chosen experts; unchosen experts get no signal for that token, and renormalising over the top-k (sum exactly 1.0, versus raw mass 0.77 above) changes both gradient and output scale. Mixtral-style code applies softmax over the chosen logits, which is identical.
 - **Expert parallelism needs all-to-all:** tokens are shuffled to the device holding their expert and back; communication, load imbalance across ranks, and variable-length per-expert batches dominate real throughput. Naive per-expert Python loops are slow; use grouped GEMM or dropless kernels.
 - **Not every layer is MoE:** many models alternate dense and MoE layers or keep the first layers dense; the choice affects stability and cache/parameter budgets, so replicate it when porting configs. Each expert is an FFN with the SwiGLU shape from [Feed-Forward Networks and SwiGLU](transformer_block.md#feed-forward-networks-and-swiglu).
 - **Upcycling from dense:** initialising all experts as copies of a trained dense FFN and adding a fresh router is cheap but gives identical experts; router noise and continued training are needed to break symmetry, otherwise experts stay redundant.
@@ -43,7 +43,7 @@ print([3 * 4096 * 14336 * n for n in (1, 2, 8)])  # [176160768, 352321536, 14092
 
 ### Top-K and Noisy Top-K Routing
 
-**What:** The router scores each token against $E$ experts and keeps the $k$ largest, giving the others zero weight. Noisy top-$k$ adds learned, input-dependent Gaussian noise to the logits before selection so that near-ties explore different experts during training.
+**What:** The router scores each token against $E$ experts and keeps the $k$ largest, giving the others zero weight. Noisy top-k adds learned, input-dependent Gaussian noise to the logits before selection so that near-ties explore different experts during training.
 
 **Why/When:** $k=1$ (Switch) minimises compute and communication, $k=2$ is the classic Mixtral/GShard setting, and larger $k$ appears with fine-grained experts.
 
@@ -64,13 +64,13 @@ print([round(v, 4) for v in torch.softmax(l[ti], 0).tolist()])  # [0.7311, 0.268
 
 **Gotchas & Edge Cases:**
 
-- **Softmax-then-top-k vs top-k-then-softmax:** the raw top-2 probabilities sum to only 0.8337, so using them directly shrinks the layer output; renormalising over the chosen experts equals taking the softmax of the top-$k$ logits (identical last two lines). Switch routing ($k=1$) deliberately keeps the raw probability so the gate carries gradient.
+- **Softmax-then-top-k vs top-k-then-softmax:** the raw top-2 probabilities sum to only 0.8337, so using them directly shrinks the layer output; renormalising over the chosen experts equals taking the softmax of the top-k logits (identical last two lines). Switch routing ($k=1$) deliberately keeps the raw probability so the gate carries gradient.
 - **Gate values at $k=1$:** renormalising a single selected expert gives gate exactly 1 and removes all router gradient from the output path; Switch therefore multiplies by the un-renormalised probability.
 - **Ties and ordering:** `topk` breaks ties arbitrarily and non-deterministically across devices; exact ties occur in low precision (BF16 logits 1.003 and 1.001 both round to 1.0), making routing depend on kernel details. Compute router logits in FP32.
 - **Noise only in training:** the noise term must be disabled at eval and inference, otherwise expert assignment (and outputs) differ across identical runs; with distributed training each rank needs independent but reproducible noise seeds.
 - **Noise vs jitter:** Switch uses multiplicative jitter on router inputs instead of additive logit noise, and later work often drops both in favour of auxiliary losses; if porting a config check which is enabled.
 - **Expert choice routing flips the axis:** instead of tokens choosing experts, each expert picks its top tokens, which gives perfect load balance but lets a token be chosen by zero or many experts and breaks causal-decoding assumptions (a token's routing depends on future tokens in the batch).
-- **Top-$k$ cost:** selection over $E$ is $O(E)$ per token and trivial for 8 experts but non-trivial for 256; hierarchical/group-limited routing (select expert groups first) bounds communication to a few devices.
+- **Top-k cost:** selection over $E$ is $O(E)$ per token and trivial for 8 experts but non-trivial for 256; hierarchical/group-limited routing (select expert groups first) bounds communication to a few devices.
 - **Dispatch tensors:** the one-hot `[tokens, E, capacity]` dispatch used by GShard-style code is $O(TEC)$ memory; index-based `scatter`/sort dispatch is the scalable form.
 
 **See:** [Sparse Mixture of Experts](#sparse-mixture-of-experts) · [Load Balancing and Routing Collapse](#load-balancing-and-routing-collapse) · [Softmax and Temperature](../00_math/probability_stats.md#softmax-and-temperature) · [Causal and Padding Masks](attention.md#causal-and-padding-masks) · [Log-Space Arithmetic and Log-Sum-Exp](../00_math/calculus_autodiff.md#log-space-arithmetic-and-log-sum-exp) · **Learn more:** [Mixture of Experts Explained (HF)](https://huggingface.co/blog/moe) · [Mixtral (HF)](https://huggingface.co/blog/mixtral)
@@ -85,7 +85,7 @@ print([round(v, 4) for v in torch.softmax(l[ti], 0).tolist()])  # [0.7311, 0.268
 
 **Key eq:**
 
-$$\mathcal L_{\mathrm{aux}}=\alpha\,E\sum_{i=1}^{E}f_iP_i,\qquad f_i=\frac1T\sum_t\mathbf 1[\arg\max p_t=i],\quad P_i=\frac1T\sum_tp_{t,i},\quad \min=\alpha\ \text{at uniform}$$
+$$\mathcal L_{\mathrm{aux}}=\alpha E\sum_{i=1}^{E}f_iP_i,\qquad f_i=\frac1T\sum_t\mathbf 1[\arg\max p_t=i],\quad P_i=\frac1T\sum_tp_{t,i},\quad \min=\alpha\ \text{at uniform}$$
 
 **Example:**
 
@@ -104,12 +104,12 @@ print(aux(bal, 4), aux(col, 4))  # 1.0 3.4802
 - **Minimum is 1 at uniform:** perfectly balanced routing gives $E\sum f_iP_i=1.0$ and total collapse onto one expert gives $E\cdot P_{\max}=3.48$ here, approaching $E$ as the router saturates; scale by the coefficient $\alpha$ (Switch uses about $10^{-2}$) so it competes without dominating the language-modelling loss.
 - **$f_i$ is not differentiable:** only $P_i$ carries gradient (the hard counts are constants), so the loss pushes down the probability of overloaded experts; computing $f_i$ with soft probabilities instead changes the objective. Keep `f` detached.
 - **Balance over which tokens:** statistics computed per micro-batch or per sequence are noisy and over-constrain domain-specific routing; computing $f,P$ over the global batch (all-reduced across data-parallel ranks) is more faithful but costs a collective, and balancing per sequence blocks legitimate specialisation.
-- **Aux loss vs quality:** a large $\alpha$ flattens routing into noise and hurts quality, a tiny one allows collapse. Loss-free balancing (DeepSeek-V3-style) adds a per-expert bias to the routing scores only for top-$k$ selection, updating it up or down by a small step according to recent load, so the gate values and gradients are not distorted.
+- **Aux loss vs quality:** a large $\alpha$ flattens routing into noise and hurts quality, a tiny one allows collapse. Loss-free balancing (DeepSeek-V3-style) adds a per-expert bias to the routing scores only for top-k selection, updating it up or down by a small step according to recent load, so the gate values and gradients are not distorted.
 - **Collapse is self-reinforcing and silent:** the loss curve can look healthy while 2 of 64 experts take most tokens; log per-expert token fractions, router entropy and the dropped-token rate every few hundred steps, and alert on the max/mean load ratio.
 - **Initialisation matters:** large router weights at init give near one-hot probabilities and early collapse; initialise the router with a small std and start with a warmup of the balancing coefficient or noise.
 - **Dead experts do not recover:** an expert with near-zero probability gets no gradient and no data; fixes are reinitialisation, router noise, or a temporary higher balance weight, not simply training longer.
 - **Inference is a separate problem:** at serving time, batch composition determines expert load; balancing losses do not guarantee even load per request, so capacity and placement policies apply (see [Capacity Factor and Token Dropping](#capacity-factor-and-token-dropping)).
-- **Interaction with top-$k$ and shared experts:** with shared experts the routed experts can specialise more because common knowledge is handled elsewhere; the balance loss still applies only to routed experts.
+- **Interaction with top-k and shared experts:** with shared experts the routed experts can specialise more because common knowledge is handled elsewhere; the balance loss still applies only to routed experts.
 
 **See:** [Sparse Mixture of Experts](#sparse-mixture-of-experts) · [Capacity Factor and Token Dropping](#capacity-factor-and-token-dropping) · [Fine-Grained and Shared Experts](#fine-grained-and-shared-experts) · [Shannon Entropy](../00_math/information_theory.md#shannon-entropy) · [Expectation, Variance, and Covariance](../00_math/probability_stats.md#expectation-variance-and-covariance) · **Learn more:** [Mixture of Experts Explained (HF)](https://huggingface.co/blog/moe) · [MoE transformers (HF)](https://huggingface.co/blog/moe-transformers)
 
@@ -123,7 +123,7 @@ print(aux(bal, 4), aux(col, 4))  # 1.0 3.4802
 
 **Key eq:**
 
-$$C=\Big\lceil \mathrm{cf}\cdot\frac{k\,T}{E}\Big\rceil,\qquad \text{dropped}_i=\max(0,\ n_i-C),\qquad \text{drop rate}=\frac{\sum_i\text{dropped}_i}{kT}$$
+$$C=\Big\lceil \mathrm{cf}\cdot\frac{k T}{E}\Big\rceil,\qquad \text{dropped}_i=\max(0,\ n_i-C),\qquad \text{drop rate}=\frac{\sum_i\text{dropped}_i}{kT}$$
 
 **Example:**
 
@@ -162,7 +162,7 @@ print(keep.int().tolist(), round(keep.float().mean().item(), 4))  # [1, 1, 0, 1,
 
 **Key eq:**
 
-$$y=\sum_{s=1}^{N_s}\mathrm{FFN}^{\mathrm{shared}}_s(x)+\sum_{i\in\mathrm{TopK}}g_i\,\mathrm{FFN}^{\mathrm{routed}}_i(x),\qquad \#\text{combinations}=\binom{mE}{mk}\gg\binom{E}{k}$$
+$$y=\sum_{s=1}^{N_s}\mathrm{FFN}^{\mathrm{shared}}_s(x)+\sum_{i\in\mathrm{TopK}}g_i \mathrm{FFN}^{\mathrm{routed}}_i(x),\qquad \text{number of combinations}=\binom{mE}{mk}\gg\binom{E}{k}$$
 
 **Example:**
 
@@ -180,9 +180,9 @@ print(2 * big == 16 * small)  # True
 - **Small experts hurt hardware efficiency:** tiny expert GEMMs (width a few hundred to a couple of thousand) underutilise Tensor Cores and increase all-to-all message counts, so fine-grained models need fused grouped-GEMM kernels and careful expert placement.
 - **Shared experts count as always-on compute:** active FLOPs are shared plus routed, not just $k$ experts; shared expert outputs are added (often unweighted) to the routed mixture, and including them in capacity or balancing calculations double counts load.
 - **Shared experts change the balance problem:** with common knowledge in shared experts, routed experts can be more specialised and less uniform in load, so aggressive balancing against specialisation hurts; DeepSeek-V3-style recipes pair bias-based loss-free balancing with a small auxiliary loss (check model config for whether it is sequence-wise or batch-wise).
-- **Gate normalisation differs:** some DeepSeekMoE-style configs use softmax gates over all routed experts and top-$k$ without renormalisation, while others use a sigmoid score and normalise over the selected top-$k$; check the specific model's config (`norm_topk_prob`, scoring function) before porting.
-- **Group-limited routing:** with hundreds of experts, restricting each token to experts on at most a few devices (node-limited routing) bounds all-to-all traffic; this is a constraint on top-$k$ selection and changes which experts are legal, not just their weights.
-- **Expert granularity vs top-$k$ scaling:** raising $m$ should scale $k$ proportionally ($mk$ active) to keep active FLOPs constant; changing only the number of experts changes the compute per token.
+- **Gate normalisation differs:** some DeepSeekMoE-style configs use softmax gates over all routed experts and top-k without renormalisation, while others use a sigmoid score and normalise over the selected top-k; check the specific model's config (`norm_topk_prob`, scoring function) before porting.
+- **Group-limited routing:** with hundreds of experts, restricting each token to experts on at most a few devices (node-limited routing) bounds all-to-all traffic; this is a constraint on top-k selection and changes which experts are legal, not just their weights.
+- **Expert granularity vs top-k scaling:** raising $m$ should scale $k$ proportionally ($mk$ active) to keep active FLOPs constant; changing only the number of experts changes the compute per token.
 - **Routed scaling factor:** some configs multiply the routed output by a constant (`routed_scaling_factor`) so the shared and routed contributions have comparable norm; omitted in a port, the mix is badly balanced even though shapes are right.
 
 **See:** [Sparse Mixture of Experts](#sparse-mixture-of-experts) · [Load Balancing and Routing Collapse](#load-balancing-and-routing-collapse) · [Multi-Head Latent Attention](attention.md#multi-head-latent-attention) · [Feed-Forward Networks and SwiGLU](transformer_block.md#feed-forward-networks-and-swiglu) · [Rank, Span, and Null Space](../00_math/linear_algebra.md#rank-span-and-null-space) · **Learn more:** [Mixture of Experts Explained (HF)](https://huggingface.co/blog/moe) · [MoE transformers (HF)](https://huggingface.co/blog/moe-transformers)
@@ -197,7 +197,7 @@ print(2 * big == 16 * small)  # True
 
 **Key eq:**
 
-$$\mathcal L_z=\frac1T\sum_{t=1}^{T}\Big(\log\sum_{i=1}^{E}e^{z_{t,i}}\Big)^{2},\qquad \mathcal L=\mathcal L_{\mathrm{LM}}+\alpha\,\mathcal L_{\mathrm{aux}}+c_z\,\mathcal L_z$$
+$$\mathcal L_z=\frac1T\sum_{t=1}^{T}\Big(\log\sum_{i=1}^{E}e^{z_{t,i}}\Big)^{2},\qquad \mathcal L=\mathcal L_{\mathrm{LM}}+\alpha \mathcal L_{\mathrm{aux}}+c_z \mathcal L_z$$
 
 **Example:**
 

@@ -9,7 +9,7 @@
 
 **Key eq:**
 
-$$b_t=\mu\,b_{t-1}+(1-\tau_{\mathrm{damp}})\,g_t,\qquad \theta_{t+1}=\theta_t-\eta\,b_t,\qquad \text{steady-state gain}=\frac{1}{1-\mu}\ \ (\tau_{\mathrm{damp}}=0)$$
+$$b_t=\mu b_{t-1}+(1-\tau_{\mathrm{damp}}) g_t,\qquad \theta_{t+1}=\theta_t-\eta b_t,\qquad \text{steady-state gain}=\frac{1}{1-\mu}\ \ (\tau_{\mathrm{damp}}=0)$$
 
 **Example:**
 
@@ -26,7 +26,7 @@ print(round(1 / (1 - 0.9), 4))  # 10.0
 
 **Gotchas & Edge Cases:**
 
-- **Learning rate sits outside the buffer:** PyTorch computes `buf = momentum * buf + grad; p -= lr * buf`, whereas the Sutskever/Keras-style formulation puts $\eta$ inside the velocity. Changing `lr` mid-run therefore rescales the *whole* accumulated velocity immediately in PyTorch but only new gradients in the inside-$\eta$ form; reproductions across frameworks drift for this reason.
+- **Learning rate sits outside the buffer:** PyTorch computes `buf = momentum * buf + grad; p -= lr * buf`, whereas the Sutskever/Keras-style formulation puts $\eta$ inside the velocity. Changing `lr` mid-run therefore rescales the *whole* accumulated velocity immediately in PyTorch but only new gradients in the $\text{inside-}\eta$ form; reproductions across frameworks drift for this reason.
 - **First step has no dampening:** the buffer is initialised to the raw gradient (`buf = grad.clone()`), then `dampening` applies from step 2. Setting dampening equal to $\mu$ makes the steady-state gain 1, but the first step still takes a full-size gradient.
 - **Effective step grows $1/(1-\mu)$:** with $\mu=0.9$ a constant gradient ends up 10x bigger (last line above); raising $\mu$ from 0.9 to 0.99 without lowering $\eta$ is a 10x larger effective learning rate and typically diverges. Scale $\eta\propto(1-\mu)$ when tuning momentum.
 - **`nesterov=True` constraints:** requires `momentum > 0` and `dampening == 0`, otherwise `ValueError: Nesterov momentum requires a momentum and zero dampening`. PyTorch's Nesterov is the cheap reformulation $g+\mu b$, not a second forward pass.
@@ -48,7 +48,7 @@ print(round(1 / (1 - 0.9), 4))  # 10.0
 
 **Key eq:**
 
-$$G_t=G_{t-1}+g_t^2,\qquad \theta_{t+1}=\theta_t-\frac{\eta\,g_t}{\sqrt{G_t}+\epsilon}\qquad\qquad v_t=\alpha\,v_{t-1}+(1-\alpha)\,g_t^2,\qquad \theta_{t+1}=\theta_t-\frac{\eta\,g_t}{\sqrt{v_t}+\epsilon}$$
+$$G_t=G_{t-1}+g_t^2,\qquad \theta_{t+1}=\theta_t-\frac{\eta g_t}{\sqrt{G_t}+\epsilon}\qquad\qquad v_t=\alpha v_{t-1}+(1-\alpha) g_t^2,\qquad \theta_{t+1}=\theta_t-\frac{\eta g_t}{\sqrt{v_t}+\epsilon}$$
 
 **Example:**
 
@@ -67,11 +67,11 @@ print(torch.optim.RMSprop([torch.nn.Parameter(torch.zeros(1))]).defaults['alpha'
 **Gotchas & Edge Cases:**
 
 - **AdaGrad's step decays as $1/\sqrt t$:** for a constant gradient the multiplier is $t^{-1/2}$ (first line above), so long runs stall unless the problem is convex; this is why AdaGrad is rare for deep nets and common for sparse linear models.
-- **RMSProp has no bias correction:** $v_0=0$ makes the first denominator $\sqrt{1-\alpha}\,\lvert g\rvert$, so the first step is $1/\sqrt{0.1}\approx3.16$ times too large at $\alpha=0.9$ (second line above). Adam's bias correction exists to remove this.
+- **RMSProp has no bias correction:** $v_0=0$ makes the first denominator $\sqrt{1-\alpha} \lvert g\rvert$, so the first step is $1/\sqrt{0.1}\approx3.16$ times too large at $\alpha=0.9$ (second line above). Adam's bias correction exists to remove this.
 - **`alpha` default is 0.99, not 0.9:** Hinton's lecture used 0.9, `torch.optim.RMSprop` uses 0.99 (last line above), and TensorFlow's default is 0.9; ported RL code (e.g. Atari A3C) often silently changes behaviour.
 - **$\epsilon$ placement differs by framework:** PyTorch adds `eps=1e-8` *outside* the square root, $\sqrt{v}+\epsilon$; TensorFlow/Keras use a different default and placement, so ported hyperparameters are not equivalent. A tiny $\epsilon$ with sparse gradients gives enormous steps for coordinates whose $v$ is near zero.
 - **`centered=True`:** subtracts the running mean gradient, $\sqrt{v-\bar g^2}$, estimating variance rather than the second moment; it costs an extra buffer, and rounding can push $v-\bar g^2$ slightly negative, which gives NaN under the square root.
-- **`initial_accumulator_value` and `lr_decay`:** `Adagrad(initial_accumulator_value=0.1)` avoids the division-by-near-zero first step; `lr_decay` adds an extra $1/(1+(t-1)\,\mathrm{decay})$ factor on top of the intrinsic decay.
+- **`initial_accumulator_value` and `lr_decay`:** `Adagrad(initial_accumulator_value=0.1)` avoids the division-by-near-zero first step; `lr_decay` adds an extra $1/(1+(t-1) \mathrm{decay})$ factor on top of the intrinsic decay.
 - **Sparse gradients:** `torch.optim.Adagrad` supports `sparse=True` embeddings, but RMSProp and Adam do not support sparse gradients (use `SparseAdam` for those), so choosing `nn.Embedding(sparse=True)` constrains the optimizer.
 - **Accumulator precision:** $G_t$ is a sum of squares that only grows, so FP16 saturates at 65504 or loses small contributions; keep accumulators in FP32.
 
@@ -87,9 +87,9 @@ print(torch.optim.RMSprop([torch.nn.Parameter(torch.zeros(1))]).defaults['alpha'
 
 **Key eq:**
 
-$$m_t=\beta_1 m_{t-1}+(1-\beta_1)g_t,\quad v_t=\beta_2 v_{t-1}+(1-\beta_2)g_t^2,\quad \hat m_t=\frac{m_t}{1-\beta_1^{\,t}},\quad \hat v_t=\frac{v_t}{1-\beta_2^{\,t}}$$
+$$m_t=\beta_1 m_{t-1}+(1-\beta_1)g_t,\quad v_t=\beta_2 v_{t-1}+(1-\beta_2)g_t^2,\quad \hat m_t=\frac{m_t}{1-\beta_1^{ t}},\quad \hat v_t=\frac{v_t}{1-\beta_2^{ t}}$$
 
-$$\theta_{t+1}=\theta_t-\eta\,\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}\qquad(\epsilon\ \text{outside the root})$$
+$$\theta_{t+1}=\theta_t-\eta \frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}\qquad(\epsilon\ \text{outside the root})$$
 
 **Example:**
 
@@ -164,9 +164,9 @@ print([step(torch.optim.AdamW, g) for g in (0.0, 100.0)])  # [0.99, 0.89]
 
 **Key eq:**
 
-$$M_t=\mu M_{t-1}+G_t,\qquad \tilde M_t=G_t+\mu M_t,\qquad X_0=\frac{\tilde M_t}{\Vert \tilde M_t\Vert_F},\qquad X_{k+1}=aX_k+b\,(X_kX_k^\top)X_k+c\,(X_kX_k^\top)^2X_k$$
+$$M_t=\mu M_{t-1}+G_t,\qquad \tilde M_t=G_t+\mu M_t,\qquad X_0=\frac{\tilde M_t}{\Vert \tilde M_t\Vert_F},\qquad X_{k+1}=aX_k+b (X_kX_k^\top)X_k+c (X_kX_k^\top)^2X_k$$
 
-$$(a,b,c)=(3.4445,\,-4.7750,\,2.0315),\qquad W_{t+1}=W_t-\eta\,\mathrm{scale}\cdot X_5$$
+$$(a,b,c)=(3.4445, -4.7750, 2.0315),\qquad W_{t+1}=W_t-\eta \mathrm{scale}\cdot X_5$$
 
 **Example:**
 
@@ -241,7 +241,7 @@ print(lrs)  # [0.978, 0.9141, 0.8145, 0.6891, 0.55, 0.4109, 0.2855, 0.1859, 0.12
 
 ### Gradient Clipping and Mixed Precision
 
-**What:** Global-norm clipping rescales all gradients by $\min(1,\,c/\Vert g\Vert_2)$ so one bad batch cannot take a huge step. Mixed precision runs forward/backward in FP16 or BF16 with FP32 master weights; FP16 additionally needs dynamic loss scaling so small gradients do not underflow.
+**What:** Global-norm clipping rescales all gradients by $\min(1, c/\Vert g\Vert_2)$ so one bad batch cannot take a huge step. Mixed precision runs forward/backward in FP16 or BF16 with FP32 master weights; FP16 additionally needs dynamic loss scaling so small gradients do not underflow.
 
 **Why/When:** Clip at 1.0 is standard in LLM training; autocast is the default for any GPU run, GradScaler only for FP16.
 

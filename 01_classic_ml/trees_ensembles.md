@@ -147,7 +147,7 @@ print("sqrt(d):", int(np.sqrt(d)), "d/3:", d // 3)  # 10 33
 - **High noise-to-signal feature ratio starves `max_features="sqrt"`:** With 10 informative features and 1,000 pure-noise features, `sqrt(1010) ≈ 32` draws only `~0.3` real features per split! Increase `max_features` or prune pure-noise columns first.
 - **Extra-Trees default `bootstrap=False`:** `ExtraTreesClassifier`/`Regressor` disable bootstrapping by default (using 100% of rows per tree) and randomize thresholds — making them much faster and smoother, though `oob_score=True` raises unless you explicitly set `bootstrap=True`.
 - **Huge model size on disk:** Deep trees on $N=10^6$ rows with `n_estimators=500` easily consume gigabytes of RAM and slow inference. Cap `max_depth` or `min_samples_leaf=5–20` (often improves generalization too!).
-- **Cannot extrapolate & struggles with sparse high-$d$ linear signal:** Like CART, forests cannot extrapolate trends outside training targets and need far more data than Ridge/logistic regression to learn smooth linear sums across hundreds of weak features (e.g., TF-IDF).
+- **Cannot extrapolate & struggles with sparse high-d linear signal:** Like CART, forests cannot extrapolate trends outside training targets and need far more data than Ridge/logistic regression to learn smooth linear sums across hundreds of weak features (e.g., TF-IDF).
 - **MDI feature importance bias:** Default `feature_importances_` overweights high-cardinality continuous features and noise — see [Feature Importance and SHAP](#feature-importance-and-shap).
 
 **See:** [Bagging and Out-of-Bag Error](#bagging-and-out-of-bag-error) · [Gradient Boosting](#gradient-boosting) · [Feature Importance and SHAP](#feature-importance-and-shap) · **Learn more:** [scikit-learn Ensembles](https://scikit-learn.org/stable/modules/ensemble.html) · [scikit-learn Permutation Importance](https://scikit-learn.org/stable/modules/permutation_importance.html)
@@ -200,9 +200,9 @@ print("miss sum:", round(float(w_new[h != y].sum()), 4))  # 0.5
 
 **Why/When:** Dominant paradigm for structured/tabular ML across regression, binary/multiclass classification, ranking, and quantile forecasting. Flexibly accepts *any* smooth loss (MSE, log loss, Huber, Poisson, pinball) unlike AdaBoost's rigid exponential loss.
 
-**Key eq:** Functional gradient descent in prediction space: initialize $F_0(x) = \arg\min_c \sum_i L(y_i, c)$; at step $m = 1,\dots,M$, compute pseudo-residuals $r_{im} = -\left[\frac{\partial L(y_i, F(x_i))}{\partial F(x_i)}\right]_{F=F_{m-1}}$, fit tree $h_m$ to $\lbrace (x_i, r_{im}) \rbrace$, and update:
+**Key eq:** Functional gradient descent in prediction space: initialize $F_0(x) = \arg\min_c \sum_i L(y_i, c)$; at step $m = 1,\dots,M$, compute pseudo-residuals $r_{im} = -\left[\frac{\partial L(y_i, F(x_i))}{\partial F(x_i)}\right]_ {F=F_{m-1}}$, fit tree $h_m$ to $\lbrace (x_i, r_{im}) \rbrace$, and update:
 
-$$F_m(x) = F_{m-1}(x) + \eta\,\gamma_m h_m(x)$$
+$$F_m(x) = F_{m-1}(x) + \eta \gamma_m h_m(x)$$
 
 **Example:**
 
@@ -240,7 +240,7 @@ for m in range(1, 4):
 
 **What:** Modern histogram-based GBDT libraries accelerate gradient boosting with second-order (Newton) leaf updates, explicit L1/L2 leaf regularization, native missing-value handling, and specialized tree growth/categorical strategies: XGBoost (depth-wise, exact/hist), LightGBM (leaf-wise + GOSS/EFB), and CatBoost (oblivious/symmetric trees + ordered boosting).
 
-**Why/When:** Default top-performing models for medium-to-large tabular data ($N \sim 10^3$–$10^7$). Pick based on dataset shape: LightGBM for speed on huge $N$, CatBoost for heavy categorical features and minimal tuning, XGBoost for mature GPU/ecosystem support and fine-grained regularization.
+**Why/When:** Default top-performing models for medium-to-large tabular data ($N \sim 10^3$ to $10^7$). Pick based on dataset shape: LightGBM for speed on huge $N$, CatBoost for heavy categorical features and minimal tuning, XGBoost for mature GPU/ecosystem support and fine-grained regularization.
 
 **Key eq:** With first/second gradients $g_i = \partial_{\hat y} L(y_i, \hat y_i)$, $h_i = \partial_{\hat y}^2 L(y_i, \hat y_i)$, node sums $G = \sum_{i\in I} g_i$, $H = \sum_{i\in I} h_i$, L2 penalty $\lambda_{\mathrm{leaf}}$, and complexity cost $\gamma_{\mathrm{split}}$:
 
@@ -284,7 +284,7 @@ print(f"wL={wL:.3f} wR={wR:.3f} gain={gain:.3f}")  # wL=1.000 wR=-1.333 gain=2.0
 
 **Key eq:** Efficiency (local accuracy): $\sum_{j=1}^d \phi_j(x) = f(x) - \mathbb{E}[f(X)]$. Exact Shapley value over all feature subsets $S \subseteq F \setminus \lbrace j \rbrace$:
 
-$$\phi_j(x) = \sum_{S \subseteq F \setminus \lbrace j \rbrace} \frac{\lvert S \rvert!\,(\lvert F \rvert - \lvert S \rvert - 1)!}{\lvert F \rvert!}\Big[v(S \cup \lbrace j \rbrace) - v(S)\Big]$$
+$$\phi_j(x) = \sum_{S \subseteq F \setminus \lbrace j \rbrace} \frac{\lvert S \rvert! (\lvert F \rvert - \lvert S \rvert - 1)!}{\lvert F \rvert!}\Big[v(S \cup \lbrace j \rbrace) - v(S)\Big]$$
 
 **Example:**
 

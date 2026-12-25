@@ -49,7 +49,7 @@ print(lloyd(np.array([0., 10, 20])))                         # ([0.5, 10.5, 20.5
 
 **Key eq:**
 
-$$r_{ik}=\frac{\pi_k\,\mathcal N(x_i\mid\mu_k,\Sigma_k)}{\sum_j\pi_j\,\mathcal N(x_i\mid\mu_j,\Sigma_j)},\qquad \mu_k=\frac{\sum_ir_{ik}x_i}{\sum_ir_{ik}},\qquad \pi_k=\frac{1}{n}\sum_ir_{ik}$$
+$$r_{ik}=\frac{\pi_k \mathcal N(x_i\mid\mu_k,\Sigma_k)}{\sum_j\pi_j \mathcal N(x_i\mid\mu_j,\Sigma_j)},\qquad \mu_k=\frac{\sum_ir_{ik}x_i}{\sum_ir_{ik}},\qquad \pi_k=\frac{1}{n}\sum_ir_{ik}$$
 
 **Example:**
 
@@ -124,13 +124,13 @@ print(agglo(lambda v: sum(v) / len(v)))                      # [1.0, 1.0, 1.5, 2
 
 ### DBSCAN and HDBSCAN
 
-**What:** DBSCAN labels a point **core** if at least `min_samples` points (itself included) lie within radius $\varepsilon_{\mathrm{db}}$, grows clusters by chaining core neighbourhoods, attaches reachable non-core points as borders and leaves the rest as noise ($-1$). HDBSCAN builds a hierarchy over mutual-reachability distance and selects stable clusters, removing the single-$\varepsilon_{\mathrm{db}}$ limitation.
+**What:** DBSCAN labels a point **core** if at least `min_samples` points (itself included) lie within radius $\varepsilon_{\mathrm{db}}$, grows clusters by chaining core neighbourhoods, attaches reachable non-core points as borders and leaves the rest as noise ($-1$). HDBSCAN builds a hierarchy over mutual-reachability distance and selects stable clusters, removing the $\text{single-}\varepsilon_{\mathrm{db}}$ limitation.
 
 **Why/When:** Arbitrary-shape clusters, automatic noise detection, and spatial or embedding data without a known number of clusters.
 
 **Key eq:**
 
-$$\text{core}(x)\iff\big\lvert\lbrace z:\Vert x-z\Vert\le\varepsilon_{\mathrm{db}}\rbrace\big\rvert\ge m,\qquad d_{\mathrm{mreach}}(a,b)=\max\big\lbrace c_m(a),\,c_m(b),\,d(a,b)\big\rbrace$$
+$$\text{core}(x)\iff\big\lvert\lbrace z:\Vert x-z\Vert\le\varepsilon_{\mathrm{db}}\rbrace\big\rvert\ge m,\qquad d_{\mathrm{mreach}}(a,b)=\max\big\lbrace c_m(a), c_m(b), d(a,b)\big\rbrace$$
 
 **Example:**
 
@@ -193,7 +193,7 @@ for M in (L, Ls):
 
 - **Affinity defines everything:** `SpectralClustering(affinity='rbf', gamma=1.0)` is scale dependent, so standardise or tune `gamma`; `affinity='nearest_neighbors'` (`n_neighbors=10`) gives a sparse graph. A kNN graph can be disconnected, which yields extra zero eigenvalues and a warning.
 - **Cost:** dense eigendecomposition is $O(n^3)$ with $O(n^2)$ memory. Set `eigen_solver='arpack'`, `'lobpcg'` or `'amg'` with sparse affinities for larger $n$; there is no out-of-sample extension (Nystroem approximations exist).
-- **Normalisation matters:** the unnormalised $L$ relates to RatioCut, $L_{\mathrm{sym}}$/$L_{\mathrm{rw}}$ to Ncut, which favours balanced volumes. scikit-learn uses the normalised embedding; the Ng-Jordan-Weiss variant row-normalises the eigenvector matrix before k-means.
+- **Normalisation matters:** the unnormalised $L$ relates to RatioCut, $L_{\mathrm{sym}}$ and $L_{\mathrm{rw}}$ to Ncut, which favours balanced volumes. scikit-learn uses the normalised embedding; the Ng-Jordan-Weiss variant row-normalises the eigenvector matrix before k-means.
 - **Eigenvector sign and rotation ambiguity:** eigenvectors are defined up to sign (and arbitrary rotation inside repeated eigenvalues), so cluster the **rows** of the embedding rather than reading signs. The example fixes the sign by $V_{0,1}$ before thresholding; without it the 0/1 labels could be swapped.
 - **Eigengap picks $k$:** choose $k$ at the largest gap in the smallest eigenvalues of $L_{\mathrm{sym}}$ (here a tiny 0.0314 followed by 1.4524).
 - **Label assignment:** `assign_labels='kmeans'` (default, `n_init=10`) depends on a random seed; `'discretize'` and `'cluster_qr'` are more deterministic.

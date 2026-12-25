@@ -10,7 +10,7 @@
 **Key eq:** Active warps per SM $W_{\mathrm{active}}$ bounded by max warps $W_{\mathrm{max/SM}}$, 32-bit registers $R_{\mathrm{SM}}$ (`65,536` on A100; $r_{\mathrm{thr}}$ per thread), and shared memory $S_{\mathrm{SM}}$ ($S_{\mathrm{block}}$ and $w_{\mathrm{block}}$ warps per block):
 
 $$
-\text{Occupancy} = \frac{W_{\mathrm{active}}}{W_{\mathrm{max/SM}}}, \qquad W_{\mathrm{active}} \le \min\bigl(W_{\mathrm{max/SM}},\, \lfloor R_{\mathrm{SM}} / (32 r_{\mathrm{thr}}) \rfloor,\, \lfloor S_{\mathrm{SM}} / S_{\mathrm{block}} \rfloor \cdot w_{\mathrm{block}}\bigr)
+\text{Occupancy} = \frac{W_{\mathrm{active}}}{W_{\mathrm{max/SM}}}, \qquad W_{\mathrm{active}} \le \min\bigl(W_{\mathrm{max/SM}}, \lfloor R_{\mathrm{SM}} / (32 r_{\mathrm{thr}}) \rfloor, \lfloor S_{\mathrm{SM}} / S_{\mathrm{block}} \rfloor \cdot w_{\mathrm{block}}\bigr)
 $$
 
 **Example:**
@@ -91,7 +91,7 @@ print({k: round(model_gb / v * 1e3, 2) for k, v in bws.items()})
 **Key eq:** BF16 dense peaks (HG Table 2.2) give A100-80GB $I_{\mathrm{ridge}} = 312/2.0 = 156$ FLOP/B and H100 SXM $I_{\mathrm{ridge}} = 990/3.35 \approx 295.5$ FLOP/B:
 
 $$
-I = \frac{\mathrm{FLOPs}}{\mathrm{Bytes}_{\mathrm{HBM}}}, \qquad P_{\mathrm{att}} = \min\bigl(P_{\mathrm{peak}},\, I \cdot B_{\mathrm{peak}}\bigr), \qquad I_{\mathrm{ridge}} = \frac{P_{\mathrm{peak}}}{B_{\mathrm{peak}}}
+I = \frac{\mathrm{FLOPs}}{\mathrm{Bytes}_{\mathrm{HBM}}}, \qquad P_{\mathrm{att}} = \min\bigl(P_{\mathrm{peak}}, I \cdot B_{\mathrm{peak}}\bigr), \qquad I_{\mathrm{ridge}} = \frac{P_{\mathrm{peak}}}{B_{\mathrm{peak}}}
 $$
 
 **Example:**
@@ -133,7 +133,7 @@ print("GEMM AI by B:", {B: round(2 * B * K * N / ((B * K + K * N + B * N) * b), 
 **Key eq:** Volta executes `4x4x4` MMA (`64` FMAs/cycle); A100 3rd-gen runs `256` FP16/BF16 FMAs/cycle (`4` TCs/SM = `432` across `108` SMs); H100 adds `WGMMA` warpgroup tiles (e.g. `64x256x16`) with TMA (HG p.135, p.139):
 
 $$
-D_{m \times n} = A_{m \times k} B_{k \times n} + C_{m \times n}, \qquad \mathrm{FLOPs} = 2mnk, \qquad P_{\mathrm{2:4\,sparse}} = 2 \cdot P_{\mathrm{dense}}
+D_{m \times n} = A_{m \times k} B_{k \times n} + C_{m \times n}, \qquad \mathrm{FLOPs} = 2mnk, \qquad P_{\mathrm{2:4 sparse}} = 2 \cdot P_{\mathrm{dense}}
 $$
 
 **Example:**

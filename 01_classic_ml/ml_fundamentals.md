@@ -50,7 +50,7 @@ for d, P in preds.items():
 
 **Why/When:** Diagnoses whether to add features/capacity (fix underfitting) or add data, regularization, pruning, or early stopping (fix overfitting) before investing in expensive hyperparameter sweeps or model-family switches.
 
-**Key eq:** Generalization gap $G = \mathcal{R}_{\mathrm{test}}(\hat f) - \hat{\mathcal{R}}_{\mathrm{train}}(\hat f)$, with classic Rademacher/VC bound (probability $\ge 1-\delta$):
+**Key eq:** Generalization gap $G = \mathcal{R}_ {\mathrm{test}}(\hat f) - \hat{\mathcal{R}}_ {\mathrm{train}}(\hat f)$, with classic Rademacher/VC bound (probability $\ge 1-\delta$):
 
 $$\mathcal{R}(\hat f) \le \hat{\mathcal{R}}(\hat f) + \mathcal{O}\left(\sqrt{\frac{d_{\mathrm{VC}}\log(N/d_{\mathrm{VC}}) + \log(1/\delta)}{N}}\right)$$
 
@@ -90,7 +90,7 @@ for d in (1, 3, 10):
 
 **Why/When:** Mandatory for every supervised ML workflow — from quick baselines to production gating. Typical splits (e.g., 60/20/20 or 80/10/10, or CV + locked test) depend on sample size, class rarity, entity grouping, and time ordering.
 
-**Key eq:** Disjoint partition $\mathcal{D} = \mathcal{D}_{\mathrm{train}} \sqcup \mathcal{D}_{\mathrm{val}} \sqcup \mathcal{D}_{\mathrm{test}}$ with $\mathcal{D}_i \cap \mathcal{D}_j = \emptyset$ and matching deployment distribution $P_{\mathrm{test}}(x, y) \approx P_{\mathrm{deploy}}(x, y)$.
+**Key eq:** Disjoint partition $\mathcal{D} = \mathcal{D}_ {\mathrm{train}} \sqcup \mathcal{D}_ {\mathrm{val}} \sqcup \mathcal{D}_ {\mathrm{test}}$ with $\mathcal{D}_ i \cap \mathcal{D}_ j = \emptyset$ and matching deployment distribution $P_{\mathrm{test}}(x, y) \approx P_{\mathrm{deploy}}(x, y)$.
 
 **Example:**
 
@@ -112,11 +112,11 @@ print([round(float(y[s].mean()), 3) for s in (tr_s, va_s, te_s)])  # [0.1, 0.1, 
 - **Random splits violate time order:** On temporal data (churn, fraud, forecasting), randomly splitting rows puts future transactions into train to predict past rows. Always split chronologically (`t < t_val < t_test`), optionally with an embargo/purge gap equal to the label horizon so overlapping outcome windows never bleed across the boundary.
 - **Unstratified splits skew rare classes:** With 10% positives and $N=100$, a plain random split yields `[0.133, 0.05, 0.05]` across train/val/test, distorting PR-AUC, log loss, and threshold calibration. Always use `stratify=y` in `train_test_split` for classification.
 - **Entity/group overlap inflates test scores:** Multiple rows per user, patient, device, or document let models memorize entity IDs if split at row level. Split at the entity/group level (`GroupShuffleSplit`) and deduplicate exact/near-duplicate rows *before* splitting.
-- **Test-set peeking destroys unbiasedness:** Selecting the best model or decision threshold after checking the test set introduces selection bias (~$\sigma\sqrt{2\log M}$ optimism for $M$ trials). Log test evaluations and lock the test set behind a single final run.
+- **Test-set peeking destroys unbiasedness:** Selecting the best model or decision threshold after checking the test set introduces selection bias ($\approx \sigma\sqrt{2\log M}$ optimism for $M$ trials). Log test evaluations and lock the test set behind a single final run.
 - **Stratifying regression targets:** `train_test_split(..., stratify=y)` raises on continuous targets. Bin `y` into quantiles (`pd.qcut`) when you need balanced tail representation in small regression splits.
 - **Reproducibility trap with `train_test_split`:** Leaving `random_state=None` shuffles differently on every run, letting downstream pipelines accidentally train on earlier test rows during re-runs. Hard-code integer seeds or persist split IDs to disk.
 - **Final refit after selection:** After locking hyperparameters on train+val, refitting on train+val boosts sample efficiency — but re-check whether early-stopping iteration counts and probability calibrators need scaling/refitting (a calibrator must never be fit on its own training residuals).
-- **Small-$N$ variance of a single split:** With only 200 validation rows, a 1% accuracy difference is 2 examples (standard error $\approx \sqrt{0.8 \cdot 0.2 / 200} \approx 2.8$%). Prefer repeated/nested CV over a single holdout when $N$ is small.
+- **Small-N variance of a single split:** With only 200 validation rows, a 1% accuracy difference is 2 examples (standard error $\approx \sqrt{0.8 \cdot 0.2 / 200} \approx 2.8$%). Prefer repeated/nested CV over a single holdout when $N$ is small.
 
 **See:** [Cross-Validation Strategies](#cross-validation-strategies) · [Data Leakage](#data-leakage) · [LLN, CLT, and Confidence Intervals](../00_math/probability_stats.md#lln-clt-and-confidence-intervals) · **Learn more:** [scikit-learn Cross-Validation](https://scikit-learn.org/stable/modules/cross_validation.html) · [scikit-learn Common Pitfalls](https://scikit-learn.org/stable/common_pitfalls.html)
 
@@ -128,7 +128,7 @@ print([round(float(y[s].mean()), 3) for s in (tr_s, va_s, te_s)])  # [0.1, 0.1, 
 
 **Why/When:** Standard for model comparison and hyperparameter tuning on small-to-medium tabular datasets ($N \lesssim 10^5$), and essential for generating leak-free out-of-fold (OOF) predictions for stacking, target encoding, and threshold calibration.
 
-**Key eq:** $\widehat{\mathcal{R}}_{\mathrm{CV}} = \frac{1}{K}\sum_{k=1}^{K}\frac{1}{\lvert \mathcal{V}_k \rvert}\sum_{i \in \mathcal{V}_k} L(y_i, \hat f^{(-k)}(x_i))$, with training fraction $\frac{K-1}{K}$ per fold.
+**Key eq:** $\widehat{\mathcal{R}}_ {\mathrm{CV}} = \frac{1}{K}\sum_{k=1}^{K}\frac{1}{\lvert \mathcal{V}_ k \rvert}\sum_{i \in \mathcal{V}_ k} L(y_i, \hat f^{(-k)}(x_i))$, with training fraction $\frac{K-1}{K}$ per fold.
 
 **Example:**
 
@@ -168,7 +168,7 @@ print("strat: ", [np.bincount(y_sorted[f], minlength=3).tolist() for f in folds]
 
 **Key eq:** Regularized objective $J(w) = \tfrac{1}{2}\Vert y - Xw \Vert_2^2 + \Omega(w)$, with $\Omega_{\mathrm{L2}}(w) = \tfrac{\lambda_{\mathrm{ridge}}}{2}\Vert w \Vert_2^2$ and $\Omega_{\mathrm{L1}}(w) = \lambda_{\mathrm{lasso}}\Vert w \Vert_1$. For orthonormal design ($X^\top X = I$):
 
-$$\hat w_j^{\mathrm{L2}} = \frac{\hat w_j^{\mathrm{OLS}}}{1 + \lambda_{\mathrm{ridge}}}, \qquad \hat w_j^{\mathrm{L1}} = \mathrm{sign}(\hat w_j^{\mathrm{OLS}})\,\max\left(\lvert \hat w_j^{\mathrm{OLS}} \rvert - \lambda_{\mathrm{lasso}},\, 0\right)$$
+$$\hat w_j^{\mathrm{L2}} = \frac{\hat w_j^{\mathrm{OLS}}}{1 + \lambda_{\mathrm{ridge}}}, \qquad \hat w_j^{\mathrm{L1}} = \mathrm{sign}(\hat w_j^{\mathrm{OLS}}) \max\left(\lvert \hat w_j^{\mathrm{OLS}} \rvert - \lambda_{\mathrm{lasso}}, 0\right)$$
 
 **Example:**
 
@@ -190,7 +190,7 @@ print("l1: ", [round(float(v + 0.0), 4) for v in w_l1])  # [1.5, 0.0, 0.0]
 - **Scale dependence of penalties:** Without standardizing features first, a column measured in millimeters gets a tiny weight penalized lightly while the same feature in kilometers gets a huge weight penalized heavily. Always scale before L1/L2 (and never penalize unscaled dummy encodings unevenly).
 - **Penalizing the intercept:** Regularizing $b$ shrinks predictions toward 0 instead of the target mean/base rate. Scikit-learn excludes the intercept from penalties in `Ridge`/`Lasso`/`LogisticRegression` (except `LogisticRegression(solver='liblinear')`, which penalizes it via `intercept_scaling`), whereas naive PyTorch `weight_decay` penalizes biases (and LayerNorm scales) unless filtered into separate parameter groups.
 - **L1 instability under collinearity:** When two features are nearly identical, Lasso picks one arbitrarily (or flips between them across CV folds), making selected-feature sets unstable. Use Elastic Net (`l1_ratio` in `(0, 1)`) so correlated features are shrunk and kept together.
-- **Factor-of-$N$ convention mismatch:** `Ridge` minimizes $\Vert y - Xw \Vert_2^2 + \alpha\Vert w \Vert_2^2$ (sum loss), while `Lasso` minimizes $\frac{1}{2N}\Vert y - Xw \Vert_2^2 + \alpha\Vert w \Vert_1$ (mean loss). Moving a tuned `alpha` across estimators or sample sizes changes effective regularization by $2N$.
+- **Factor-of-N convention mismatch:** `Ridge` minimizes $\Vert y - Xw \Vert_2^2 + \alpha\Vert w \Vert_2^2$ (sum loss), while `Lasso` minimizes $\frac{1}{2N}\Vert y - Xw \Vert_2^2 + \alpha\Vert w \Vert_1$ (mean loss). Moving a tuned `alpha` across estimators or sample sizes changes effective regularization by $2N$.
 - **L1 non-differentiability at zero:** Standard gradient descent zigzags around $w_j = 0$ without hitting exact zeros. Lasso solvers use coordinate descent or proximal soft-thresholding; subgradient descent produces dense near-zero weights instead of true sparsity.
 - **L1 shrinks large weights (bias):** Unlike `L0` subset selection, soft-thresholding subtracts $\lambda_{\mathrm{lasso}}$ from *every* surviving coefficient (notice `2.0 -> 1.5` above). Relaxed Lasso / refitting an unregularized or lightly Ridge-penalized model on the selected support reduces estimation bias (fit carefully inside CV to avoid leakage).
 - **One-hot drop-first trap with regularization:** Dropping one dummy level (`drop="first"`) avoids rank deficiency in unregularized OLS, **not** in Ridge/Lasso/L2-logistic regression. Dropping a category forces the reference level to have zero penalty/coefficient while all other categories are shrunk asymmetrically toward it.
@@ -205,7 +205,7 @@ print("l1: ", [round(float(v + 0.0), 4) for v in w_l1])  # [1.5, 0.0, 0.0]
 
 **Why/When:** The single most destructive failure mode in applied ML. Audit every pipeline before trusting any surprising metric jump (especially suspiciously high AUC/R² or top features that feel "too good to be true").
 
-**Key eq:** Leak-free fold pipeline applies fit-transform strictly on training indices $\mathcal{T}_k$: $\tilde X_{\mathcal{T}_k} = T_{\mathcal{T}_k}(X_{\mathcal{T}_k})$, $\tilde X_{\mathcal{V}_k} = T_{\mathcal{T}_k}(X_{\mathcal{V}_k})$, and never $T_{\mathcal{D}}(X)$.
+**Key eq:** Leak-free fold pipeline applies fit-transform strictly on training indices $\mathcal{T}_ k$: $\tilde X_{\mathcal{T}_ k} = T_{\mathcal{T}_ k}(X_{\mathcal{T}_ k})$, $\tilde X_{\mathcal{V}_ k} = T_{\mathcal{T}_ k}(X_{\mathcal{V}_ k})$, and never $T_{\mathcal{D}}(X)$.
 
 **Example:**
 
@@ -226,7 +226,7 @@ print("clean acc:", round(float(((X[20:, top_c] @ w_c > 0) == y[20:]).mean()), 3
 **Gotchas & Edge Cases:**
 
 - **Supervised preprocessing leakage is catastrophic:** Fitting `StandardScaler` on the full dataset leaks minor distribution stats, whereas fitting supervised feature selection, target encoding, or `TF-IDF` + SVD on the full dataset can turn pure random noise into `0.75` test accuracy (as above!). Wrap **every** transform inside a scikit-learn `Pipeline`.
-- **Target encoding memorization:** Computing category mean targets using all of $\mathcal{T}_k$ lets rare/unique IDs encode their exact label inside the feature (`mean == y_i`). Always compute target encodings out-of-fold with additive Bayesian smoothing toward the global training prior (or `TargetEncoder(cv=5)`).
+- **Target encoding memorization:** Computing category mean targets using all of $\mathcal{T}_ k$ lets rare/unique IDs encode their exact label inside the feature (`mean == y_i`). Always compute target encodings out-of-fold with additive Bayesian smoothing toward the global training prior (or `TargetEncoder(cv=5)`).
 - **Resampling (SMOTE) before CV:** Oversampling or running SMOTE on the full dataset places synthetic interpolations of validation points inside the training fold, inflating CV F1/ROC-AUC wildly. Perform resampling strictly inside each training fold (and never resample validation/test folds!).
 - **Post-outcome ("future") features:** Columns populated *after* the prediction timestamp (`refund_amount`, `days_to_resolution`, `account_closed_flag`, mutable `updated_at` aggregates) give near-perfect offline AUC and fail silently at serving time. Audit point-in-time availability for every column using an "as-of" feature join.
 - **Train-test duplicate & near-duplicate contamination:** ETL retries, syndicated text, or overlapping sliding windows put copies of the same event into both splits. Deduplicate by canonical ID, content hash, or MinHash/timestamp window before splitting.
@@ -284,7 +284,7 @@ print("rob col0:", [round(float(v), 3) for v in rob[:, 0]])  # [-0.5, -0.167, 0.
 
 **Key eq:** Training under a balanced/altered prior $p_{\mathrm{bal}}$ shifts true calibrated log-odds $\mathrm{logit}(q_{\mathrm{true}})$ from model output $\mathrm{logit}(q_{\mathrm{bal}})$ by Bayes' rule:
 
-$$\mathrm{logit}(q_{\mathrm{true}}) = \mathrm{logit}(q_{\mathrm{bal}}) + \log\left(\frac{p_{\mathrm{true}}(1 - p_{\mathrm{bal}})}{(1 - p_{\mathrm{true}})\,p_{\mathrm{bal}}}\right)$$
+$$\mathrm{logit}(q_{\mathrm{true}}) = \mathrm{logit}(q_{\mathrm{bal}}) + \log\left(\frac{p_{\mathrm{true}}(1 - p_{\mathrm{bal}})}{(1 - p_{\mathrm{true}}) p_{\mathrm{bal}}}\right)$$
 
 **Example:**
 
@@ -303,7 +303,7 @@ print("dummy acc:", float((y == yhat).mean()), "dummy f1:", 0.0)  # 0.99 0.0
 
 - **Prior shift ruins probability calibration:** Training with `class_weight="balanced"`, `scale_pos_weight`, or random undersampling changes the learned base rate; a predicted `0.80` actually means `0.0388` true probability at 1% prevalence (`shift = -4.5951` above). Apply the exact Bayes log-odds correction (or calibrate on an unmodified validation fold) before using probabilities for expected-value decisions.
 - **Accuracy & ROC-AUC can deceive under extreme skew:** A dummy all-zero predictor hits `0.99` accuracy at 1% prevalence. Even a good ROC-AUC (`0.98`) can hide terrible precision (e.g., 10× more false positives than true positives). Always report PR-AUC alongside ROC-AUC and pick thresholds via a cost matrix.
-- **SMOTE creates impossible points & leaks:** Interpolating linearly between minority neighbors crosses class boundaries in high-$d$ or multimodal spaces, breaks discrete/one-hot columns into fractions like `0.37`, and destroys calibration. Furthermore, applying SMOTE before CV splits leaks synthetic validation copies into train.
+- **SMOTE creates impossible points & leaks:** Interpolating linearly between minority neighbors crosses class boundaries in high-d or multimodal spaces, breaks discrete/one-hot columns into fractions like `0.37`, and destroys calibration. Furthermore, applying SMOTE before CV splits leaks synthetic validation copies into train.
 - **Class weights beat naive oversampling for well-specified losses:** For convex proper scoring losses (logistic regression, GBDTs with log loss), `sample_weight` / `class_weight` matches the expected weighted loss without duplicating rows (which inflates effective $N$ and causes trees/early stopping to overfit repeated minority examples).
 - **Double-correcting imbalance:** Combining `scale_pos_weight=neg/pos` *and* downsampling negatives *and* lowering the threshold stacks three prior shifts, destroying calibration and flooding false positives. Usually tune the **decision threshold** first before altering the training objective!
 - **Proper scoring rules stay optimal at the true prior:** Log loss and Brier score are strictly proper — a sufficiently expressive model trained at the true prior learns calibrated true posteriors directly. Reweighting is only needed when optimizing a constrained model's recall focus or fighting extreme gradient underflow/mini-batch starvation.

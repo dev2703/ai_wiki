@@ -9,7 +9,7 @@
 
 **Key eq:**
 
-$$h_t = \tanh(W_{xh} x_t + W_{hh} h_{t-1} + b), \qquad \frac{\partial h_t}{\partial h_s} = \prod_{k=s+1}^{t} \mathrm{diag}\bigl(1 - h_k^2\bigr)\, W_{hh}$$
+$$h_t = \tanh(W_{xh} x_t + W_{hh} h_{t-1} + b), \qquad \frac{\partial h_t}{\partial h_s} = \prod_{k=s+1}^{t} \mathrm{diag}\bigl(1 - h_k^2\bigr) W_{hh}$$
 
 **Example:**
 
@@ -124,7 +124,7 @@ print(torch.allclose(out[:, -1, :], h_n[-1]))                         # True
 
 **Key eq:**
 
-$$h_t^{(\ell)} = \bigl[\,\overrightarrow{h}_t^{(\ell)} \;;\; \overleftarrow{h}_t^{(\ell)}\,\bigr] \in \mathbb{R}^{2H}, \qquad \text{layer }\ell+1\text{ receives input dim } 2H$$
+$$h_t^{(\ell)} = \bigl[ \overrightarrow{h}_t^{(\ell)} \ ;\  \overleftarrow{h}_t^{(\ell)} \bigr] \in \mathbb{R}^{2H}, \qquad \text{layer }\ell+1\text{ receives input dim } 2H$$
 
 **Example:**
 
@@ -204,7 +204,7 @@ print(tuple(tf_out.shape), tuple(ar_out.shape), torch.allclose(tf_out[:, 0], ar_
 
 **Key eq:**
 
-$$e_{tj}^{\mathrm{Bah}} = v^\top \tanh(W_s s_{t-1} + W_h h_j), \qquad e_{tj}^{\mathrm{Luong}} = s_t^\top W_a h_j \text{ (or } s_t^\top h_j\text{)}, \qquad c_t = \sum_{j=1}^{T_s} \mathrm{softmax}_j(e_t)\, h_j$$
+$$e_{tj}^{\mathrm{Bah}} = v^\top \tanh(W_s s_{t-1} + W_h h_j), \qquad e_{tj}^{\mathrm{Luong}} = s_t^\top W_a h_j \text{ (or } s_t^\top h_j\text{)}, \qquad c_t = \sum_{j=1}^{T_s} \mathrm{softmax}_j(e_t) h_j$$
 
 **Example:**
 

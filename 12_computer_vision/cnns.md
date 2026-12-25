@@ -160,7 +160,7 @@ print(torch.equal(b(x), x.relu()))  # True
 
 - **ResNet v1 vs v1.5:** the original paper strides in the first $1 \times 1$; torchvision strides in the $3 \times 3$. Weights load either way (same shapes) but features and accuracy differ.
 - **FLOP convention:** the paper counts multiply-adds (ResNet-50 is 3.8 billion at $224 \times 224$). Tools that count multiplies and adds separately report about twice that.
-- **Post-addition ReLU:** the v1 block is not a pure identity path, as the zeroed example shows ($y = \mathrm{ReLU}(x)$). Pre-activation (v2) blocks keep the shortcut clean.
+- **Post-addition ReLU:** the v1 block is not a pure identity path, as the zeroed example shows (${y = \mathrm{ReLU}(x)}$). Pre-activation (v2) blocks keep the shortcut clean.
 - **Zero-init is optional:** torchvision defaults to `zero_init_residual=False`. Turning it on zeroes the last BatchNorm scale in each block and often helps large-batch training.
 - **BatchNorm in frozen backbones:** detection with 1–2 images per GPU gives noisy statistics. Freeze them or use GroupNorm; `requires_grad=False` alone does not stop running-stat updates.
 - **In-place ReLU:** `relu_` on the tensor that is also the shortcut silently changes the identity branch or breaks autograd.
@@ -219,7 +219,7 @@ print([len(m.features[i]) for i in (1, 3, 5, 7)], n(m))  # [3, 3, 9, 3] 28589128
 
 **Why/When:** Standard neck in Faster R-CNN, RetinaNet and Mask R-CNN, and the answer to large object-scale variation and small-object recall.
 
-**Key eq:** Bottom-up maps $C_l$ at stride $2^l$ (top level base case $M_5 = \mathrm{Conv}_{1 \times 1}(C_5)$); RoI of size $w \times h$ assigned to level $k$ with $k_0 = 4$:
+**Key eq:** Bottom-up maps $C_l$ at stride $2^l$ (top level base case ${M_5 = \mathrm{Conv}_ {1 \times 1}(C_5)}$); RoI of size $w \times h$ assigned to level $k$ with $k_0 = 4$:
 
 $$
 M_l = \mathrm{Conv}_{1 \times 1}(C_l) + \mathrm{Up}_{2 \times}(M_{l+1}), \qquad P_l = \mathrm{Conv}_{3 \times 3}(M_l), \qquad k = \left\lfloor k_0 + \log_2 \frac{\sqrt{w h}}{224} \right\rfloor

@@ -231,7 +231,7 @@ print([round(v, 3) for v in Q.tolist()], round((beta @ Q).item(), 3))  # [1.071,
 
 **Gotchas & Edge Cases:**
 
-- **CQL is not a pointwise lower bound:** all true targets are 1.0, yet the frequent action ends at 1.071 while the rare one falls to 0.676. The guarantee is on the policy's expected value $\mathbb{E}_{a\sim\pi}[Q]$, given a large enough $\alpha_{\mathrm{CQL}}$, not on each $Q(s,a)$.
+- **CQL is not a pointwise lower bound:** all true targets are 1.0, yet the frequent action ends at 1.071 while the rare one falls to 0.676. The guarantee is on the policy's expected value $\mathbb{E}_ {a\sim\pi}[Q]$, given a large enough $\alpha_{\mathrm{CQL}}$, not on each $Q(s,a)$.
 - **Unseen actions are pushed down without limit:** the squared loss has no anchor where $\pi_\beta=0$, so in the tabular case the penalty gradient shrinks but never reaches zero. Networks generalize and hide this, but watch for $Q$ drifting to large negative values.
 - **$\alpha_{\mathrm{CQL}}$ depends on reward scale:** too large collapses to BC with meaningless values, too small brings overestimation back. The paper also offers a Lagrange version that tunes it to a target gap.
 - **Continuous actions need importance weights:** the log-sum-exp is estimated from sampled uniform and policy actions, each with its log-density subtracted. Leaving out that correction silently changes the penalty.

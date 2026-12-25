@@ -90,7 +90,7 @@ print(sd(q, k, v, attn_mask=torch.zeros(2, 5, dtype=torch.bool)).abs().sum().ite
 
 **Key eq:**
 
-$$\mathrm{MHA}(X)=\mathrm{Concat}(\mathrm{head}_1,\dots,\mathrm{head}_H)\,W_O,\qquad \mathrm{head}_h=\mathrm{Attn}(XW_Q^{h},XW_K^{h},XW_V^{h}),\quad d_h=\frac dH$$
+$$\mathrm{MHA}(X)=\mathrm{Concat}(\mathrm{head}_1,\dots,\mathrm{head}_H) W_O,\qquad \mathrm{head}_h=\mathrm{Attn}(XW_Q^{h},XW_K^{h},XW_V^{h}),\quad d_h=\frac dH$$
 
 **Example:**
 
@@ -241,7 +241,7 @@ print(w[0, :, 3:].abs().sum().item(), round(w.sum(-1).min().item(), 4))  # 0.0 1
 
 **Key eq:**
 
-$$\text{allowed}(i,j)=\big[\,j\le i\,\big]\wedge\big[\,i-j\lt w\ \ \lor\ \ j\lt n_{\mathrm{sink}}\,\big],\qquad \text{cache}=n_{\mathrm{sink}}+w\ \text{tokens}$$
+$$\text{allowed}(i,j)=\big[ j\le i \big]\wedge\big[ i-j\lt w\ \ \lor\ \ j\lt n_{\mathrm{sink}} \big],\qquad \text{cache}=n_{\mathrm{sink}}+w\ \text{tokens}$$
 
 **Example:**
 
@@ -277,7 +277,7 @@ print(m[7].nonzero().flatten().tolist(), m.sum(1).tolist())  # [0, 5, 6, 7] [1, 
 
 **Key eq:**
 
-$$H(a)=-\sum_ja_j\log a_j\in[0,\log n],\qquad a=\mathrm{softmax}(s\,z)\ \xrightarrow{s\to\infty}\ \text{one-hot},\qquad \mathrm{rank}\big(A^{k}X\big)\to1$$
+$$H(a)=-\sum_ja_j\log a_j\in[0,\log n],\qquad a=\mathrm{softmax}(s z)\ \xrightarrow{s\to\infty}\ \text{one-hot},\qquad \mathrm{rank}\big(A^{k}X\big)\to1$$
 
 **Example:**
 
