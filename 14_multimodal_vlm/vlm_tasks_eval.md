@@ -10,7 +10,7 @@
 **Key eq:** Image of $W \times H$ pixels, $B$ coordinate bins (often 1000), pixel coordinate $x$, predicted bin $\tilde x$, decoded pixel $\hat x$ (left bin edge); the vertical axis uses $H$ instead of $W$. A click hits when it lies inside the target box:
 
 $$
-\tilde x = \left\lfloor \frac{B x}{W} \right\rfloor, \qquad \hat x = \frac{\tilde x W}{B}, \qquad \mathrm{hit} = \mathbf{1}[ x_1 \le \hat x \le x_2 \land y_1 \le \hat y \le y_2 ]
+\tilde x = \min\left( B - 1, \left\lfloor \frac{B x}{W} \right\rfloor \right), \qquad \hat x = \frac{\tilde x W}{B}, \qquad \mathrm{hit} = \mathbf{1}[ x_1 \le \hat x \le x_2 \land y_1 \le \hat y \le y_2 ]
 $$
 
 **Example:**
@@ -18,7 +18,7 @@ $$
 ```python
 W, H, B = 1920, 1080, 1000                         # screenshot size, coordinate bins
 box = (1500, 40, 1560, 80)                         # button in pixels: x1, y1, x2, y2
-out = [v * B // s for v, s in zip(box, (W, H, W, H))]
+out = [min(B - 1, v * B // s) for v, s in zip(box, (W, H, W, H))]
 print(out)  # [781, 37, 812, 74]
 def click(b, order):                               # box in [0, 1000) -> center in pixels
     x1, y1, x2, y2 = b if order == "xyxy" else (b[1], b[0], b[3], b[2])
@@ -222,4 +222,4 @@ print(circular(always_a, opts, "cat"), circular(knows, opts, "cat"))  # False Tr
 - **Subset and full test are different exams:** MathVista has 6,141 examples, split into a 1,000-example `testmini` and a test part whose 5,141 labels are withheld. Name the split you report.
 - **A judge that cannot see rewards fluency:** a text-only LLM judge cannot check visual claims and may prefer confident prose. Give it reference answers, or use a multimodal judge audited by humans.
 
-**See:** [Benchmark Contamination and Data Leakage](../09_evaluation/eval_design.md#benchmark-contamination-and-data-leakage) · [Statistical Power, Sample Sizing, and Confidence Intervals](../09_evaluation/eval_design.md#statistical-power-sample-sizing-and-confidence-intervals) · [Judge Biases and Debiasing Protocols](../09_evaluation/llm_as_judge.md#judge-biases-and-debiasing-protocols) · **Learn more:** [MMMU](https://arxiv.org/abs/2311.16502) · [MMStar](https://arxiv.org/abs/2403.20330) · [MMBench](https://arxiv.org/abs/2307.06281)
+**See:** [Benchmark Contamination and Data Leakage](../09_evaluation/eval_design.md#benchmark-contamination-and-data-leakage) · [Statistical Power, Sample Sizing, and Confidence Intervals](../09_evaluation/eval_design.md#statistical-power-sample-sizing-and-confidence-intervals) · [Judge Biases and Debiasing Protocols](../09_evaluation/llm_as_judge.md#judge-biases-and-debiasing-protocols) · **Learn more:** [MMMU](https://arxiv.org/abs/2311.16502) · [MMStar](https://arxiv.org/abs/2403.20330) · [MMBench](https://arxiv.org/abs/2307.06281) · [MathVista](https://arxiv.org/abs/2310.02255)

@@ -43,7 +43,7 @@ print(tuple(shuffle(torch.zeros(1, 32, 32, 3200)).shape))  # (1, 16, 16, 12800)
 - **The projector belongs to one encoder:** another checkpoint, layer or resolution with the same width loads without errors and yields noise. Retrain the projector after any change.
 - **Odd grids break merging:** a SigLIP encoder with 14 px patches at 384 px gives 27 × 27 = 729 tokens, which a factor of 2 does not divide. For video frames LLaVA-OneVision interpolates this grid to 14 × 14 = 196 tokens.
 
-**See:** [Cross-Attention](../03_transformers/attention.md#cross-attention) · [Patch Embeddings and Standard ViT Architecture](../12_computer_vision/vision_transformers.md#patch-embeddings-and-standard-vit-architecture) · [KV Cache Mechanics and Memory Sizing](../05_llm_systems/inference_serving.md#kv-cache-mechanics-and-memory-sizing) · **Learn more:** [LLaVA-1.5](https://arxiv.org/abs/2310.03744) · [BLIP-2](https://arxiv.org/abs/2301.12597)
+**See:** [Cross-Attention](../03_transformers/attention.md#cross-attention) · [Patch Embeddings and Standard ViT Architecture](../12_computer_vision/vision_transformers.md#patch-embeddings-and-standard-vit-architecture) · [KV Cache Mechanics and Memory Sizing](../05_llm_systems/inference_serving.md#kv-cache-mechanics-and-memory-sizing) · **Learn more:** [LLaVA-1.5](https://arxiv.org/abs/2310.03744) · [BLIP-2](https://arxiv.org/abs/2301.12597) · [LLaVA](https://arxiv.org/abs/2304.08485) · [Idefics2](https://arxiv.org/abs/2405.02246) · [MM1](https://arxiv.org/abs/2403.09611) · [InternVL 1.5](https://arxiv.org/abs/2404.16821) · [LLaVA-OneVision](https://arxiv.org/abs/2408.03326)
 
 ---
 
@@ -53,7 +53,7 @@ print(tuple(shuffle(torch.zeros(1, 32, 32, 3200)).shape))  # (1, 16, 16, 12800)
 
 **Why/When:** Documents, charts, screenshots and small objects. This is the main setting that trades visual detail for tokens and latency.
 
-**Key eq:** Tile side $S$, patch size $P$, merge factor $r$, a grid of $a \times b$ tiles, and image sides $H', W'$ after rounding to multiples of $Pr$:
+**Key eq:** Tile side $S$, patch size $P$, merge factor $r$, a grid of $a \times b$ tiles, and image sides $H', W'$ after rounding to multiples of $Pr$. The overview term is InternVL's rule, which skips the overview for a single tile; LLaVA's AnyRes always adds it:
 
 $$
 N_{\mathrm{tiled}} = \left( \frac{S}{P r} \right)^2 \left( ab + \mathbf{1}[ ab \gt 1 ] \right), \qquad N_{\mathrm{native}} = \frac{H'}{P r} \cdot \frac{W'}{P r}
@@ -89,7 +89,7 @@ print(best(1920, 1080), tokens(best(1920, 1080)), round(1920 / 28) * round(1080 
 - **Training and test grids can differ:** InternVL 1.5 trains with up to 12 tiles and tests with up to 40. State the tile limit with every score, and pick it per task on validation data.
 - **Token counts vary inside a batch:** memory follows the largest image, not the average. Group samples by token count or pack them as in NaViT, with masks that keep images apart.
 
-**See:** [Dynamic Resolution, NaViT, and Register Tokens](../12_computer_vision/vision_transformers.md#dynamic-resolution-navit-and-register-tokens) · [2D Positional Embeddings, Interpolation, and 2D RoPE](../12_computer_vision/vision_transformers.md#2d-positional-embeddings-interpolation-and-2d-rope) · [Document OCR, Charts, and Structured Visual Parsing](vlm_tasks_eval.md#document-ocr-charts-and-structured-visual-parsing) · **Learn more:** [InternVL 1.5](https://arxiv.org/abs/2404.16821) · [Qwen2-VL](https://arxiv.org/abs/2409.12191) · [LLaVA-OneVision](https://arxiv.org/abs/2408.03326)
+**See:** [Dynamic Resolution, NaViT, and Register Tokens](../12_computer_vision/vision_transformers.md#dynamic-resolution-navit-and-register-tokens) · [2D Positional Embeddings, Interpolation, and 2D RoPE](../12_computer_vision/vision_transformers.md#2d-positional-embeddings-interpolation-and-2d-rope) · [Document OCR, Charts, and Structured Visual Parsing](vlm_tasks_eval.md#document-ocr-charts-and-structured-visual-parsing) · **Learn more:** [InternVL 1.5](https://arxiv.org/abs/2404.16821) · [Qwen2-VL](https://arxiv.org/abs/2409.12191) · [LLaVA-OneVision](https://arxiv.org/abs/2408.03326) · [LLaVA-1.5](https://arxiv.org/abs/2310.03744)
 
 ---
 
@@ -127,7 +127,7 @@ print(Nt * Nt + Nt * Nv, (Nt + Nv) ** 2)  # 3130000 39187600
 - **"Early fusion" has two meanings:** in Chameleon it means training on mixed image and text tokens from the start. Others use it for any model that concatenates projected patches, which Idefics2 calls fully autoregressive. Compare encoders and vocabularies, not labels.
 - **The winner depends on freezing:** in Idefics2's ablation cross-attention scored 66.7 against 60.3 with frozen backbones, but the fully autoregressive design won 69.5 to 67.3 once LoRA adapted them. Quote the condition with the number.
 - **Flamingo text sees one image directly:** each text token cross-attends only to the latest preceding image. Earlier images reach it through text self-attention, so multi-image comparison relies on that indirect path.
-- **Text before the first image has no keys:** a fully masked row is NaN in a plain softmax, as in the example. Zero that output or add a learned empty-image token, because built-in attention kernels treat the case differently.
+- **Text before the first image has no keys:** a fully masked row is NaN in a plain softmax, as in the example, but zeros in PyTorch 2.10's `scaled_dot_product_attention` on CPU. Zero that output yourself or add a learned empty-image token, so the result does not depend on the kernel.
 - **Do not remove the zero gate:** at initialization the added layer is an identity, so the frozen LM still works. Without it Flamingo reports a 4.2% lower overall score and unstable training.
 - **Added layers cost training time:** inserting cross-attention at every fourth block instead of every block sped up Flamingo's training by 66% and lowered the overall score by 1.9%.
 - **In-sequence images consume context:** ten images at 576 tokens use 5,760 positions, and every layer keeps their keys and values for the whole generation. In the example concatenation needs 12.5 times as many attention pairs.
@@ -135,7 +135,7 @@ print(Nt * Nt + Nt * Nv, (Nt + Nv) ** 2)  # 3130000 39187600
 - **Prefix caches must hash the image:** all images expand to the same placeholder IDs, so a cache keyed only on token IDs can serve another request's image. vLLM adds a hash of the multimodal input to the block key.
 - **Question position changes what patches know:** under a causal mask, patches placed before the question are processed without it. Putting the question first makes them question-aware but prevents reuse of the image prefix across questions.
 
-**See:** [Cross-Attention](../03_transformers/attention.md#cross-attention) · [Prefix Caching and RadixAttention](../05_llm_systems/inference_serving.md#prefix-caching-and-radixattention) · [Unified Multimodal Understanding and Generation](#unified-multimodal-understanding-and-generation) · **Learn more:** [Flamingo](https://arxiv.org/abs/2204.14198) · [Idefics2](https://arxiv.org/abs/2405.02246) · [vLLM prefix caching](https://docs.vllm.ai/en/latest/design/prefix_caching.html)
+**See:** [Cross-Attention](../03_transformers/attention.md#cross-attention) · [Prefix Caching and RadixAttention](../05_llm_systems/inference_serving.md#prefix-caching-and-radixattention) · [Unified Multimodal Understanding and Generation](#unified-multimodal-understanding-and-generation) · **Learn more:** [Flamingo](https://arxiv.org/abs/2204.14198) · [Idefics2](https://arxiv.org/abs/2405.02246) · [vLLM prefix caching](https://docs.vllm.ai/en/latest/design/prefix_caching.html) · [Chameleon](https://arxiv.org/abs/2405.09818)
 
 ---
 
@@ -181,7 +181,7 @@ print(steps, 16384 // steps, (448 // 28) ** 2)  # 600 27 256
 - **Variable frame rates break index math:** phone and screen recordings have uneven frame spacing. Select frames by presentation timestamp, not by index divided by the nominal rate.
 - **Many video questions need one frame:** add a middle-frame run and a shuffled-frame run. If scores barely move, the benchmark is not testing time.
 
-**See:** [Rotary Position Embedding](../03_transformers/embeddings_positional.md#rotary-position-embedding) · [High-Resolution Tiling, AnyRes, and Native-Resolution VLMs](#high-resolution-tiling-anyres-and-native-resolution-vlms) · [World Models](../16_world_models/README.md) · **Learn more:** [Qwen2-VL](https://arxiv.org/abs/2409.12191) · [LLaVA-OneVision](https://arxiv.org/abs/2408.03326) · [Flamingo](https://arxiv.org/abs/2204.14198)
+**See:** [Rotary Position Embedding](../03_transformers/embeddings_positional.md#rotary-position-embedding) · [2D Positional Embeddings, Interpolation, and 2D RoPE](../12_computer_vision/vision_transformers.md#2d-positional-embeddings-interpolation-and-2d-rope) · [High-Resolution Tiling, AnyRes, and Native-Resolution VLMs](#high-resolution-tiling-anyres-and-native-resolution-vlms) · [World Models](../16_world_models/README.md) · **Learn more:** [Qwen2-VL](https://arxiv.org/abs/2409.12191) · [LLaVA-OneVision](https://arxiv.org/abs/2408.03326) · [Flamingo](https://arxiv.org/abs/2204.14198)
 
 ---
 
@@ -223,7 +223,7 @@ print(round(image_share, 3))  # 0.972
 - **Enforce the image grammar:** after the begin-of-image token the model must emit exactly the expected number of codes. Mask text logits inside an image and image logits outside, or one stray token shifts the whole raster.
 - **Each modality needs its own sampler:** greedy decoding suits short answers but tends to give flat, repetitive images. Keep separate temperature and top-k settings, and count classifier-free guidance as two passes per step.
 - **One feature space serves two goals badly:** understanding favors semantic features, while reconstruction needs pixel detail. Re-check both directions after any encoder change, because gains in one often cost the other.
-- **Preprocessing cuts content:** Chameleon center-crops images to 512 × 512, so the edges of a wide page are never seen.
+- **Preprocessing cuts content:** Chameleon center-crops images to 512 × 512 in pretraining and in its released inference code, so the edges of a wide page are lost. The paper pads prompt images only during fine-tuning.
 
 **See:** [VQ-VAE and Discrete Codebook Collapse](../11_generative_models/autoencoders_vae.md#vq-vae-and-discrete-codebook-collapse) · [Forward Noising and DDPM Reverse Process](../11_generative_models/diffusion.md#forward-noising-and-ddpm-reverse-process) · [Conditional Flow Matching Objective](../11_generative_models/flow_matching.md#conditional-flow-matching-objective) · [Logit Soft-Capping and z-Loss](../03_transformers/prediction_heads.md#logit-soft-capping-and-z-loss) · **Learn more:** [Chameleon](https://arxiv.org/abs/2405.09818) · [Transfusion](https://arxiv.org/abs/2408.11039)
 
@@ -271,4 +271,4 @@ print([round(v, 2) for v in (w * n / (w * n).sum()).tolist()])  # [0.07, 0.93]
 - **Text-only batches leave the visual modules without gradients:** distributed training can then hang or fail on unused parameters. LLaVA attaches a blank image to text-only samples, so every step also runs the projector.
 - **Mixed batches waste compute on padding:** one image sample pads every text sample beside it by hundreds of positions. LLaVA-1.5 draws each batch from a single modality and trains 25% faster with the same final result.
 
-**See:** [SFT Objective and Completion-Only Masking](../04_llm_training/sft.md#sft-objective-and-completion-only-masking) · [Multi-Task SFT Data Mixing](../04_llm_training/sft.md#multi-task-sft-data-mixing) · [Catastrophic Forgetting and Alignment Tax](../04_llm_training/sft.md#catastrophic-forgetting-and-alignment-tax) · [LoRA Formulation and Scaling](../04_llm_training/peft.md#lora-formulation-and-scaling) · **Learn more:** [LLaVA](https://arxiv.org/abs/2304.08485) · [MM1](https://arxiv.org/abs/2403.09611) · [Idefics2](https://arxiv.org/abs/2405.02246)
+**See:** [SFT Objective and Completion-Only Masking](../04_llm_training/sft.md#sft-objective-and-completion-only-masking) · [Multi-Task SFT Data Mixing](../04_llm_training/sft.md#multi-task-sft-data-mixing) · [Catastrophic Forgetting and Alignment Tax](../04_llm_training/sft.md#catastrophic-forgetting-and-alignment-tax) · [LoRA Formulation and Scaling](../04_llm_training/peft.md#lora-formulation-and-scaling) · **Learn more:** [LLaVA](https://arxiv.org/abs/2304.08485) · [MM1](https://arxiv.org/abs/2403.09611) · [Idefics2](https://arxiv.org/abs/2405.02246) · [LLaVA-1.5](https://arxiv.org/abs/2310.03744) · [LLaVA-OneVision](https://arxiv.org/abs/2408.03326) · [InternVL 1.5](https://arxiv.org/abs/2404.16821) · [Qwen2-VL](https://arxiv.org/abs/2409.12191)

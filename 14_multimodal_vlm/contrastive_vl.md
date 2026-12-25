@@ -43,7 +43,7 @@ print(round(p.data.clamp_(max=math.log(100)).item(), 4), round(p.exp().item(), 2
 - **Only the pooled vectors are aligned:** the loss never compares patch tokens with text, so patch-text cosine maps are unreliable. LLaVA instead reads patch features from the layer before the last and trains a projector on them.
 - **Compute logits in FP32:** near 0.3, adjacent BF16 values are 0.00195 apart, which becomes a step of 0.195 logits at scale 100. Cast features to float before the matrix product and the cross-entropy.
 
-**See:** [Contrastive Learning and InfoNCE Loss](../12_computer_vision/self_supervised.md#contrastive-learning-and-infonce-loss) · [SigLIP Sigmoid Pairwise Contrastive Loss](#siglip-sigmoid-pairwise-contrastive-loss) · [Softmax and Temperature](../00_math/probability_stats.md#softmax-and-temperature) · **Learn more:** [CLIP](https://arxiv.org/abs/2103.00020) · [ALIGN](https://arxiv.org/abs/2102.05918)
+**See:** [Contrastive Learning and InfoNCE Loss](../12_computer_vision/self_supervised.md#contrastive-learning-and-infonce-loss) · [SigLIP Sigmoid Pairwise Contrastive Loss](#siglip-sigmoid-pairwise-contrastive-loss) · [Softmax and Temperature](../00_math/probability_stats.md#softmax-and-temperature) · **Learn more:** [CLIP](https://arxiv.org/abs/2103.00020) · [ALIGN](https://arxiv.org/abs/2102.05918) · [LLaVA](https://arxiv.org/abs/2304.08485)
 
 ---
 
@@ -80,6 +80,7 @@ print([round(v, 3) for v in (10 * x @ y.T - 10).sigmoid().sum(1).tolist()])  # [
 
 - **The paper's equation and pseudocode disagree on the sign of $b$:** the displayed loss corresponds to logits $e^{t} x_i^{\top} y_j - b$, while the pseudocode adds $b$. Starting at $-10$ is right only for the added form. Mixing the two starts the example at 163830.7 instead of 10.7.
 - **The bias carries the class imbalance:** each image has one match and $N - 1$ mismatches. Starting at $b = 0$ gives a loss of $N \ln 2$, which is 11356.5 at a batch size of 16,384, and the first steps only learn to say no.
+- **CLIP's scale cap is not part of SigLIP:** the paper's pseudocode has no clamp, and the ten checkpoints Google released learned scales from 110 to 138. OpenCLIP's training loop caps every model at 100 after each step (as of 2026-12), so fine-tuning one of them there lowers its scale at once.
 - **Divide by $N$, not $N^2$:** `BCEWithLogitsLoss` averages over all pairs by default, which shrinks loss and gradient by a factor of $N$. It also expects 0/1 labels, not $\pm 1$.
 - **Scores do not sum to 1:** each score is a separate match probability, and the rows of the example sum to 0.379, 0.384 and 0.232. Use `sigmoid`, not `softmax`, and expect that no label or several labels may pass a threshold.
 - **Probabilities reflect the training batch, not your task:** the bias was learned with one match per tens of thousands of pairs, so correct pairs can score well below 0.5. Choose thresholds on your own validation data.
@@ -134,7 +135,7 @@ print([round(v.item(), 2) for v in (*(txt[0] @ img.T), txt[0] @ txt[1])])  # [0.
 - **Training does not remove the gap:** random encoders already map each modality to its own narrow cone. In the paper a gap of 1.19 at initialization became 1.30 after training, and a model started with almost no gap still ended at 0.75. A gap alone is not evidence of a broken model.
 - **Some domains fail outright:** the CLIP paper reports weak results on satellite scenes (EuroSAT), tumor patches (PatchCamelyon) and counting. Compare against a linear probe on a few labeled images before relying on zero-shot labels.
 
-**See:** [CLIP Dual-Encoder Contrastive Pretraining](#clip-dual-encoder-contrastive-pretraining) · [Dot Product and Cosine Similarity](../00_math/linear_algebra.md#dot-product-and-cosine-similarity) · [Open-Vocabulary Detection and Detection Metrics](../12_computer_vision/detection.md#open-vocabulary-detection-and-detection-metrics) · **Learn more:** [Mind the Gap](https://arxiv.org/abs/2203.02053) · [CLIP](https://arxiv.org/abs/2103.00020)
+**See:** [CLIP Dual-Encoder Contrastive Pretraining](#clip-dual-encoder-contrastive-pretraining) · [Dot Product and Cosine Similarity](../00_math/linear_algebra.md#dot-product-and-cosine-similarity) · [Open-Vocabulary Detection and Detection Metrics](../12_computer_vision/detection.md#open-vocabulary-detection-and-detection-metrics) · **Learn more:** [Mind the Gap](https://arxiv.org/abs/2203.02053) · [CLIP](https://arxiv.org/abs/2103.00020) · [LAION-5B](https://arxiv.org/abs/2210.08402)
 
 ---
 
@@ -227,4 +228,4 @@ print(round(12.8 / 1.4, 1))  # 9.1
 - **Exact hashes miss near-duplicates:** resized or recompressed copies of evaluation images survive. Search with perceptual hashes or embeddings against every test set you plan to report.
 - **Safety filtering is your job:** LAION-5B was taken offline in December 2023 after Stanford researchers found links to suspected child sexual abuse material, and a cleaned Re-LAION-5B followed in August 2024. Start from cleaned releases and scan again after download.
 
-**See:** [Neural Scaling Laws and Chinchilla](../04_llm_training/pretraining_scaling.md#neural-scaling-laws-and-chinchilla) · [Benchmark Contamination and Data Leakage](../09_evaluation/eval_design.md#benchmark-contamination-and-data-leakage) · [CLIP Dual-Encoder Contrastive Pretraining](#clip-dual-encoder-contrastive-pretraining) · **Learn more:** [DataComp](https://arxiv.org/abs/2304.14108) · [Reproducible scaling laws](https://arxiv.org/abs/2212.07143) · [LAION-5B](https://arxiv.org/abs/2210.08402) · [Re-LAION-5B](https://laion.ai/blog/relaion-5b/) · [Data Filtering Networks](https://arxiv.org/abs/2309.17425)
+**See:** [Neural Scaling Laws and Chinchilla](../04_llm_training/pretraining_scaling.md#neural-scaling-laws-and-chinchilla) · [Benchmark Contamination and Data Leakage](../09_evaluation/eval_design.md#benchmark-contamination-and-data-leakage) · [CLIP Dual-Encoder Contrastive Pretraining](#clip-dual-encoder-contrastive-pretraining) · **Learn more:** [DataComp](https://arxiv.org/abs/2304.14108) · [Reproducible scaling laws](https://arxiv.org/abs/2212.07143) · [LAION-5B](https://arxiv.org/abs/2210.08402) · [Re-LAION-5B](https://laion.ai/blog/relaion-5b/) · [Data Filtering Networks](https://arxiv.org/abs/2309.17425) · [ALIGN](https://arxiv.org/abs/2102.05918)

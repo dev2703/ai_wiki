@@ -121,12 +121,12 @@ The same symbol means different things across subfields. Every card **names the 
 | $\log$ base | Natural log (nats; `torch.log`, `np.log`, `math.log`) · base 2 (bits; `log2`) · base 10 (decibels, orders of magnitude) | $\log$ means $\ln$ unless stated; 1 nat $=1/\ln 2\approx 1.4427$ bits |
 | Derivative layout | Numerator layout: $\partial y/\partial x$ for $y\in\mathbb{R}^m$, $x\in\mathbb{R}^n$ has shape `[m, n]` · denominator layout: shape `[n, m]` (gradient as a column) | Jacobians are numerator layout `[m, n]`, which is what `torch.autograd.functional.jacobian` returns; the gradient of a scalar has the shape of $x$ |
 | Vector orientation | Math papers use columns ($Wx$, $W\in\mathbb{R}^{\mathrm{out}\times\mathrm{in}}$) · code uses rows (`x @ W`); `nn.Linear` stores `W` as `[out, in]` and computes `x @ W.T + b` | State shapes explicitly in every Example |
-| Variance divisor | Sample, $N-1$ (Bessel): `torch.var` / `torch.std` default `correction=1`, pandas `ddof=1` · population, $N$: `np.var` / `np.std` default `ddof=0`, `nn.LayerNorm`, BatchNorm normalisation | `[1,2,3,4]`: torch gives 1.6667, NumPy gives 1.25; always pass the divisor explicitly |
+| Variance divisor | Sample, $N-1$ (Bessel): `torch.var` / `torch.std` default `correction=1`, pandas `ddof=1` · population, $N$: `np.var` / `np.std` default `ddof=0`, `nn.LayerNorm`, BatchNorm normalization | `[1,2,3,4]`: torch gives 1.6667, NumPy gives 1.25; always pass the divisor explicitly |
 | KL direction | Forward $D_{\mathrm{KL}}(P\Vert Q)$, data $P$: mass-covering, mean-seeking (MLE) · reverse $D_{\mathrm{KL}}(Q\Vert P)$: mode-seeking (variational inference, RLHF KL penalty) | Always write both arguments; `F.kl_div(input, target)` computes $D_{\mathrm{KL}}(\text{target}\Vert\text{input})$ with `input` as **log**-probs |
 | Cross-entropy vs NLL | `nn.CrossEntropyLoss` = `log_softmax` + `NLLLoss` on **raw logits** · `NLLLoss` expects log-probs · `BCEWithLogitsLoss` expects logits, `BCELoss` expects probabilities | Never softmax before `CrossEntropyLoss`; the class dimension is dim 1 (`[B, C]` or `[B, C, T]`) |
 | `backward()` semantics | `.grad` **accumulates** across `backward()` calls · frameworks like JAX return fresh gradients | Clear with `zero_grad()` per step unless you are deliberately accumulating |
 | Attention scale | $1/\sqrt{d_k}$ (standard) · $1/d_k$ (muP-style attention) · no scale (some linear attention) | State the scale; $1/\sqrt{d_k}$ unless a card says otherwise |
-| Normalisation `eps` | LayerNorm/RMSNorm: $\epsilon$ **inside** the root, $(x-\mu)/\sqrt{\sigma^2+\epsilon}$ · Adam and GRPO advantages: **outside**, $\hat m/(\sqrt{\hat v}+\epsilon)$, $(r-\mu)/(\sigma+\epsilon)$ · GRPO group std: implementations differ in $N$ vs $N-1$ | Write $\epsilon$ placement and divisor explicitly in Key eq |
+| Normalization `eps` | LayerNorm/RMSNorm: $\epsilon$ **inside** the root, $(x-\mu)/\sqrt{\sigma^2+\epsilon}$ · Adam and GRPO advantages: **outside**, $\hat m/(\sqrt{\hat v}+\epsilon)$, $(r-\mu)/(\sigma+\epsilon)$ · GRPO group std: implementations differ in $N$ vs $N-1$ | Write $\epsilon$ placement and divisor explicitly in Key eq |
 | $\theta$, $\phi$, $\psi$ | Policy/model params · value-net, critic or encoder params · reference policy $\pi_{\mathrm{ref}}$ vs old policy $\pi_{\theta_{\mathrm{old}}}$ | $\pi_{\theta_{\mathrm{old}}}$ (PPO ratio) and $\pi_{\mathrm{ref}}$ (KL anchor) are different models |
 | $\sigma$ | Standard deviation · sigmoid · singular value · noise scale in diffusion | Sigmoid is $\sigma(\cdot)$ with an argument; singular values $\sigma_i$ |
 | $Q$ | Q-function · attention queries · approximate distribution in KL/VI | Queries $Q$ live only in attention cards |
@@ -178,10 +178,10 @@ The same symbol means different things across subfields. Every card **names the 
 ### Linear Algebra
 
 - **Never `inv(A) @ b`:** it is slower, less accurate and breaks on near-singular `A`. Use `np.linalg.solve` / `torch.linalg.solve`, `lstsq` for non-square systems, and Cholesky (`cho_solve`) for SPD matrices.
-- **Condition number:** you lose about $\log_{10}\kappa(A)$ significant digits. `[[1, 1], [1, 1+1e-10]]` has $\kappa\approx4\times10^{10}$, which leaves about 5 of the 16 float64 digits and **nothing** in float32. Regularise with ridge or jitter, $A+\lambda I$.
+- **Condition number:** you lose about $\log_{10}\kappa(A)$ significant digits. `[[1, 1], [1, 1+1e-10]]` has $\kappa\approx4\times10^{10}$, which leaves about 5 of the 16 float64 digits and **nothing** in float32. Regularize with ridge or jitter, $A+\lambda I$.
 - **Symmetric routines:** use `eigh` rather than `eig` for symmetric or Hermitian matrices. It is faster, returns real sorted eigenvalues, and avoids spurious complex parts.
 - **Sign and order ambiguity:** eigenvectors and singular vectors are defined only up to sign (and a rotation within repeated eigenvalues). Never compare them across runs or libraries element-wise.
-- **Determinants overflow:** use `slogdet` for log-likelihoods of Gaussians and normalising flows.
+- **Determinants overflow:** use `slogdet` for log-likelihoods of Gaussians and normalizing flows.
 
 ### Shapes, Broadcasting and Dtypes
 
@@ -235,10 +235,13 @@ One full card lives in the **canonical home**. Every other file links there and 
 | Concept | Canonical home | Other files that only link + add context |
 | --- | --- | --- |
 | Self-attention, MHA, MQA/GQA, MLA | `03_transformers/attention.md` | `05_llm_systems/flashattention.md` (kernels), `05_llm_systems/inference_serving.md` (KV size), `03_transformers/transformer_block.md` |
+| Cross-attention | `03_transformers/attention.md` | `14_multimodal_vlm/vlm_architectures.md` (Flamingo gating, visual-token cost) |
+| Dynamic resolution, NaViT, 2D RoPE | `12_computer_vision/vision_transformers.md` | `14_multimodal_vlm/vlm_architectures.md` (AnyRes tiling, M-RoPE) |
+| Benchmark contamination | `09_evaluation/eval_design.md` | `14_multimodal_vlm/vlm_tasks_eval.md` (multimodal leakage) |
 | LayerNorm, RMSNorm | `02_deep_learning/regularization_norm.md` | `03_transformers/transformer_block.md` (pre- vs post-norm placement) |
 | Adam, AdamW, Muon, LR schedules (warmup, cosine, WSD) | `02_deep_learning/optimizers.md` | `04_llm_training/pretraining_scaling.md`, `05_llm_systems/distributed_training.md` (optimizer-state memory) |
 | PPO (clipped surrogate, GAE) | `06_rl/policy_gradients.md` | `07_rl_for_llms/policy_optimization.md` (token-level LLM PPO, GRPO deltas) |
-| Diffusion (DDPM/DDIM, score SDEs, CFG) | `11_generative_models/diffusion.md` | `15_robotics_embodied/policy_architectures.md` (diffusion policy), `16_world_models/video_world_models.md` |
+| Diffusion (DDPM/DDIM, score SDEs, CFG) | `11_generative_models/diffusion.md` | `14_multimodal_vlm/vlm_architectures.md` (Transfusion's joint loss), `15_robotics_embodied/policy_architectures.md` (diffusion policy), `16_world_models/video_world_models.md` |
 | Score matching foundations, CD | `11_generative_models/flows_ebms.md` | `11_generative_models/diffusion.md` (score SDEs, noise-prediction link) |
 | Flow matching / rectified flow | `11_generative_models/flow_matching.md` | `15_robotics_embodied/policy_architectures.md` (few-step action policies), `15_robotics_embodied/vla_models.md` (action experts), `16_world_models/video_world_models.md` |
 | Confidence intervals, power, sample size | `09_evaluation/eval_design.md` | `00_math/probability_stats.md` (CLT, Wald vs Wilson), `15_robotics_embodied/embodied_reasoning_eval.md` (robot trials) |
