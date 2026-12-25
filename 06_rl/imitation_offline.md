@@ -42,7 +42,7 @@ print(round(abs(demos.mean()), 2), round(np.mean((demos - demos.mean()) ** 2), 2
 - **Idle and easy frames dominate:** pauses and straight driving swamp the rare decisive actions. Trim idle segments or reweight, otherwise the policy freezes.
 - **Too-clean demonstrations hurt:** a perfect expert never shows recovery. Inject noise while the expert corrects, or collect recovery starts; [DAgger](#dagger-and-interactive-imitation-learning) does this systematically.
 - **BC inherits the data mixture:** it imitates the average demonstrator, including bad ones. Filter by return or use [offline RL](#offline-rl-and-distribution-shift) when rewards exist.
-- **Reuse the training normalization:** action de-normalization with statistics from another dataset or robot yields smooth, plausible, wrong motion. Save the statistics with the checkpoint. Action chunking and robot-specific designs belong in `15_robotics_embodied/robot_learning.md`.
+- **Reuse the training normalization:** action de-normalization with statistics from another dataset or robot yields smooth, plausible, wrong motion. Save the statistics with the checkpoint. Action chunking and robot-specific designs belong in [Action Chunking and Temporal Ensembling](../15_robotics_embodied/robot_learning.md#action-chunking-and-temporal-ensembling).
 
 **See:** [SFT Objective and Completion-Only Masking](../04_llm_training/sft.md#sft-objective-and-completion-only-masking) · [Seq2Seq and Teacher Forcing](../02_deep_learning/rnn_lstm.md#seq2seq-and-teacher-forcing) · [MLE and MAP](../00_math/probability_stats.md#mle-and-map) · **Learn more:** [DAgger paper](https://arxiv.org/abs/1011.0686) · [Imitation learning](https://en.wikipedia.org/wiki/Imitation_learning)
 

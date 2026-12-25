@@ -259,7 +259,7 @@ print(f"I(X;Y)={Hx + Hy - Hxy:.4f} nats ({(Hx+Hy-Hxy)/math.log(2):.4f} bits)")
 
 **What:** Mutual information (MI) $I(X; Y)$ measures how much knowing one variable reduces uncertainty about the other—equivalently, the KL divergence between the joint and the product of marginals. Pointwise mutual information (PMI) evaluates that log-ratio for a single pair $(x, y)$.
 
-**Why/When:** Drives contrastive representation learning (**InfoNCE** maximizes a lower bound on $I(X; Y)$; see [Contrastive Learning and InfoNCE Loss](../12_computer_vision/self_supervised.md#contrastive-learning-and-infonce-loss) and `14_multimodal_vlm/contrastive_vl.md`), feature selection, word co-occurrence analysis (PMI / word2vec), and the Information Bottleneck.
+**Why/When:** Drives contrastive representation learning (**InfoNCE** maximizes a lower bound on $I(X; Y)$; see [Contrastive Learning and InfoNCE Loss](../12_computer_vision/self_supervised.md#contrastive-learning-and-infonce-loss) and [CLIP Dual-Encoder Contrastive Pretraining](../14_multimodal_vlm/contrastive_vl.md#clip-dual-encoder-contrastive-pretraining)), feature selection, word co-occurrence analysis (PMI / word2vec), and the Information Bottleneck.
 
 **Key eq:** $I(X; Y) = D_{\mathrm{KL}}(P_{XY} \Vert P_X P_Y) = H(X) - H(X \mid Y) = \mathbb{E}_{P_{XY}}[\mathrm{PMI}(x, y)]$; $\mathrm{PMI}(x, y) = \log\frac{p(x, y)}{p(x)p(y)}$; InfoNCE bound $I(X; Y) \ge \log K - \mathcal{L}_{\mathrm{InfoNCE}}$.
 

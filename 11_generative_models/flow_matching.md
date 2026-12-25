@@ -47,7 +47,7 @@ print(round(v, 3))                                                           # 0
 - **Euler never evaluates the data end:** $N$ steps use $t = 0, 1/N, \dots, 1 - 1/N$. Calling the network at $t = 1$ is an off-by-one error, and it is the least trained point under many time samplers.
 - **Likelihood is separate work:** the loss is not a bound on $\log p(x)$. Computing it needs the divergence of $u_\theta$ along the ODE, as in continuous normalizing flows.
 
-**See:** [Continuous Normalizing Flows and Hutchinson Trace](flows_ebms.md#continuous-normalizing-flows-and-hutchinson-trace) · [Forward Noising and DDPM Reverse Process](diffusion.md#forward-noising-and-ddpm-reverse-process) · `15_robotics_embodied/vla_models.md` · **Learn more:** [Flow Matching for Generative Modeling](https://arxiv.org/abs/2210.02747) · [Stochastic Interpolants](https://arxiv.org/abs/2303.08797)
+**See:** [Continuous Normalizing Flows and Hutchinson Trace](flows_ebms.md#continuous-normalizing-flows-and-hutchinson-trace) · [Forward Noising and DDPM Reverse Process](diffusion.md#forward-noising-and-ddpm-reverse-process) · [Discrete Action Tokens vs Continuous Action Experts](../15_robotics_embodied/vla_models.md#discrete-action-tokens-vs-continuous-action-experts) · **Learn more:** [Flow Matching for Generative Modeling](https://arxiv.org/abs/2210.02747) · [Stochastic Interpolants](https://arxiv.org/abs/2303.08797)
 
 ---
 

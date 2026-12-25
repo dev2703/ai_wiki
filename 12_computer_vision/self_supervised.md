@@ -5,7 +5,7 @@
 
 **What:** Contrastive learning pulls embeddings of a positive pair together and pushes them away from negatives. InfoNCE is the cross-entropy of picking the one positive out of $K$ candidates (1 positive, $K-1$ negatives) from temperature-scaled similarities.
 
-**Why/When:** The objective behind CPC, SimCLR, MoCo, CLIP-style image-text training and dense retrievers. Image-text variants belong to `14_multimodal_vlm/contrastive_vl.md`.
+**Why/When:** The objective behind CPC, SimCLR, MoCo, CLIP-style image-text training and dense retrievers. Image-text variants belong to [CLIP Dual-Encoder Contrastive Pretraining](../14_multimodal_vlm/contrastive_vl.md#clip-dual-encoder-contrastive-pretraining).
 
 **Key eq:** Query $q$, candidates $k_j$ with positive $k_{+}$, unit-norm embeddings, temperature $T$. When negatives are drawn from the marginal, the loss bounds mutual information:
 
@@ -184,7 +184,7 @@ print(torch.equal(full[~mask], x[~mask]), bool((full[mask] == 0).all()))  # True
 
 **What:** A joint-embedding predictive architecture (JEPA) predicts the representation of a hidden part from a visible part, not its pixels. I-JEPA encodes a context block, then predicts target-block features produced by an EMA target encoder, conditioned on target position.
 
-**Why/When:** Self-supervision without hand-designed view augmentations or pixel decoding. The same idea underlies latent world models, covered in `16_world_models/jepa_predictive.md`.
+**Why/When:** Self-supervision without hand-designed view augmentations or pixel decoding. The same idea underlies latent world models, covered in [Joint-Embedding Predictive Architecture Foundations](../16_world_models/jepa_predictive.md#joint-embedding-predictive-architecture-foundations).
 
 **Key eq:** $M$ target blocks with patch sets $B_i$, predictor output $\hat s_j$, target-encoder feature $s_j$ (no gradient):
 

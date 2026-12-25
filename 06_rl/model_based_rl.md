@@ -251,7 +251,7 @@ print([round(float(h(x)), 2) for x in (1, 100, 10_000)])  # [0.42, 9.15, 109.0]
 
 **What:** For images, predicting future pixels is expensive and mostly irrelevant to control. Latent planning encodes observations into a compact state $z$, learns dynamics, reward and often value there, and plans entirely in that space. What the latent is trained to predict, whether pixels, reward or its own future, decides which information survives.
 
-**Why/When:** Visual control and robotics. PlaNet runs CEM in a recurrent latent model; Dreamer instead trains an actor on imagined latent rollouts. RSSM details live in `16_world_models/latent_world_models.md`.
+**Why/When:** Visual control and robotics. PlaNet runs CEM in a recurrent latent model; Dreamer instead trains an actor on imagined latent rollouts. RSSM details live in [Recurrent State-Space Models and Stochastic Latents](../16_world_models/latent_world_models.md#recurrent-state-space-models-and-stochastic-latents).
 
 **Key eq:**
 
@@ -288,6 +288,6 @@ print(r2(X @ Vt[:2].T), r2((X @ w)[:, None]))  # 0.001 1.0
 - **Planners leave the latent manifold:** optimized action sequences reach codes the encoder never produces, where predicted reward is arbitrary. Penalize ensemble disagreement or stay close to a learned proposal policy.
 - **Latent distances have no unit:** Euclidean distance in $z$ is not distance in the world, so a goal-reaching cost $\Vert z-z_g\Vert$ can prefer states that merely look alike. Learn the cost or train the latent metric.
 - **Keep the two uses apart:** planning online (PlaNet, MuZero) costs compute at every action; learning a policy in imagination (Dreamer) costs it at training time and acts in one forward pass. Latency budgets usually decide.
-- **Pretty videos are not evidence:** high-quality decoded frames say little about control. Evaluate by return, or by reward and value error at the planning horizon. Generative video models are covered in `16_world_models/video_world_models.md`.
+- **Pretty videos are not evidence:** high-quality decoded frames say little about control. Evaluate by return, or by reward and value error at the planning horizon. Generative video models are covered in [Physical Plausibility vs Visual Fidelity in Video Models](../16_world_models/video_world_models.md#physical-plausibility-vs-visual-fidelity-in-video-models).
 
 **See:** [SVD and Low-Rank Approximation](../00_math/linear_algebra.md#svd-and-low-rank-approximation) · [PCA](../01_classic_ml/dim_reduction.md#pca) · [MPC and Cross-Entropy Method Planning](#mpc-and-cross-entropy-method-planning) · [Monte Carlo Tree Search and MuZero](#monte-carlo-tree-search-and-muzero) · **Learn more:** [PlaNet paper](https://arxiv.org/abs/1811.04551) · [MuZero paper](https://arxiv.org/abs/1911.08265)
