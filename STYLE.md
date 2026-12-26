@@ -42,7 +42,7 @@ File header (2 lines max, then straight into the first card):
 - **Example:** exactly one fenced block of ≤12 lines with concrete numbers, tensor shapes or runnable code. **Run every number through Python before committing.** Do not restate the definition with symbols.
 - **Gotchas & Edge Cases:** at least 3 bullets, aim for 5–8+, **no upper length cap**. Each bullet starts with a bold trap name and states the concrete failure plus the fix. Cover degenerate inputs, sign/base/shape conventions, dtype/precision, library defaults, and the ways the concept gets misused in ML practice.
 - **See / Learn more:** dense internal links to built files only (relative path + exact GitHub slug). External links must pass `python3 scripts/lint_wiki.py --check-urls`. Prefer official docs, original project pages, Distill, Lil'Log, and stable university course notes.
-- **Unbuilt directories** (`99_cheatsheets/`) are referenced as inline code, e.g. `99_cheatsheets/equations.md`, never as Markdown links, until the file exists.
+- **Unbuilt directories** (any future `XX_future/` directory) are referenced as inline code, e.g. `XX_future/topic.md`, never as Markdown links, until the file exists.
 - **Banned filler** (linted, case-insensitive): `In this section`, `It is important to note`, `Essentially`, `Let's explore`. Cut the phrase; the sentence almost always survives without it.
 - **Canonical names:** card headings are short, stable, Title Case nouns without math, code or emoji. Anchors are derived from them, so renaming a heading breaks inbound links.
 
@@ -218,7 +218,7 @@ The same symbol means different things across subfields. Every card **names the 
 - **Silent rounding mismatches:** prose saying `0.67` while the code prints `0.665` reads as an error. Copy printed values or state the rounding.
 - **Duplicate canonical cards:** before writing a card, check the [Canonical-Home Anti-Duplication Table](#canonical-home-anti-duplication-table). A non-home file gets a one-line pointer in **See**, not a second full card.
 - **Dead external URLs:** many sites return 403 to scripts, move docs, or go behind logins. Run `--check-urls`, prefer stable official docs, and never cite a URL you have not fetched.
-- **Links to unbuilt directories:** a Markdown link to `99_cheatsheets/equations.md` before it exists is a 404. Use inline code until the file lands, then convert all mentions in one pass.
+- **Links to unbuilt directories:** a Markdown link to `XX_future/topic.md` before it exists is a 404. Use inline code until the file lands, then convert all mentions in one pass.
 - **Anchor mismatches between parallel writers:** agent A links `#kl-divergence` while agent B titles the card `KL-Divergence (Relative Entropy)`. Locked H3 names in the manifest below are the contract; do not rename them without updating every inbound link.
 - **Git staging races:** `git add -A` or `git commit -a` sweeps up other agents' work in progress. Stage explicit paths only (`git add 00_math/linear_algebra.md`), and review `git diff --cached` before committing.
 - **Concurrent edits to shared files:** README.md, STYLE.md and index files are edited by one owner at a time. Others propose changes rather than overwrite them.
@@ -230,7 +230,7 @@ The same symbol means different things across subfields. Every card **names the 
 
 ## Canonical-Home Anti-Duplication Table
 
-One full card lives in the **canonical home**. Every other file links there and adds at most a one-line, context-specific note. Unbuilt files are plain text until they exist.
+One full card lives in the **canonical home**. Every other file links there and adds at most a one-line, context-specific note. Unbuilt files are plain text until they exist. `99_cheatsheets/` compiles concise cross-wiki formulas, lookup tables, diagnostics, decision trees, and notation glossaries that link back to the canonical homes below without duplicating full cards.
 
 | Concept | Canonical home | Other files that only link + add context |
 | --- | --- | --- |
@@ -421,11 +421,16 @@ Resulting slugs, for example: `rank-span-and-null-space`, `forward-vs-reverse-mo
 - `17_frontier/world_models.md`: `Real-Time Interactive Video World Models and Autoregressive Diffusion` · `World Action Models and Unified Video-Policy Foundation Models` · `3D-Consistent and Physics-Grounded Generative Simulators` · `Scaling Predictive Latent World Models and Action-Conditioned JEPAs` · `Closing the Sim-to-Real Verification Gap with Learned Evaluators`
 - `17_frontier/architectures_efficiency.md`: `Native Sparse Attention and Sub-Quadratic Long-Context Backbones` · `Ultra-Sparse Fine-Grained MoE and Auxiliary-Loss-Free Routing` · `FP8, FP4, and Sub-4-Bit Native Training and Inference` · `Diffusion Language Models and Non-Autoregressive Parallel Decoding` · `Next-Generation Optimizers, Scaling Laws, and Disaggregated Inference Systems`
 
-**Planned (not yet built):**
+**`99_cheatsheets/` — ACTIVE NOW.** Files `README.md` (module index) plus six compiled cross-wiki cheatsheet files with **locked H3 card names**:
 
-| Directory | Files |
-| --- | --- |
-| `99_cheatsheets/` | `equations.md`, `decoding_table.md`, `memory_parallelism_formulas.md`, `failure_modes_fixes.md`, `decision_trees.md`, `notation_glossary.md` |
+- `99_cheatsheets/equations.md`: `Math, Probability, and Information Theory Equations` · `Optimization, Normalization, and Sequence Backbone Equations` · `RL, Alignment, and Preference Optimization Equations` · `Generative Modeling, Vision, and World Model Equations` · `Robotics Kinematics, Control, and Evaluation Statistics Equations`
+- `99_cheatsheets/decoding_table.md`: `Decoding Methods Comparison Matrix` · `Task-Specific Sampling Presets and Parameter Interactions` · `Structured and Grammar-Guided Decoding Tradeoffs` · `Speculative, Tree, and Parallel Non-Autoregressive Decoding` · `Test-Time Search, Voting, and Diversity Budgets`
+- `99_cheatsheets/memory_parallelism_formulas.md`: `Transformer Parameter, FLOP, and MFU Accounting` · `Training Memory Breakdown, ZeRO, and FSDP Sharding` · `KV Cache Sizing, Roofline Intensity, and Serving Throughput` · `Collective Communication Volume and Parallelism Tradeoffs` · `3D-to-5D Parallelism Topology and Fault-Tolerance Sizing`
+- `99_cheatsheets/failure_modes_fixes.md`: `Numerical, Gradient, and Pretraining Instabilities` · `Classic ML, Optimization, and Generalization Failures` · `RL, Alignment, and Reasoning Failure Modes` · `RAG, Agentic Systems, and Evaluation Failures` · `Generative, Vision, Robotics, and World-Model Failures`
+- `99_cheatsheets/decision_trees.md`: `Choosing Model Families Across Tabular, Vision, and Sequences` · `Choosing Adaptation Strategy Across Prompting, RAG, SFT, and RL` · `Choosing Agentic Architecture Across Workflows, Loops, and Graphs` · `Choosing Generative, Vision, and World-Model Paradigms` · `Choosing Robotics Policy, Serving, and Evaluation Pipelines`
+- `99_cheatsheets/notation_glossary.md`: `Greek Letter Collisions Across AI and ML Subfields` · `Latin Symbols, Operators, and Tensor Shape Conventions` · `Sign, Base, Direction, and Divisor Conventions` · `PyTorch, NumPy, and Systems API Traps` · `Cross-Wiki Acronym Glossary and Acronym Collisions`
+
+All planned modules (`00_math/` through `99_cheatsheets/`) are now live.
 
 ---
 

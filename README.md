@@ -219,17 +219,21 @@ Index & cross-cutting frontier gotchas: [17_frontier/README.md](17_frontier/READ
 | [world_models.md](17_frontier/world_models.md) | Real-time interactive video diffusion, world action models, 3D/physics-grounded simulators, scaling predictive JEPAs, learned policy evaluators |
 | [architectures_efficiency.md](17_frontier/architectures_efficiency.md) | Native sparse & hybrid backbones, ultra-sparse MoE routing, FP8/FP4/sub-4-bit training, diffusion LMs, Muon/SOAP/inference-optimal scaling & DualPath |
 
-## Planned Roadmap
+### `99_cheatsheets/` — Compiled Cross-Wiki Cheatsheets
+Index & cross-cutting cheatsheet gotchas: [99_cheatsheets/README.md](99_cheatsheets/README.md)
 
-Directories below are planned and will be added incrementally (listed as plain text until written so there are no broken links):
-
-| Directory | Planned Scope |
+| File | Scope |
 | --- | --- |
-| `99_cheatsheets/` | Compiled cross-wiki cheatsheets: equations, decoding, memory/parallelism formulas, failure modes, decision trees, notation glossary |
+| [equations.md](99_cheatsheets/equations.md) | Cross-wiki equation tables: math/prob/info, optimization & backbones, RL/alignment, generative/vision/world models, robotics & eval stats |
+| [decoding_table.md](99_cheatsheets/decoding_table.md) | Decoding comparison matrix, task presets & interactions, grammar-guided tradeoffs, speculative/tree/parallel dLMs, test-time search & budgets |
+| [memory_parallelism_formulas.md](99_cheatsheets/memory_parallelism_formulas.md) | Param/FLOP/MFU accounting, ZeRO/FSDP/RLHF memory, KV cache/roofline/throughput, collective comm volumes, 3D-to-5D topology & MTBF sizing |
+| [failure_modes_fixes.md](99_cheatsheets/failure_modes_fixes.md) | Symptom-cause-diagnostic-fix tables across numerics/pretraining, classic ML/optimization, RL/alignment/reasoning, RAG/agents/evals, gen/vision/robotics/WM |
+| [decision_trees.md](99_cheatsheets/decision_trees.md) | Mermaid selection flowcharts & break-even heuristics for model families, adaptation, agentic architectures, gen/vision/WM, robotics/serving/evals |
+| [notation_glossary.md](99_cheatsheets/notation_glossary.md) | Greek/Latin symbol collisions, shape/sign/base/divisor conventions, PyTorch/NumPy/systems API traps, cross-wiki acronym glossary & collisions |
 
 ## Continual Development
 
-This wiki evolves continually with new AI/ML and robotics research directions. Run the repository linter before committing:
+All core modules and compiled cheatsheets (`00_math/` through `99_cheatsheets/`) are live. This wiki evolves continually with new AI/ML and robotics research directions — add future modules using [STYLE.md](STYLE.md) and run the repository linter before committing:
 
 ```bash
 python3 scripts/lint_wiki.py
