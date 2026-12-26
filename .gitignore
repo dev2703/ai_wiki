@@ -1,3 +1,12 @@
-/*lint_wiki.py*/
-/*.env*/
+# Secrets
+.env
+.env.*
+*.env
+!.env.example
 
+# Python
+__pycache__/
+*.py[cod]
+
+# macOS
+.DS_Store
