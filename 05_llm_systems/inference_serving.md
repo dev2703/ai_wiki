@@ -180,7 +180,7 @@ print(f"cont(B=4) steps={steps}, util={round(sum(lens)/(B*steps), 4)}, chunks={4
 
 **Why/When:** Eliminates redundant prefill compute and duplicate KV memory across multi-turn agents, shared system prompts, RAG documents, and tree-of-thought/self-consistency fan-outs.
 
-**Key eq:** Block-hash chain key $h_j = H(h_{j-1},\, \text{tokens}_j,\, \text{meta})$ ensures identical text after diverging prefixes never collides:
+**Key eq:** Block-hash chain key $h_j = H(h_{j-1}, \text{tokens}_j, \text{meta})$ ensures identical text after diverging prefixes never collides:
 
 $$
 T_{\mathrm{prefill}} = T_{\mathrm{total}} - T_{\mathrm{hit}}, \qquad \mathrm{TTFT}_{\mathrm{speedup}} \approx \frac{T_{\mathrm{total}}}{T_{\mathrm{total}} - T_{\mathrm{hit}}} \quad (\text{linear prefill regime})

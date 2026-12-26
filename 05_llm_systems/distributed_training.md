@@ -11,7 +11,7 @@
 
 $$\mathrm{AR}:\ 2\tfrac{P-1}{P}m\ \text{bytes},\ 2(P-1)\ \text{hops};\qquad \mathrm{AG},\ \mathrm{RS}:\ \tfrac{P-1}{P}m\ \text{bytes},\ (P-1)\ \text{hops};\qquad \mathrm{AR}=\mathrm{RS}+\mathrm{AG}$$
 
-$$t_{\mathrm{ring}}\approx 2(P-1)\,\alpha_{\mathrm{lat}}+2\,\frac{P-1}{P}\,\frac{m}{\beta_{\mathrm{bw}}},\qquad m=\text{full tensor bytes (the gathered size for AG, the input size for RS)}$$
+$$t_{\mathrm{ring}}\approx 2(P-1) \alpha_{\mathrm{lat}}+2 \frac{P-1}{P} \frac{m}{\beta_{\mathrm{bw}}},\qquad m=\text{full tensor bytes (the gathered size for AG, the input size for RS)}$$
 
 **Example:**
 
@@ -53,7 +53,7 @@ print(2 * (P - 1) / P * n * 8, (P - 1) / P * n * 8, 2 * (P - 1) * n * 8)  # 96.0
 
 $$\bar\nabla=\frac{1}{P}\sum_{r=1}^{P}\nabla_r,\qquad B_{\mathrm{global}}=B_{\mathrm{micro}}\cdot k_{\mathrm{accum}}\cdot P$$
 
-$$\text{ring bytes per rank per step}=2\,\frac{P-1}{P}\cdot 2\Psi\ \ (\text{BF16 gradients},\ \Psi=\text{parameters})$$
+$$\text{ring bytes per rank per step}=2 \frac{P-1}{P}\cdot 2\Psi\ \ (\text{BF16 gradients},\ \Psi=\text{parameters})$$
 
 **Example:**
 
@@ -95,7 +95,7 @@ print(math.ceil(grad_bytes / (25 * 2**20)), round(2 * 7 / 8 * grad_bytes / 1e9, 
 
 $$\mathrm{mem}_{\mathrm{DDP}}=16\Psi,\quad \mathrm{mem}_{\mathrm{Z1}}=4\Psi+\frac{12\Psi}{N},\quad \mathrm{mem}_{\mathrm{Z2}}=2\Psi+\frac{14\Psi}{N},\quad \mathrm{mem}_{\mathrm{Z3}}=\frac{16\Psi}{N}$$
 
-$$\mathrm{comm}_{\mathrm{DDP}}=2\Psi\ \ (\mathrm{AR}),\qquad \mathrm{comm}_{\mathrm{Z3}}=3\Psi\ \ (2\,\mathrm{AG}+\mathrm{RS}),\qquad \Psi=\text{parameter count}$$
+$$\mathrm{comm}_{\mathrm{DDP}}=2\Psi\ \ (\mathrm{AR}),\qquad \mathrm{comm}_{\mathrm{Z3}}=3\Psi\ \ (2 \mathrm{AG}+\mathrm{RS}),\qquad \Psi=\text{parameter count}$$
 
 **Example:**
 
@@ -132,9 +132,9 @@ print(gb(16 * psi / 16), gb(16 * psi / 64))  # 70.0 17.5
 
 **Key eq:**
 
-$$Y=\sum_{k=1}^{t}\mathrm{act}\big(XW_1^{(k)}\big)\,W_2^{(k)},\qquad W_1\ \text{split by columns},\ \ W_2\ \text{split by rows},\ \ \sum_k=\mathrm{AllReduce}$$
+$$Y=\sum_{k=1}^{t}\mathrm{act}\big(XW_1^{(k)}\big) W_2^{(k)},\qquad W_1\ \text{split by columns},\ \ W_2\ \text{split by rows},\ \ \sum_k=\mathrm{AllReduce}$$
 
-$$\Delta\mathrm{act}_{\mathrm{SP}}=10\Big(1-\frac1t\Big)\,B_{\mathrm{mb}}\,T\,d\,n_{\mathrm{layers}}\ \text{bytes},\qquad B_{\mathrm{mb}}=\text{batch},\ T=\text{sequence length},\ d=\text{width}$$
+$$\Delta\mathrm{act}_{\mathrm{SP}}=10\Big(1-\frac1t\Big) B_{\mathrm{mb}} T d n_{\mathrm{layers}}\ \text{bytes},\qquad B_{\mathrm{mb}}=\text{batch},\ T=\text{sequence length},\ d=\text{width}$$
 
 **Example:**
 
@@ -174,9 +174,9 @@ print(round(10 * (1 - 1 / t) * b * s * d * L / 1e9, 1))  # 47.0
 
 **Key eq:**
 
-$$\mathrm{bubble}=\frac{p-1}{M_{\mathrm{mb}}+p-1},\qquad \text{interleaved }(v\text{ chunks per GPU}):\ \frac{p-1}{v\,M_{\mathrm{mb}}+p-1},\qquad \text{relative to ideal compute: }\frac{p-1}{M_{\mathrm{mb}}}$$
+$$\mathrm{bubble}=\frac{p-1}{M_{\mathrm{mb}}+p-1},\qquad \text{interleaved }(v\text{ chunks per GPU}):\ \frac{p-1}{v M_{\mathrm{mb}}+p-1},\qquad \text{relative to ideal compute: }\frac{p-1}{M_{\mathrm{mb}}}$$
 
-$$\text{p2p bytes per transfer}=2\,b_{\mathrm{micro}}\,T\,d\ \ (\text{BF16})$$
+$$\text{p2p bytes per transfer}=2 b_{\mathrm{micro}} T d\ \ (\text{BF16})$$
 
 **Example:**
 
@@ -216,9 +216,9 @@ print(min(m for m in range(1, 999) if bubble(4, m) < 0.1), 10 * (4 - 1))  # 28 3
 
 **Key eq:**
 
-$$L=\log\sum_j e^{L_j},\qquad O=\sum_j e^{L_j-L}\,O_j\qquad (O_j,\ L_j=\text{normalized output and logsumexp over KV chunk }j)$$
+$$L=\log\sum_j e^{L_j},\qquad O=\sum_j e^{L_j-L} O_j\qquad (O_j,\ L_j=\text{normalized output and logsumexp over KV chunk }j)$$
 
-$$\text{ring KV bytes per rank}=(P-1)\cdot 2\,\frac{T}{P}\,d\,b,\qquad \text{EP AllToAll per MoE layer}\approx T_{\mathrm{loc}}\,k\,d\,b\,\frac{P_{\mathrm{ep}}-1}{P_{\mathrm{ep}}}$$
+$$\text{ring KV bytes per rank}=(P-1)\cdot 2 \frac{T}{P} d b,\qquad \text{EP AllToAll per MoE layer}\approx T_{\mathrm{loc}} k d b \frac{P_{\mathrm{ep}}-1}{P_{\mathrm{ep}}}$$
 
 **Example:**
 
@@ -241,7 +241,7 @@ print([sum(c + 1 for c in (2 * r, 2 * r + 1)) for r in range(P)], [sum(c + 1 for
 
 - **Exactness comes from merging with logsumexp:** the ring result matches full attention (`True`) only because each chunk returns its running $(m,\ell)$ or $L_j$; a kernel that returns just a normalized $O_j$ without $L_j$ cannot be merged. See [Tiling and Online Softmax](flashattention.md#tiling-and-online-softmax).
 - **Causal masks unbalance a contiguous split:** with $P=4$ the work per rank (in half-chunk units) is 3, 7, 11, 15, so the last rank is 5x the first; splitting into $2P$ chunks and giving rank $r$ chunks $r$ and $2P-1-r$ equalizes it to 9 each (the zig-zag layout used for causal CP).
-- **Overlap needs enough compute per chunk:** each step computes $\propto (T/P)^2 d$ while transferring $\propto (T/P)\,d$ bytes, so ring CP hides communication only when $T/P$ is large enough for the link; at short chunks the ring is latency-bound.
+- **Overlap needs enough compute per chunk:** each step computes $\propto (T/P)^2 d$ while transferring $\propto (T/P) d$ bytes, so ring CP hides communication only when $T/P$ is large enough for the link; at short chunks the ring is latency-bound.
 - **RoPE positions are global:** each rank must use position ids of its chunk (offset by $rT/P$), not $0..T/P-1$, and document or sliding-window masks must be sliced consistently; see [Rotary Position Embedding](../03_transformers/embeddings_positional.md#rotary-position-embedding).
 - **Ulysses versus ring:** Ulysses-style CP uses AllToAll to switch from sequence-sharded to head-sharded layout, so its degree is capped by the number of (KV) heads; ring has no head limit but needs $P-1$ sequential steps. Hybrids combine them.
 - **GQA shrinks ring traffic:** the ring moves KV, so fewer KV heads cut bytes proportionally; see [MQA and GQA](../03_transformers/attention.md#mqa-and-gqa).
@@ -261,7 +261,7 @@ print([sum(c + 1 for c in (2 * r, 2 * r + 1)) for r in range(P)], [sum(c + 1 for
 
 **Key eq:**
 
-$$P_{\mathrm{world}}=t\cdot c\cdot p\cdot P_{\mathrm{dp}},\qquad \mathrm{rank}=\mathrm{pp}\,(t\,c\,P_{\mathrm{dp}})+\mathrm{dp}\,(t\,c)+\mathrm{cp}\,t+\mathrm{tp}$$
+$$P_{\mathrm{world}}=t\cdot c\cdot p\cdot P_{\mathrm{dp}},\qquad \mathrm{rank}=\mathrm{pp} (t c P_{\mathrm{dp}})+\mathrm{dp} (t c)+\mathrm{cp} t+\mathrm{tp}$$
 
 $$\mathrm{mem}_{\mathrm{states}}\approx\frac{4\Psi+12\Psi/P_{\mathrm{dp}}}{t\cdot p}\ \ \text{bytes (ZeRO-1 over DP)},\qquad B_{\mathrm{global}}=B_{\mathrm{micro}}\cdot k_{\mathrm{accum}}\cdot P_{\mathrm{dp}}$$
 
@@ -278,7 +278,7 @@ print(grp('cp', tp, cp), grp('dp', tp * cp, dp), grp('pp', tp * cp * dp, pp))  #
 
 **Gotchas & Edge Cases:**
 
-- **The product is the constraint:** $t\cdot c\cdot p\cdot P_{\mathrm{dp}}=64$ above; changing one degree forces another. Only $P_{\mathrm{dp}}$ adds to the global batch, so counting the world size as the data-parallel degree overstates $B_{\mathrm{global}}$ by $t\,c\,p$.
+- **The product is the constraint:** $t\cdot c\cdot p\cdot P_{\mathrm{dp}}=64$ above; changing one degree forces another. Only $P_{\mathrm{dp}}$ adds to the global batch, so counting the world size as the data-parallel degree overstates $B_{\mathrm{global}}$ by $t c p$.
 - **Rank order is a convention:** this example orders tp, cp, dp, pp from fastest to slowest (rank 13 has TP group 8–15 on node 1, and its PP peer 45 is on another node). Frameworks differ (Megatron's default is tp-cp-ep-dp-pp); a mismatch between launcher and checkpoint layout breaks resharding. Use `init_device_mesh` rather than hand-computed ranks.
 - **HG's decision flow:** DDP if the model fits on one GPU, FSDP if it fits on a node with sharding, TP intra-node plus FSDP inter-node next, and PP only as the last resort. Skipping steps adds complexity and bubbles for nothing.
 - **State memory under 3D:** for $\Psi=70\times 10^9$, $t=8$, $p=2$, $P_{\mathrm{dp}}=2$ the formula gives 43.75 GB of model states per GPU before activations; ZeRO-3 over DP lowers it further but re-gathers parameters for every micro-batch under PP, so pipeline recipes commonly pair PP with ZeRO-1/2.
@@ -300,9 +300,9 @@ print(grp('cp', tp, cp), grp('dp', tp * cp, dp), grp('pp', tp * cp * dp, pp))  #
 
 **Key eq:**
 
-$$\mathrm{MFU}=\frac{6N\,R_{\mathrm{tok}}}{F_{\mathrm{peak}}},\qquad \mathrm{HFU}=\frac{8N\,R_{\mathrm{tok}}}{F_{\mathrm{peak}}}\ \ (\text{full recompute}),\qquad R_{\mathrm{tok}}=\text{tokens per second}$$
+$$\mathrm{MFU}=\frac{6N R_{\mathrm{tok}}}{F_{\mathrm{peak}}},\qquad \mathrm{HFU}=\frac{8N R_{\mathrm{tok}}}{F_{\mathrm{peak}}}\ \ (\text{full recompute}),\qquad R_{\mathrm{tok}}=\text{tokens per second}$$
 
-$$\tau_{\mathrm{ckpt}}^{\ast}\approx\sqrt{2\,\delta\,\mathrm{MTBF}},\qquad \mathrm{MTBF}_{\mathrm{cluster}}\approx\frac{\mathrm{MTBF}_{\mathrm{GPU}}}{N_{\mathrm{gpu}}}\qquad (\delta=\text{checkpoint write time})$$
+$$\tau_{\mathrm{ckpt}}^{\ast}\approx\sqrt{2 \delta \mathrm{MTBF}},\qquad \mathrm{MTBF}_{\mathrm{cluster}}\approx\frac{\mathrm{MTBF}_{\mathrm{GPU}}}{N_{\mathrm{gpu}}}\qquad (\delta=\text{checkpoint write time})$$
 
 **Example:**
 
@@ -319,7 +319,7 @@ print(round(mtbf, 2), round(tau / 60, 1), round(save / tau, 4))  # 19.53 34.2 0.
 **Gotchas & Edge Cases:**
 
 - **MFU versus HFU:** the same run reports 0.403 MFU or 0.5374 HFU, a factor $8/6=1.33$, once full recomputation is counted. Always say which; MFU is the cross-run comparable one because it ignores how memory was saved.
-- **$6N$ is an approximation:** it omits the attention term $12\,n_{\mathrm{layers}}\,d\,T$ per token that HG adds, and causal masking halves the useful attention FLOPs; see [Parameter and FLOP Accounting](../03_transformers/transformer_block.md#parameter-and-flop-accounting). Use the same accounting when comparing papers.
+- **$6N$ is an approximation:** it omits the attention term $12 n_{\mathrm{layers}} d T$ per token that HG adds, and causal masking halves the useful attention FLOPs; see [Parameter and FLOP Accounting](../03_transformers/transformer_block.md#parameter-and-flop-accounting). Use the same accounting when comparing papers.
 - **Peak must be dense:** 990 TFLOPS is H100 SXM dense BF16; datasheet figures that include 2:4 sparsity are 2x higher and halve the apparent MFU. HG's reference points: MPT-7B 64% on A100, Llama 3 405B 38–43% on 8K–16K H100, PaLM-540B 46%.
 - **Full checkpointing costs about one forward pass:** HG quotes roughly 33% extra compute for roughly 60% less activation memory. Selective checkpointing recomputes only cheap-to-recompute, memory-heavy pieces (attention internals); fused attention already recomputes its own tiles, so avoid wrapping it again (see [FlashAttention Forward and Recomputation Backward](flashattention.md#flashattention-forward-and-recomputation-backward)).
 - **`use_reentrant` and RNG:** prefer `torch.utils.checkpoint` with `use_reentrant=False`; recomputation must replay the same dropout masks, so `preserve_rng_state` should stay on, and any non-deterministic op in the segment changes recomputed activations.

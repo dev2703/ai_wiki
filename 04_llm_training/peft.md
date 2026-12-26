@@ -10,11 +10,11 @@
 **Key eq:**
 
 $$
-W' = W + \frac{\alpha}{r} B A, \quad W \in \mathbb{R}^{d_{\mathrm{out}} \times d_{\mathrm{in}}}, \; B \in \mathbb{R}^{d_{\mathrm{out}} \times r}, \; A \in \mathbb{R}^{r \times d_{\mathrm{in}}}
+W' = W + \frac{\alpha}{r} B A, \quad W \in \mathbb{R}^{d_{\mathrm{out}} \times d_{\mathrm{in}}}, \  B \in \mathbb{R}^{d_{\mathrm{out}} \times r}, \  A \in \mathbb{R}^{r \times d_{\mathrm{in}}}
 $$
 
 $$
-y = x W^{\top} + \frac{\alpha}{r} (x A^{\top}) B^{\top}, \quad \text{init: } A \sim \mathcal{N}(0, \sigma^2), \; B = 0
+y = x W^{\top} + \frac{\alpha}{r} (x A^{\top}) B^{\top}, \quad \text{init: } A \sim \mathcal{N}(0, \sigma^2), \  B = 0
 $$
 
 **Example:**
@@ -36,7 +36,7 @@ print("grad_A_norm:", round(A.grad.norm().item(), 4), "grad_B_norm:", round(B.gr
 
 **Gotchas & Edge Cases:**
 
-- **Zeroing both $A$ and $B$ freezes training permanently:** Setting $A=0$ and $B=0$ makes both $\partial \mathcal{L}/\partial A$ and $\partial \mathcal{L}/\partial B$ identically zero on every step. Always initialize $B=0$ and $A$ random (Kaiming uniform in Hugging Face PEFT or $\mathcal{N}(0, \sigma^2)$), so $\Delta W = 0$ at step 0 while $B$ gets nonzero gradient immediately; $A$'s gradient is zero on step 1 only, then nonzero once $B \neq 0$.
+- **Zeroing both $A$ and $B$ freezes training permanently:** Setting $A=0$ and $B=0$ makes both $\partial \mathcal{L}/\partial A$ and $\partial \mathcal{L}/\partial B$ identically zero on every step. Always initialize $B=0$ and $A$ random (Kaiming uniform in Hugging Face PEFT or ${\mathcal{N}(0, \sigma^2)}$), so $\Delta W = 0$ at step 0 while $B$ gets nonzero gradient immediately; $A$'s gradient is zero on step 1 only, then nonzero once $B \neq 0$.
 - **Swapping $A$ and $B$ initialization changes step-0 symmetry:** Zeroing $A$ instead of $B$ produces the same step-0 identity forward pass, but breaks code/optimizers that assume `lora_B` starts at zero (e.g., LoRA+ asymmetric LR ratios, adapter-norm logging, or LoRA-FA freezing $A$). Stick to the standard $B=0$, random $A$ convention.
 - **Changing $r$ with fixed `lora_alpha` silently rescales the effective step size:** Standard LoRA multiplies updates by $\alpha/r$. Doubling $r$ while holding `lora_alpha` fixed halves the forward scaling and changes gradient magnitude through $B$ and $A$; either set `alpha = r` / `alpha = 2*r`, re-tune learning rate $\eta$, or use rsLoRA scaling $\alpha/\sqrt{r}$.
 - **Missing activation checkpointing still explodes memory:** LoRA eliminates optimizer states for frozen $W$, not activations saved for backpropagation through $W$ and $(x A^{\top}) B^{\top}$. Without gradient checkpointing on long contexts, activations dominate VRAM even though trainable parameters are tiny.
@@ -51,7 +51,7 @@ print("grad_A_norm:", round(A.grad.norm().item(), 4), "grad_B_norm:", round(B.gr
 
 **What:** A LoRA adapter's parameter budget and expressivity are governed jointly by its rank $r$ and which linear layers it targets. Adapting only `q_proj` and `v_proj` minimizes memory, whereas targeting all attention and MLP projections (`q_proj`, `k_proj`, `v_proj`, `o_proj`, `gate_proj`, `up_proj`, `down_proj`) captures far more knowledge capacity—often mattering more than raising $r$ on attention alone.
 
-**Why/When:** Primary design choice when configuring LoRA for simple style/format tasks ($r=8$–$16$) vs knowledge-heavy coding, math, or multilingual adaptation ($r=32$–$64$, all-linear).
+**Why/When:** Primary design choice when configuring LoRA for simple style/format tasks ($r=8$ to $16$) vs knowledge-heavy coding, math, or multilingual adaptation ($r=32$ to $64$, all-linear).
 
 **Key eq:**
 
@@ -79,7 +79,7 @@ for r in (8, 16, 64):
 
 **Gotchas & Edge Cases:**
 
-- **Attention-only LoRA underfits compared to all-linear at equal param budget:** On an 8B GQA+SwiGLU model, `r=64` on `q,v` alone uses 27.26M parameters—more than `r=8` on all 7 linear layers (20.97M)—yet leaves the MLP (~81% of block weights; `176.16M / 218.10M = 80.8%`) frozen. Prefer `target_modules="all-linear"` at modest $r$ over high-$r$ `q,v`-only.
+- **Attention-only LoRA underfits compared to all-linear at equal param budget:** On an 8B GQA+SwiGLU model, `r=64` on `q,v` alone uses 27.26M parameters—more than `r=8` on all 7 linear layers (20.97M)—yet leaves the MLP (~81% of block weights; `176.16M / 218.10M = 80.8%`) frozen. Prefer `target_modules="all-linear"` at modest $r$ over high-r `q,v`-only.
 - **GQA shrinks `k_proj`/`v_proj` capacity automatically:** Because `d_kv` is often `4x`–`8x` smaller than `d_model` under GQA, adapting `k_proj` and `v_proj` adds far fewer parameters than `q_proj` or `o_proj`—verify exact shapes per module name when porting configs from MHA models.
 - **Untied embeddings and `lm_head` are excluded by `"all-linear"`:** Adding new special tokens, chat delimiters, or a new language fails if `embed_tokens` and `lm_head` stay frozen, because LoRA cannot train rows for unseen token IDs. Pass them via `modules_to_save` (note: full weights are saved, exploding checkpoint size for huge vocabularies like 128k–256k).
 - **Rank $r$ caps update expressivity per step, not across epochs:** Unlike full fine-tuning, a single weight matrix's final $\Delta W$ after convergence still has rank at most $r$ (unless you merge and re-attach a fresh adapter iteratively). If training loss plateaus well above full fine-tuning, raise $r$ or widen `target_modules`.
@@ -145,7 +145,7 @@ print("rmse_nf4:", round((w - q_nf4).pow(2).mean().sqrt().item(), 4), "rmse_int4
 **Key eq:**
 
 $$
-\text{rsLoRA: } W' = W + \frac{\alpha}{\sqrt{r}} B A, \qquad \text{LoRA+: } \eta_B = \rho \, \eta_A \; (\rho \approx 16)
+\text{rsLoRA: } W' = W + \frac{\alpha}{\sqrt{r}} B A, \qquad \text{LoRA+: } \eta_B = \rho \eta_A \  (\rho \approx 16)
 $$
 
 $$

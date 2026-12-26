@@ -48,7 +48,7 @@ print(round(2 / np.linalg.norm(w2), 4), (y * (X @ w2 + b2)).min())  # 0.2828 10.
 
 **Key eq:**
 
-$$\min_{w,b}\ \tfrac12\Vert w\Vert_2^2+C\sum_{i}\max\big(0,\,1-y_i(w^\top x_i+b)\big),\qquad \xi_i=\max(0,1-y_if(x_i))$$
+$$\min_{w,b}\ \tfrac12\Vert w\Vert_2^2+C\sum_{i}\max\big(0, 1-y_i(w^\top x_i+b)\big),\qquad \xi_i=\max(0,1-y_if(x_i))$$
 
 **Example:**
 
@@ -70,7 +70,7 @@ print((m < 0).sum(), (xi > 0).sum())                  # 2 3  misclassified vs ma
 - **`LinearSVC` is not `SVC(kernel='linear')`:** `LinearSVC` (liblinear) uses **squared hinge** by default, penalises the intercept, defaults to `dual='auto'` in recent versions and scales roughly $O(n)$. `SVC` (libsvm) uses plain hinge, leaves the intercept free and scales between $O(n^2)$ and $O(n^3)$. Same `C`, different solutions.
 - **Not differentiable at 1:** hinge has a kink at $y f=1$, so gradient methods use subgradients. `SGDClassifier(loss='hinge', alpha=...)` corresponds to $\alpha=1/(nC)$; losses `'log_loss'` and `'modified_huber'` give probabilities.
 - **Scores are not probabilities:** `decision_function` is a signed margin (distance-like), not a calibrated posterior. Calibrate with `CalibratedClassifierCV` or see Platt scaling in [Dual Formulation and Support Vectors](#dual-formulation-and-support-vectors).
-- **`class_weight='balanced'` rescales `C` per class:** $C_k=C\cdot n/(K\,n_k)$, so minority errors cost more; it moves the boundary toward the majority class and is distinct from resampling.
+- **`class_weight='balanced'` rescales `C` per class:** $C_k=C\cdot n/(K n_k)$, so minority errors cost more; it moves the boundary toward the majority class and is distinct from resampling.
 - **Convex surrogate, Fisher-consistent:** hinge minimisation targets $\mathrm{sign}(2\eta(x)-1)$, so it is classification-calibrated but throws away probability information, unlike log loss.
 - **Convergence warnings:** `LinearSVC(max_iter=1000)` frequently warns on unscaled features; standardising helps more than raising `max_iter`.
 - **Counting mistakes:** $\xi>1$ means misclassified (2 above) while $\xi>0$ also counts correctly classified margin violators (3 above); training hinge loss upper-bounds the 0-1 error count.
@@ -126,7 +126,7 @@ print((y * (X @ w + b)).round(2).tolist())            # [1.0, 1.0, 2.0]  point 3
 
 **Key eq:**
 
-$$c^\top Kc\ge0\ \ \forall c,\qquad f^{\ast}(x)=\sum_{i=1}^{n}\alpha_i\,k(x_i,x),\qquad (x^\top z)^2=\phi(x)^\top\phi(z),\ \ \phi(x)=\big(x_1^2,\ \sqrt2\,x_1x_2,\ x_2^2\big)$$
+$$c^\top Kc\ge0\ \ \forall c,\qquad f^{\ast}(x)=\sum_{i=1}^{n}\alpha_i k(x_i,x),\qquad (x^\top z)^2=\phi(x)^\top\phi(z),\ \ \phi(x)=\big(x_1^2,\ \sqrt2 x_1x_2,\ x_2^2\big)$$
 
 **Example:**
 
@@ -166,7 +166,7 @@ for name, Kb in [("-||x-z||^2", -D), ("sigmoid tanh(2x.z-5)", np.tanh(2 * X @ X.
 
 **Key eq:**
 
-$$k_{\mathrm{rbf}}(x,z)=e^{-\gamma_{\mathrm{rbf}}\Vert x-z\Vert^2}=e^{-\Vert x-z\Vert^2/(2\sigma^2)},\qquad k_{\mathrm{poly}}=(\gamma_{\mathrm{poly}}x^\top z+r)^d,\qquad \gamma_{\mathrm{scale}}=\frac{1}{p\,\mathrm{Var}(X)}$$
+$$k_{\mathrm{rbf}}(x,z)=e^{-\gamma_{\mathrm{rbf}}\Vert x-z\Vert^2}=e^{-\Vert x-z\Vert^2/(2\sigma^2)},\qquad k_{\mathrm{poly}}=(\gamma_{\mathrm{poly}}x^\top z+r)^d,\qquad \gamma_{\mathrm{scale}}=\frac{1}{p \mathrm{Var}(X)}$$
 
 **Example:**
 
@@ -186,7 +186,7 @@ print(round(1 / (4 * X2.var()), 5))                   # 0.00999  sklearn gamma='
 - **$\gamma_{\mathrm{rbf}}$ extremes:** as $\gamma_{\mathrm{rbf}}\to0$ the kernel matrix tends to all ones (0.99 for neighbours above) and the model is nearly linear and underfits; as $\gamma_{\mathrm{rbf}}\to\infty$ it tends to the identity (0.0067 vs 0.0), so every point is its own support vector, training accuracy is 100% and test accuracy collapses to the prior.
 - **Scikit-learn defaults:** `gamma='scale'` ($1/(p\cdot\mathrm{Var}(X))$, with variance over **all** entries of `X`) is the default; `'auto'` is $1/p$. Because `'scale'` uses the whole-matrix variance, features on different scales are not equalised; standardise first.
 - **Tune `C` and $\gamma_{\mathrm{rbf}}$ jointly:** use a log grid ($C\in[10^{-2},10^{3}]$, $\gamma_{\mathrm{rbf}}\in[10^{-4},10^{1}]$) with cross-validation inside a pipeline. High $\gamma_{\mathrm{rbf}}$ with high `C` overfits hardest; low both underfits. Good models lie along a diagonal.
-- **Median heuristic:** set $\sigma$ to the median pairwise distance, i.e. $\gamma_{\mathrm{rbf}}=1/(2\,\mathrm{median}^2)$, as a starting point.
+- **Median heuristic:** set $\sigma$ to the median pairwise distance, i.e. $\gamma_{\mathrm{rbf}}=1/(2 \mathrm{median}^2)$, as a starting point.
 - **High-dimensional concentration:** in large $p$ pairwise distances become nearly equal, so RBF values are near-constant for any $\gamma_{\mathrm{rbf}}$ in a narrow band; reduce dimension or use a task-specific metric.
 - **Polynomial kernel defaults:** `degree=3`, `coef0=0` (homogeneous, so only degree-3 monomials), and `gamma='scale'`. Without scaling, $(x^\top z)^d$ can overflow; with `coef0>0` lower-order terms enter.
 - **Categoricals:** RBF on integer-coded categories imposes a fake metric; one-hot encode, or use a Hamming or Gower kernel.
@@ -204,7 +204,7 @@ print(round(1 / (4 * X2.var()), 5))                   # 0.00999  sklearn gamma='
 
 **Key eq:**
 
-$$\ell_\varepsilon(r)=\max(0,\lvert r\rvert-\varepsilon),\qquad \hat\alpha_{\mathrm{krr}}=(K+\lambda_{\mathrm{ridge}}I)^{-1}y,\qquad f(x)=\sum_i\alpha_i\,k(x_i,x)$$
+$$\ell_\varepsilon(r)=\max(0,\lvert r\rvert-\varepsilon),\qquad \hat\alpha_{\mathrm{krr}}=(K+\lambda_{\mathrm{ridge}}I)^{-1}y,\qquad f(x)=\sum_i\alpha_i k(x_i,x)$$
 
 **Example:**
 
@@ -226,7 +226,7 @@ print(round(np.sin(1.5), 4))                          # 0.9975  true value at x=
 - **No intercept in `KernelRidge`:** it fits none, so an RBF fit reverts to 0 away from the data. Centre $y$ yourself (or add a constant kernel term); `SVR` does fit an intercept.
 - **Sparse vs dense:** points inside the $\varepsilon$-tube get $\alpha=0$ (sparse prediction), whereas KRR's $\alpha$ is dense. Both pay $O(n)$ per query unless SVR's sparsity is high.
 - **Ill-conditioning as $\lambda_{\mathrm{ridge}}\to0$:** RBF Gram matrices are nearly singular, so $\max\lvert\alpha\rvert$ grows (2.56 at $10^{-8}$ vs 0.27 at 1.0) and the interpolant oscillates. `KernelRidge(alpha=1.0)` is the default; solve with Cholesky, not an inverse.
-- **Leave-one-out is free:** residual$_i=\alpha_i/[(K+\lambda_{\mathrm{ridge}}I)^{-1}]_{ii}$, so cross-validating $\lambda_{\mathrm{ridge}}$ and $\gamma_{\mathrm{rbf}}$ costs one factorisation per setting.
+- **Leave-one-out is free:** residual $r_i=\alpha_i/[(K+\lambda_{\mathrm{ridge}}I)^{-1}]_ {ii}$, so cross-validating $\lambda_{\mathrm{ridge}}$ and $\gamma_{\mathrm{rbf}}$ costs one factorisation per setting.
 - **Scaling:** KRR is $O(n^3)$ time and $O(n^2)$ memory; SVR training is between $O(n^2)$ and $O(n^3)$. For large $n$ use Nystroem features plus ridge, or sparse GPs.
 - **Multi-output:** KRR solves all targets with one factorisation (pass a matrix `y`); `SVR` needs `MultiOutputRegressor` and one fit per target.
 - **`NuSVR` reparameterises:** $\nu\in(0,1]$ upper-bounds the fraction of points outside the tube and lower-bounds the fraction of support vectors, trading `epsilon` for a more interpretable knob.

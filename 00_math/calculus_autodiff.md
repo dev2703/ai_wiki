@@ -45,7 +45,7 @@ for h in (1e-1, 1e-5, 1e-8, 1e-12):          # finite-difference error for d/dx 
 
 **Why/When:** Line searches, sharpness measurements, Hessian-vector products and forward-mode autodiff (JVP) all evaluate derivatives along a chosen direction.
 
-**Key eq:** $D_uf(x)=\nabla f(x)^\top u$ · $\max_{\Vert u\Vert=1}D_uf=\Vert\nabla f\Vert$ · $\mathrm{JVP}=J(x)\,v$
+**Key eq:** $D_uf(x)=\nabla f(x)^\top u$ · $\max_{\Vert u\Vert=1}D_uf=\Vert\nabla f\Vert$ · $\mathrm{JVP}=J(x) v$
 
 **Example:**
 
@@ -81,7 +81,7 @@ print(round(jvp(f, (p,), (torch.tensor([.6, .8]),))[1].item(), 4))   # 7.2 (one 
 
 **Why/When:** Backprop multiplies Jacobians layer by layer; softmax, normalisation and attention backward passes use these identities; flows need $\log\lvert\det J\rvert$.
 
-**Key eq:** $J_{ij}=\tfrac{\partial f_i}{\partial x_j}$ · $\nabla_x(x^\top Ax)=(A+A^\top)x$ · $\tfrac{\partial\,\mathrm{softmax}(z)}{\partial z}=\mathrm{diag}(p)-pp^\top$ · $\tfrac{\partial L}{\partial W}=\delta\,x^\top$ for $y=Wx$
+**Key eq:** $J_{ij}=\tfrac{\partial f_i}{\partial x_j}$ · $\nabla_x(x^\top Ax)=(A+A^\top)x$ · $\tfrac{\partial \mathrm{softmax}(z)}{\partial z}=\mathrm{diag}(p)-pp^\top$ · $\tfrac{\partial L}{\partial W}=\delta x^\top$ for $y=Wx$
 
 **Example:**
 
@@ -102,9 +102,9 @@ print(J.sum(1).abs().max() < 1e-6, torch.linalg.matrix_rank(J)) # tensor(True) t
 - **Layout convention:** numerator layout gives $J\in\mathbb{R}^{m\times n}$ (what `torch.autograd.functional.jacobian` returns, shape `out + in`), denominator layout gives its transpose; textbooks mix them, so transposes in a derived $\nabla_W L$ are the #1 source of sign and shape bugs. The gradient of a scalar has the shape of $x$.
 - **$x^\top Ax$ is not $2Ax$:** the gradient is $(A+A^\top)x$; with `A = [[1, 2], [3, 4]]`, $x=(1,2)$ it is $(12,21)$, not $2Ax=(10,22)$. The shortcut holds only for symmetric $A$.
 - **Softmax Jacobian is singular:** rows sum to 0 (probabilities sum to 1), rank $n-1$ (2 for $n=3$), so shifting all logits by a constant has no effect and the matrix is symmetric $\mathrm{diag}(p)-pp^\top$. For cross-entropy the composed gradient simplifies to $p-y$, so never materialise it. See [Softmax and Temperature](probability_stats.md#softmax-and-temperature).
-- **Never build big Jacobians:** a $4096\to4096$ layer has $16.8$M entries (about 67 MB in float32) per token. Use Jacobian-vector products (JVP) and vector-Jacobian products (VJP) instead (see [Forward vs Reverse-Mode Autodiff](#forward-vs-reverse-mode-autodiff)).
+- **Never build big Jacobians:** a $4096\to4096$ layer has 16.8M entries (about 67 MB in float32) per token. Use Jacobian-vector products (JVP) and vector-Jacobian products (VJP) instead (see [Forward vs Reverse-Mode Autodiff](#forward-vs-reverse-mode-autodiff)).
 - **Element-wise ops have diagonal Jacobians:** ReLU, GELU, `tanh` and scaling reduce backward to an element-wise product $\delta\odot f'(z)$; writing it as a full matmul is wasted compute.
-- **Vec trick depends on memory order:** $\mathrm{vec}(AXB)=(B^\top\otimes A)\,\mathrm{vec}(X)$ for **column-major** vec; with NumPy's row-major `flatten()` the matrix is $A\otimes B^\top$ (both checked numerically). Mixing them gives a plausible but wrong Kronecker factor.
+- **Vec trick depends on memory order:** $\mathrm{vec}(AXB)=(B^\top\otimes A) \mathrm{vec}(X)$ for **column-major** vec; with NumPy's row-major `flatten()` the matrix is $A\otimes B^\top$ (both checked numerically). Mixing them gives a plausible but wrong Kronecker factor.
 - **Linear-layer gradient shapes:** for `y = x @ W.T` with `W: [out, in]`, `W.grad = delta.T @ x` has shape `[out, in]`; batch and sequence axes are summed, and a missing sum or `mean` over the wrong axis rescales the update.
 - **Change of variables:** densities transform with $\lvert\det J\rvert$, so $\log p_Y(y)=\log p_X(x)-\log\lvert\det J\rvert$; compute with `slogdet` or structure (triangular, coupling layers). See [Trace, Determinant, and Invertibility](linear_algebra.md#trace-determinant-and-invertibility).
 - **Per-sample Jacobians:** Jacobians with a batch axis are block-diagonal if samples are independent; `jacobian` over a batch wastes $B\times$ compute, and BatchNorm breaks the independence.
@@ -115,11 +115,11 @@ print(J.sum(1).abs().max() < 1e-6, torch.linalg.matrix_rank(J)) # tensor(True) t
 
 ### Chain Rule and Computation Graphs
 
-**What:** The chain rule differentiates compositions: $\tfrac{d}{dx}f(g(x))=f'(g(x))\,g'(x)$. A computation graph records each primitive op, and backpropagation sweeps it in reverse, multiplying local derivatives and summing contributions over every path (fan-out) into each node.
+**What:** The chain rule differentiates compositions: $\tfrac{d}{dx}f(g(x))=f'(g(x)) g'(x)$. A computation graph records each primitive op, and backpropagation sweeps it in reverse, multiplying local derivatives and summing contributions over every path (fan-out) into each node.
 
 **Why/When:** Backprop through any network, attention block or loss is the chain rule applied to a recorded graph; vanishing and exploding gradients are products of many local factors.
 
-**Key eq:** $\tfrac{\partial L}{\partial x}=\tfrac{\partial L}{\partial y}\tfrac{\partial y}{\partial x}$ · $\bar x=\sum_{y\in\mathrm{children}(x)}\bar y\,\tfrac{\partial y}{\partial x}$ · $\bar x=J^\top\bar y$
+**Key eq:** $\tfrac{\partial L}{\partial x}=\tfrac{\partial L}{\partial y}\tfrac{\partial y}{\partial x}$ · $\bar x=\sum_{y\in\mathrm{children}(x)}\bar y \tfrac{\partial y}{\partial x}$ · $\bar x=J^\top\bar y$
 
 **Example:**
 
@@ -260,7 +260,7 @@ print(g(2), (g(1) + g(3)) / 2, g(2) <= (g(1) + g(3)) / 2)   # 4 5.0 True  (conve
 
 ### Taylor Expansion and Lipschitz Smoothness
 
-**What:** Taylor's theorem approximates $f$ near $x$ by a polynomial in $h$: $f(x+h)=f+\nabla f^\top h+\tfrac12h^\top\nabla^2f\,h+O(\Vert h\Vert^3)$. A function is $L$-smooth if $\nabla f$ is $L$-Lipschitz, which gives a quadratic upper bound and the descent lemma that justifies step size $\eta\le1/L$.
+**What:** Taylor's theorem approximates $f$ near $x$ by a polynomial in $h$: $f(x+h)=f+\nabla f^\top h+\tfrac12h^\top\nabla^2f h+O(\Vert h\Vert^3)$. A function is $L$-smooth if $\nabla f$ is $L$-Lipschitz, which gives a quadratic upper bound and the descent lemma that justifies step size $\eta\le1/L$.
 
 **Why/When:** Gradient descent, Newton's method, PPO's first-order surrogate, trust regions and small-argument numerics ($\log(1+x)\approx x$) are Taylor arguments; Lipschitz constants bound weight changes and stability.
 
@@ -353,14 +353,14 @@ with np.errstate(all='ignore'):
 
 **Gotchas & Edge Cases:**
 
-- **Float ranges:** float64 `exp` overflows above $\approx709.78$ and float32 above $\approx88.7$ (`exp(89)` is `inf`); float16 overflows at 11.1. Subtract the max before exponentiating, as in the example (1002.4076 $=1002+\log(1+e^{-1}+e^{-2})$).
+- **Float ranges:** float64 `exp` overflows above $\approx709.78$ and float32 above $\approx88.7$ (`exp(89)` is `inf`); float16 overflows at 11.1. Subtract the max before exponentiating, as in the example (1002.4076 ${=1002+\log(1+e^{-1}+e^{-2})}$).
 - **Per-row max, not global max:** shifting by a batch-wide maximum underflows rows with much smaller logits (second row sums to 0 and `log(0)=-inf`); always reduce over the class axis only, with `keepdims=True`.
 - **All $-\infty$ rows:** a fully masked row has $m=-\infty$ and $z-m=\mathrm{nan}$. `torch.logsumexp` returns `-inf` for it, but `torch.softmax` returns `nan`; guarantee at least one unmasked key or use `finfo.min`.
 - **Use fused ops:** `log_softmax` stays finite where `log(softmax(z))` underflows to `-inf`; $\log\sigma(x)$ should be `F.logsigmoid` (`log(sigmoid(-200.))` is `-inf`, `logsigmoid(-200.)` is `-200`); `softplus` is $\log(1+e^x)$ (`log(1 + exp(100.))` is `inf`, `softplus(100.)` is `100.`; PyTorch reverts to the identity above `threshold=20`).
 - **Probabilities vs log-probabilities:** $0.1^{1000}$ underflows to `0.0` in float64 while the log-sum is $-2302.585$; sequence likelihoods must be accumulated as sums of token log-probs, and compared in log space.
 - **Mean of probabilities:** $\log\mathbb{E}[p]=\mathrm{LSE}(\log p)-\log N$ is not the mean of log-probs; importance weights and marginal likelihoods need LSE (see [Monte Carlo and Importance Sampling](probability_stats.md#monte-carlo-and-importance-sampling)).
 - **Two-term case:** `logaddexp(a, b)` is the stable $\log(e^a+e^b)$; `np.logaddexp(-1000, -1001)` gives $-999.687$ whereas the naive form returns `-inf`.
-- **Temperature limit:** $T\cdot\mathrm{LSE}(z/T)\to\max z$ as $T\to0$ ($[13.02,3.41,3.00,3.00]$ for $T=10,1,0.1,0.01$ on $z=(1,2,3)$), which is why LSE is a smooth max; see [Softmax and Temperature](probability_stats.md#softmax-and-temperature).
+- **Temperature limit:** $T\cdot\mathrm{LSE}(z/T)\to\max z$ as $T\to0$ ($[13.02,3.41,3.00,3.00]$ for $T=10,1,0.1,0.01$ on ${z=(1,2,3)}$), which is why LSE is a smooth max; see [Softmax and Temperature](probability_stats.md#softmax-and-temperature).
 - **Low precision:** bf16 has only 7 explicit mantissa bits (about 3 significant digits): `logsumexp([1000., 1000.])` returns `1000.` instead of $1000.693$. Compute log-softmax and losses in float32.
 - **Normaliser identity:** with $A=\mathrm{LSE}(z)$ the log-partition function, $\nabla A=\mathrm{softmax}(z)$ and $\nabla^2A=\mathrm{diag}(p)-pp^\top$, so $A$ is convex (see [Convexity and Global Optima](#convexity-and-global-optima)).
 
@@ -370,11 +370,11 @@ with np.errstate(all='ignore'):
 
 ### Log-Derivative Trick
 
-**What:** To differentiate an expectation over a distribution you sample from, use $\nabla_\theta p_\theta=p_\theta\nabla_\theta\log p_\theta$. This turns $\nabla_\theta\mathbb{E}_{x\sim p_\theta}[f(x)]$ into $\mathbb{E}[f(x)\nabla_\theta\log p_\theta(x)]$, an expectation you can estimate by sampling without differentiating through $f$ or the sample.
+**What:** To differentiate an expectation over a distribution you sample from, use $\nabla_\theta p_\theta=p_\theta\nabla_\theta\log p_\theta$. This turns $\nabla_\theta\mathbb{E}_ {x\sim p_\theta}[f(x)]$ into $\mathbb{E}[f(x)\nabla_\theta\log p_\theta(x)]$, an expectation you can estimate by sampling without differentiating through $f$ or the sample.
 
 **Why/When:** REINFORCE and policy gradients (including PPO, GRPO and RLHF) use it because sampling actions or tokens is non-differentiable; baselines reduce its variance.
 
-**Key eq:** $\nabla_\theta\mathbb{E}_{p_\theta}[f]=\mathbb{E}_{p_\theta}[f(x)\,\nabla_\theta\log p_\theta(x)]$ · $\mathbb{E}_{p_\theta}[\nabla_\theta\log p_\theta]=0$ · $\hat g=(f-b)\nabla_\theta\log p_\theta$
+**Key eq:** $\nabla_\theta\mathbb{E}_ {p_\theta}[f]=\mathbb{E}_ {p_\theta}[f(x) \nabla_\theta\log p_\theta(x)]$ · $\mathbb{E}_ {p_\theta}[\nabla_\theta\log p_\theta]=0$ · $\hat g=(f-b)\nabla_\theta\log p_\theta$
 
 **Example:**
 
@@ -394,10 +394,10 @@ print(0.5 * score(1) + 0.5 * score(0))    # 0.0  E[score] = 0
 - **Score has zero mean:** $\mathbb{E}[\nabla\log p]=0$ (printed above), so subtracting any baseline $b$ that does **not** depend on the sampled action leaves the estimator unbiased; here $b=0.5$ cuts the variance from $0.0625$ to $0$. A baseline that depends on $x$ biases the gradient.
 - **Unbiased but high variance:** variance grows with horizon and reward scale; normalise advantages and use value baselines or group baselines (GRPO). Reparameterisation ($x=\mu+\sigma\epsilon$) has lower variance but needs a differentiable sampler, which discrete tokens lack.
 - **`sample()` is detached:** `Normal(mu, s).sample().requires_grad` is `False`; only `rsample()` (reparameterised) keeps the graph. For REINFORCE use `log_prob(action)` and treat the return/advantage as a constant (`.detach()`).
-- **Sign:** you minimise $-\log\pi(a\mid s)\,A$; flipping the minus sign performs gradient descent on reward. Mean vs sum over tokens and time changes the effective learning rate.
+- **Sign:** you minimise $-\log\pi(a\mid s) A$; flipping the minus sign performs gradient descent on reward. Mean vs sum over tokens and time changes the effective learning rate.
 - **Support and zeros:** $\nabla\log p=\nabla p/p$ is undefined where $p=0$; clamp or work in log space, and never form `p_new / p_old` for importance ratios, use `exp(logp_new - logp_old)` (see [Log-Space Arithmetic and Log-Sum-Exp](#log-space-arithmetic-and-log-sum-exp)).
 - **Importance weighting:** off-policy reuse multiplies by $\pi_\theta/\pi_{\theta_{\mathrm{old}}}$, which is why PPO clips that ratio; weights with heavy tails explode variance (see [Monte Carlo and Importance Sampling](probability_stats.md#monte-carlo-and-importance-sampling)).
-- **Fisher link:** $\mathrm{Cov}[\nabla\log p]=\mathbb{E}[\nabla\log p\,\nabla\log p^\top]$ is the Fisher information, so the variance of the estimator and the natural-gradient geometry share one object (see [Fisher Information](information_theory.md#fisher-information)).
+- **Fisher link:** $\mathrm{Cov}[\nabla\log p]=\mathbb{E}[\nabla\log p \nabla\log p^\top]$ is the Fisher information, so the variance of the estimator and the natural-gradient geometry share one object (see [Fisher Information](information_theory.md#fisher-information)).
 - **Discrete relaxations are biased:** Gumbel-softmax and straight-through estimators trade bias for lower variance; the log-derivative estimator is the unbiased option for discrete choices.
 - **Token-level LLM use:** the sequence score is the sum of per-token scores, obtained from `log_softmax(logits).gather(-1, token)`; masking padded positions before summing is essential.
 

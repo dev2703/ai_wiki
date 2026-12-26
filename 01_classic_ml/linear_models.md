@@ -50,7 +50,7 @@ print(h.round(2).tolist(), h.sum().round(4))         # [0.6, 0.3, 0.2, 0.3, 0.6]
 
 **Key eq:**
 
-$$\hat\beta_{\mathrm{ridge}}=(X^\top X+\lambda_{\mathrm{ridge}}I)^{-1}X^\top y=\sum_i\frac{\sigma_i}{\sigma_i^2+\lambda_{\mathrm{ridge}}}(u_i^\top y)\,v_i,\qquad \lambda_{\mathrm{ridge}}=\sigma_{\varepsilon}^2/\tau^2$$
+$$\hat\beta_{\mathrm{ridge}}=(X^\top X+\lambda_{\mathrm{ridge}}I)^{-1}X^\top y=\sum_i\frac{\sigma_i}{\sigma_i^2+\lambda_{\mathrm{ridge}}}(u_i^\top y) v_i,\qquad \lambda_{\mathrm{ridge}}=\sigma_{\varepsilon}^2/\tau^2$$
 
 **Example:**
 
@@ -88,7 +88,7 @@ print((s ** 2 / (s ** 2 + 0.1)).round(4).tolist())  # [0.9901, 0.0024]  shrink f
 
 **Key eq:**
 
-$$\min_w\ \frac{1}{2n}\Vert y-Xw\Vert_2^2+\alpha\rho\,\Vert w\Vert_1+\frac{\alpha(1-\rho)}{2}\Vert w\Vert_2^2,\qquad \hat w_j=\frac{\mathrm{soft}(\hat w_j^{\mathrm{ols}},\,\alpha\rho)}{1+\alpha(1-\rho)}\ \ (X^\top X=nI)$$
+$$\min_w\ \frac{1}{2n}\Vert y-Xw\Vert_2^2+\alpha\rho \Vert w\Vert_1+\frac{\alpha(1-\rho)}{2}\Vert w\Vert_2^2,\qquad \hat w_j=\frac{\mathrm{soft}(\hat w_j^{\mathrm{ols}}, \alpha\rho)}{1+\alpha(1-\rho)}\ \ (X^\top X=nI)$$
 
 **Example:**
 
@@ -230,7 +230,7 @@ print(mu.round(4).tolist(), (mu.sum() - y.sum()).round(6) + 0.0)   # [0.9068, 1.
 
 - **Canonical links give a concave log-likelihood:** the intercept's score equation forces $\sum\mu_i=\sum y_i$ (printed 0.0). Non-canonical links (e.g., identity link for Poisson/Bernoulli) can lose global concavity and fail from poor starts; IRLS may need step-halving.
 - **Log link means multiplicative effects:** $e^{\beta_1}=1.7614$ is a rate ratio per unit of $x$. Fitting OLS on $\log y$ instead models $\mathbb{E}[\log y]$, not $\log\mathbb{E}[y]$, and back-transforming is biased low (Jensen); it also fails at $y=0$.
-- **Overdispersion:** Poisson forces variance $=\mu$. Real counts usually have variance $>\mu$, so standard errors are too small. Use quasi-Poisson (scale by Pearson $\chi^2/(n-p)$), negative binomial, or robust standard errors.
+- **Overdispersion:** Poisson forces variance $=\mu$. Real counts usually have variance $>\mu$, so standard errors are too small. Use quasi-Poisson (scale by Pearson ${\chi^2/(n-p)}$), negative binomial, or robust standard errors.
 - **Exposure/offset:** rate models need $\log(\text{exposure})$ with coefficient fixed at 1. scikit-learn's `PoissonRegressor` has no `offset`; fit the rate $y/\text{exposure}$ with `sample_weight=exposure`.
 - **Regularised by default:** `PoissonRegressor`, `GammaRegressor` and `TweedieRegressor` default to `alpha=1.0` (L2 penalty on the **mean** deviance), so set `alpha=0` for unpenalised estimates. Targets must satisfy $y\ge0$ (Poisson) or $y>0$ (Gamma); `TweedieRegressor(power=...)` interpolates: 0 normal, 1 Poisson, 2 Gamma, and $1<\text{power}<2$ is compound Poisson-Gamma with exact zeros.
 - **Deviance, not RSS:** compare fits by deviance (`mean_poisson_deviance`); $y\log(y/\mu)$ at $y=0$ is $0$ by convention, so use `xlogy` rather than `np.log` directly.
@@ -269,7 +269,7 @@ print(wt.round(3).tolist())                                   # [1.0, 1.0, 1.0, 
 **Gotchas & Edge Cases:**
 
 - **Leverage points defeat Huber:** Huber bounds influence in $y$ but not in $x$; a far-away predictor value with a bad response still pulls the fit. Use LTS/MM-estimators or RANSAC when leverage outliers are possible.
-- **$\delta$ needs a scale:** the threshold must be in units of the residual scale, so IRLS estimates a robust scale (MAD$\times1.4826$ above). `HuberRegressor(epsilon=1.35)` estimates the scale jointly and adds `alpha=1e-4` L2 by default; the constant 1.345 gives about 95% efficiency under Gaussian noise.
+- **$\delta$ needs a scale:** the threshold must be in units of the residual scale, so IRLS estimates a robust scale ($\mathrm{MAD}\times1.4826$ above). `HuberRegressor(epsilon=1.35)` estimates the scale jointly and adds `alpha=1e-4` L2 by default; the constant 1.345 gives about 95% efficiency under Gaussian noise.
 - **Degenerate scale:** on exactly-fit data the MAD is 0 and every residual looks like an outlier; the `1e-9` floor above is needed.
 - **`QuantileRegressor` is penalised:** `QuantileRegressor(quantile=0.5)` defaults to `alpha=1.0` L1 regularisation and solver `'highs'`; set `alpha=0` for plain LAD. L1 loss has a non-unique minimiser when an even number of points straddle the median.
 - **RANSAC is random:** `RANSACRegressor` picks `min_samples` points per trial (default $p+1$ for linear base), `max_trials=100`, and `residual_threshold` defaults to the MAD of $y$. Without `random_state` results differ per run, and a weak threshold either keeps outliers or discards signal.
@@ -289,7 +289,7 @@ print(wt.round(3).tolist())                                   # [1.0, 1.0, 1.0, 
 
 **Key eq:**
 
-$$f(x)=\sum_{j=0}^{d}\beta_j\,\phi_j(x),\qquad V_{ij}=x_i^{\,j}\ \ \text{(Vandermonde)},\qquad \#\text{terms}=\binom{p+d}{d}$$
+$$f(x)=\sum_{j=0}^{d}\beta_j \phi_j(x),\qquad V_{ij}=x_i^{ j}\ \ \text{(Vandermonde)},\qquad \text{number of terms}=\binom{p+d}{d}$$
 
 **Example:**
 

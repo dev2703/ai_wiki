@@ -78,7 +78,7 @@ print(float(Q.max()), float(Q.mean()))       # 3.0 2.0
 - **One return is a sample, not the value:** $G_t$ is an unbiased but noisy draw of $V^\pi(s_t)$. Comparing two policies by one episode each mostly measures noise.
 - **Terminal value is zero:** $V(s_{\mathrm{term}})=0$ and $Q(s_{\mathrm{term}},\cdot)=0$ by definition. A network will output something non-zero there unless the target masks it.
 - **Deterministic optima are an MDP property:** A finite discounted MDP always has a deterministic optimal policy. POMDPs, adversarial games and entropy-regularised objectives can require a stochastic one.
-- **Soft values differ:** Maximum-entropy RL (SAC) defines $V(s)=\mathbb{E}_{a\sim\pi}\left[Q(s,a)-\alpha_{\mathrm{ent}}\log\pi(a\mid s)\right]$. Mixing hard and soft critics in one codebase silently shifts targets.
+- **Soft values differ:** Maximum-entropy RL (SAC) defines $V(s)=\mathbb{E}_ {a\sim\pi}\left[Q(s,a)-\alpha_{\mathrm{ent}}\log\pi(a\mid s)\right]$. Mixing hard and soft critics in one codebase silently shifts targets.
 - **Advantage normalisation changes the estimator:** Standardising a batch to zero mean and unit std shifts the sign of some advantages. With a tiny or constant batch the std is near 0, so add `eps` outside the square root and check the `torch.std` divisor.
 
 **See:** [Actor-Critic Methods and A2C](policy_gradients.md#actor-critic-methods-and-a2c) · [Generalized Advantage Estimation](policy_gradients.md#generalized-advantage-estimation) · [Value and Reward Heads](../03_transformers/prediction_heads.md#value-and-reward-heads) · **Learn more:** [Spinning Up RL Intro](https://spinningup.openai.com/en/latest/spinningup/rl_intro.html) · [Sutton & Barto](http://incompleteideas.net/book/the-book-2nd.html)
@@ -115,7 +115,7 @@ print(V.round(2).tolist())                          # [18.0, 20.0]
 
 **Gotchas & Edge Cases:**
 
-- **Max placement:** The max over next actions sits inside the expectation over $s'$: $\mathbb{E}_{s'}[\max_{a'}Q]$, not $\max_{a'}\mathbb{E}_{s'}[Q]$. Moving it outside gives a value that is never larger.
+- **Max placement:** The max over next actions sits inside the expectation over $s'$: $\mathbb{E}_ {s'}[\max_{a'}Q]$, not $\max_{a'}\mathbb{E}_ {s'}[Q]$. Moving it outside gives a value that is never larger.
 - **Solve, do not invert:** $V^\pi=(I-\gamma P^\pi)^{-1}R^\pi$ is a linear system; use `np.linalg.solve`. It is nonsingular for $\gamma\lt1$, becomes ill-conditioned as $\gamma\to1$, and at $\gamma=1$ with absorbing states left in $P^\pi$ it is singular.
 - **Residual is not error:** $\Vert V-V^\ast\Vert_\infty \le \Vert \mathcal{T}V-V\Vert_\infty/(1-\gamma)$. At $\gamma=0.99$ a residual of 0.01 still allows a value error of 1.
 - **Which norm contracts:** The optimality backup is guaranteed to contract in the sup norm; the fixed-policy backup $\mathcal{T}^\pi$ also contracts in the L2 norm weighted by the on-policy state distribution. Projecting under a different (off-policy) distribution can break this, causing [divergence](value_based.md#deadly-triad-and-function-approximation-instability).

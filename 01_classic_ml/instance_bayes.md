@@ -48,11 +48,11 @@ print("P(y=1) unif/dist:", round(p_unif, 4), round(p_dist, 4))  # 0.3333 0.2297
 
 **What:** A distance metric $d(x, y)$ satisfies non-negativity, identity of indiscernibles, symmetry, and the triangle inequality. Common ML choices include Minkowski ($L_1$ Manhattan, $L_2$ Euclidean, $L_\infty$ Chebyshev), Mahalanobis (covariance-whitened quadratic distance), and cosine distance (angle-based, magnitude-invariant).
 
-**Why/When:** Governs neighborhoods in kNN, K-means, DBSCAN, hierarchical clustering, and RBF kernels (`svm_kernels.md`). Matching the metric to feature geometry (angular for text/embeddings, $L_1$ for sparse/high-$d$, Mahalanobis for correlated ellipsoidal clusters) dramatically shifts model quality.
+**Why/When:** Governs neighborhoods in kNN, K-means, DBSCAN, hierarchical clustering, and RBF kernels (`svm_kernels.md`). Matching the metric to feature geometry (angular for text/embeddings, $L_1$ for sparse/high-d, Mahalanobis for correlated ellipsoidal clusters) dramatically shifts model quality.
 
 **Key eq:** $d_p(x, y) = \left(\sum_i \lvert x_i - y_i \rvert^p\right)^{1/p}$, Mahalanobis $d_M(x, y) = \sqrt{(x - y)^\top \Sigma^{-1} (x - y)}$, and cosine distance (note: **not** a proper metric!):
 
-$$d_{\cos}(x, y) = 1 - \frac{x^\top y}{\Vert x \Vert_2\,\Vert y \Vert_2}$$
+$$d_{\cos}(x, y) = 1 - \frac{x^\top y}{\Vert x \Vert_2 \Vert y \Vert_2}$$
 
 **Example:**
 
@@ -70,7 +70,7 @@ print(round(l1, 4), round(l2, 4), round(linf, 4), round(cos_d, 4), round(mah, 4)
 
 **Gotchas & Edge Cases:**
 
-- **Cosine distance violates the triangle inequality:** $d_{\cos}$ is a *dissimilarity*, **not** a metric — `KDTree` and `BallTree` reject it! However, on **L2-normalized** vectors ($\Vert \hat x \Vert_2 = 1$), $\Vert \hat x - \hat y \Vert_2^2 = 2\,d_{\cos}(x, y)$, so Euclidean kNN/K-means reproduces exact cosine ranking (and lets `KDTree`/FAISS L2 indexes work!).
+- **Cosine distance violates the triangle inequality:** $d_{\cos}$ is a *dissimilarity*, **not** a metric — `KDTree` and `BallTree` reject it! However, on **L2-normalized** vectors ($\Vert \hat x \Vert_2 = 1$), $\Vert \hat x - \hat y \Vert_2^2 = 2 d_{\cos}(x, y)$, so Euclidean kNN/K-means reproduces exact cosine ranking (and lets `KDTree`/FAISS L2 indexes work!).
 - **Zero-vector `NaN` in cosine distance:** Computing `a @ b / (||a|| * ||b||)` divides by `0` if any row is all-zeros (empty TF-IDF doc or zero embedding). Add `eps` guard or drop zero-norm rows first.
 - **Catastrophic cancellation for tiny angles:** In float64, `1 - cos(1e-8)` rounds to `0.0` instead of `5e-17`. For L2-normalized vectors, compute $\frac{1}{2}\Vert \hat x - \hat y \Vert_2^2$ or `2 * sin(theta/2)**2` instead.
 - **Fast pairwise L2 trick produces negative squared distances:** Expanding $\Vert x - y \Vert_2^2 = \Vert x \Vert_2^2 + \Vert y \Vert_2^2 - 2x^\top y$ is fast via BLAS matmul, yet rounding error yields `-1e-15` on identical vectors, turning `sqrt` into `NaN`! Always clamp with `np.maximum(d2, 0.0)` before `sqrt`.
@@ -110,13 +110,13 @@ for d in (2, 10, 100, 1000):
 
 **Gotchas & Edge Cases:**
 
-- **Gaussian mass lives on the shell, NOT the mode:** Although $\mathcal{N}(0, I_d)$ peaks at the origin ($x=0$), almost zero samples occur near it in high $d$; nearly all mass lies in a thin shell around $\Vert x \Vert_2 \approx \sqrt{d}$ (`31.64 = sqrt(1000)` above!). Never equate "maximum density point" with "typical sample" in high-$d$ generative models.
+- **Gaussian mass lives on the shell, NOT the mode:** Although $\mathcal{N}(0, I_d)$ peaks at the origin ($x=0$), almost zero samples occur near it in high $d$; nearly all mass lies in a thin shell around $\Vert x \Vert_2 \approx \sqrt{d}$ (`31.64 = sqrt(1000)` above!). Never equate "maximum density point" with "typical sample" in high-d generative models.
 - **Distance concentration hits noise, NOT low-rank manifolds:** If data in $\mathbb{R}^{1000}$ lies on a clean 5D manifold (plus low noise), nearest-neighbor contrast remains sharp! Adding 500 uninformative noise dimensions destroys contrast even when intrinsic dimension is tiny.
 - **Euclidean side length needed to capture fraction $r$ of unit cube:** Scales as $r^{1/d}$! To capture just `10%` of training points in `d=10`, a local hypercube must span `0.1**0.1 = 79%` of *every* feature's range — no longer "local" at all!
-- **RBF kernel collapse:** With fixed width $\gamma_{\mathrm{rbf}} = 1$, squared distances $\Vert x - x' \Vert_2^2 \approx 2d$ push $e^{-\gamma_{\mathrm{rbf}}\Vert x - x'\Vert^2} \approx e^{-2\gamma_{\mathrm{rbf}} d} \to 0$, making the kernel matrix approximate identity (memorization!). Scale $\gamma_{\mathrm{rbf}} \propto 1/d$ (sklearn default `"scale"` uses $1/(d \cdot \mathrm{Var}(X))$).
+- **RBF kernel collapse:** With fixed width $\gamma_{\mathrm{rbf}} = 1$, squared distances $\Vert x - x' \Vert_2^2 \approx 2d$ push $e^{-\gamma_{\mathrm{rbf}}\Vert x - x'\Vert^2} \approx e^{-2\gamma_{\mathrm{rbf}} d} \to 0$, making the kernel matrix approximate identity (memorization!). Scale $\gamma_{\mathrm{rbf}} \propto 1/d$ (sklearn default `"scale"` uses ${1/(d \cdot \mathrm{Var}(X))}$).
 - **Exponential grid/histogram blowup:** Dividing each axis into just `10` bins requires $10^d$ bins — at $d=10$, 10 billion bins, nearly all empty. Avoid raw multivariate histograms; use KDE only in low $d$, or parametric/neural densities.
-- **Sample count needed grows exponentially for nonparametric methods:** Achieving fixed density MSE error rate with KDE requires $N$ growing exponentially with $d$ (minimax rate $O(N^{-4/(d+4)})$).
-- **Random orthogonal vectors in high $d$:** Nearly any two independent isotropic vectors are nearly orthogonal ($\cos\theta \sim \mathcal{O}(1/\sqrt{d})$). This *blessing* enables Johnson-Lindenstrauss random projections and high-$d$ superposition in deep nets!
+- **Sample count needed grows exponentially for nonparametric methods:** Achieving fixed density MSE error rate with KDE requires $N$ growing exponentially with $d$ (minimax rate ${O(N^{-4/(d+4)})}$).
+- **Random orthogonal vectors in high $d$:** Nearly any two independent isotropic vectors are nearly orthogonal (${\cos\theta \sim \mathcal{O}(1/\sqrt{d})}$). This *blessing* enables Johnson-Lindenstrauss random projections and high-d superposition in deep nets!
 
 **See:** [Distance Metrics](#distance-metrics) · [PCA](dim_reduction.md#pca) · [Random Projections and Johnson-Lindenstrauss](dim_reduction.md#random-projections-and-johnson-lindenstrauss) · [Kernel Density Estimation](#kernel-density-estimation) · **Learn more:** [Curse of dimensionality](https://en.wikipedia.org/wiki/Curse_of_dimensionality)
 
@@ -126,7 +126,7 @@ for d in (2, 10, 100, 1000):
 
 **What:** Naive Bayes is a generative classifier applying Bayes' theorem under the strong ("naive") assumption that all features are conditionally independent given the class label. Depending on feature type, likelihoods use Gaussian (continuous), Multinomial (token counts), Bernoulli (binary presence), or Complement (imbalanced text) distributions.
 
-**Why/When:** Ultra-fast, low-memory, tiny-sample baseline for text classification, spam filtering, and high-$d$ sparse features (`N` small, `d` huge). Often matches strong linear models in **ranking** accuracy even when its independence assumption fails badly.
+**Why/When:** Ultra-fast, low-memory, tiny-sample baseline for text classification, spam filtering, and high-d sparse features (`N` small, `d` huge). Often matches strong linear models in **ranking** accuracy even when its independence assumption fails badly.
 
 **Key eq:** MAP class prediction (in log-space to prevent underflow):
 
@@ -164,7 +164,7 @@ print("var_smooth floor:", round(float(np.var([1.0, 1.0]) + 1e-9 * 1.0), 10))  #
 
 ### Generative vs Discriminative Classifiers
 
-**What:** Generative classifiers model the joint distribution $P(x, y) = P(x \mid y) P(y)$ and invert via Bayes' rule to predict $P(y \mid x)$. Discriminative classifiers model the conditional boundary $P(y \mid x)$ (or a direct decision function $f(x)$) directly, without expending capacity on modeling the input density $P(x)$.
+**What:** Generative classifiers model the joint distribution $P(x, y) = P(x \mid y) P(y)$ and invert via Bayes' rule to predict $P(y \mid x)$. Discriminative classifiers model the conditional boundary $P(y \mid x)$ (or a direct decision function ${f(x)}$) directly, without expending capacity on modeling the input density $P(x)$.
 
 **Why/When:** Explains the classic Naive Bayes vs Logistic Regression trade-off: generative models reach their asymptotic error ceiling faster ($O(\log d)$ samples) when their distributional assumptions roughly hold, while discriminative models achieve lower or equal asymptotic error as $N$ grows.
 
@@ -190,8 +190,8 @@ print("max diff:", float(np.max(np.abs(p_gen - l1 / (l0 + l1)))))  # 1.110223024
 **Gotchas & Edge Cases:**
 
 - **Misspecified generative likelihood loses asymptotically:** Equal-variance GDA and logistic regression share the *same* linear decision-boundary family, yet if $X \mid Y$ is actually skewed, heavy-tailed, or multimodal, logistic regression still finds the optimal linear boundary while GDA/Naive Bayes converge to a biased one!
-- **Small-$N$ reversal (Ng-Jordan regime):** With very few samples ($N \ll d$) and roughly reasonable distributional assumptions, Naive Bayes/LDA can beat logistic regression because fitting $P(x \mid y)$ leverages stronger structural bias (lower variance). Check both on learning curves!
-- **Generative advantage on missing features & OOD detection:** Modeling $P(x \mid y)$ lets you marginalize missing $x_j$ analytically at inference, flag low-$P(x)$ out-of-distribution inputs, incorporate unlabeled data (EM/semi-supervised), and handle label shift directly — discriminative models silently extrapolate confident logits into empty regions!
+- **Small-N reversal (Ng-Jordan regime):** With very few samples ($N \ll d$) and roughly reasonable distributional assumptions, Naive Bayes/LDA can beat logistic regression because fitting $P(x \mid y)$ leverages stronger structural bias (lower variance). Check both on learning curves!
+- **Generative advantage on missing features & OOD detection:** Modeling $P(x \mid y)$ lets you marginalize missing $x_j$ analytically at inference, flag $\text{low-}P(x)$ out-of-distribution inputs, incorporate unlabeled data (EM/semi-supervised), and handle label shift directly — discriminative models silently extrapolate confident logits into empty regions!
 - **Prior-shift invariance differs:** Under label shift ($P(y)$ changes while $P(x \mid y)$ stays fixed), generative models update cleanly by swapping $\log P(y)$ alone; discriminative models require Bayes log-odds adjustment (`Class Imbalance`).
 - **Discriminative models are NOT always better calibrated:** Unregularized logistic regression can separate linearly separable data with $\Vert w \Vert \to \infty$, pushing probabilities to `0`/`1`, and margins from SVMs are not probabilities at all. Regularize or calibrate on validation data.
 - **Unequal covariances turn GDA quadratic (QDA):** Allowing $\Sigma_1 \neq \Sigma_0$ produces quadratic decision boundaries, multiplying covariance parameters by $C$ ($O(Cd^2)$!) and risking severe overfitting/singular $\Sigma_c$ unless heavily regularized (`reg_param=` in sklearn `QuadraticDiscriminantAnalysis`).
@@ -208,7 +208,7 @@ print("max diff:", float(np.max(np.abs(p_gen - l1 / (l0 + l1)))))  # 1.110223024
 
 **Key eq:** For $N$ samples in $\mathbb{R}^d$ with scalar bandwidth $h \gt 0$ and Gaussian kernel $K(u) = (2\pi)^{-d/2}\exp(-\frac{1}{2}\Vert u \Vert_2^2)$:
 
-$$\hat f_h(x) = \frac{1}{N h^d}\sum_{i=1}^{N} K\left(\frac{x - x_i}{h}\right), \qquad h_{\mathrm{Silv}} = 0.9\,\min\left(\hat s, \frac{\mathrm{IQR}}{1.34}\right) N^{-1/5} \; (d=1)$$
+$$\hat f_h(x) = \frac{1}{N h^d}\sum_{i=1}^{N} K\left(\frac{x - x_i}{h}\right), \qquad h_{\mathrm{Silv}} = 0.9 \min\left(\hat s, \frac{\mathrm{IQR}}{1.34}\right) N^{-1/5} \  (d=1)$$
 
 **Example:**
 
@@ -234,7 +234,7 @@ print("h=h_s:", [round(float(v), 4) for v in kde(xq, h_silv)])  # [0.1567, 0.118
 - **Hard-support kernels output `log(0) = -inf`:** `tophat`, `epanechnikov`, `cosine`, and `linear` kernels assign exact `0` density outside distance $h$. On held-out points in sparse regions, `score_samples()` returns `-inf`, breaking log-likelihood CV! Use Gaussian (or exponential) kernels when scoring arbitrary test points.
 - **Boundary leakage on bounded domains:** Standard KDE on positive data ($x \ge 0$, e.g., latency or age) or probabilities ($[0, 1]$) leaks probability mass into impossible regions ($x \lt 0$), underestimating true density near `0`. Transform with `log(x)` (and include the Jacobian $1/x$!) or apply boundary reflection.
 - **Curse of dimensionality destroys KDE past $d \approx 4\text{--}6$:** Because the normalization factor is $h^{-d}$ and sample requirements explode exponentially with $d$, KDE quickly degrades into spiky islands surrounded by near-zero density. Reduce dimensionality or use GMMs/normalizing flows.
-- **Log-space underflow in high-$N$/small-$h$ KDE:** Summing raw `exp(-0.5 * u**2)` flushes to `0.0` when all points are far from $x$ (`u > 39`). Compute `logsumexp(-0.5 * u**2) - log(N) - d*log(h) - 0.5*d*log(2*pi)` (which is what sklearn `KernelDensity.score_samples` returns — **log**-density, not density!).
+- **Log-space underflow in high-N/small-h KDE:** Summing raw `exp(-0.5 * u**2)` flushes to `0.0` when all points are far from $x$ (`u > 39`). Compute `logsumexp(-0.5 * u**2) - log(N) - d*log(h) - 0.5*d*log(2*pi)` (which is what sklearn `KernelDensity.score_samples` returns — **log**-density, not density!).
 - **Missing normalization in custom $d$-dim code:** Forgetting the $h^{-d}$ factor (writing `1 / (N * h)` instead of `1 / (N * h**d)`) breaks integral $= 1$.
 - **Unscaled features distort isotropic bandwidth:** Scalar $h$ uses the same radius along every axis — standardize features first so a huge-scale column doesn't smear narrow columns.
 

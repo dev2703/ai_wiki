@@ -204,7 +204,7 @@ print(round(lin.weight.norm(dim=1).mean().item(), 4), tuple(p.original0.shape), 
 
 **Key eq:**
 
-$$q_k = (1 - \varepsilon)\,\mathbf{1}[k = y] + \frac{\varepsilon}{K}, \qquad \tilde{x} = \lambda_{\mathrm{mix}} x_i + (1-\lambda_{\mathrm{mix}}) x_j, \quad \tilde{y} = \lambda_{\mathrm{mix}} y_i + (1-\lambda_{\mathrm{mix}}) y_j$$
+$$q_k = (1 - \varepsilon) \mathbf{1}[k = y] + \frac{\varepsilon}{K}, \qquad \tilde{x} = \lambda_{\mathrm{mix}} x_i + (1-\lambda_{\mathrm{mix}}) x_j, \quad \tilde{y} = \lambda_{\mathrm{mix}} y_i + (1-\lambda_{\mathrm{mix}}) y_j$$
 
 **Example:**
 
@@ -244,7 +244,7 @@ print([round(v, 4) for v in (lam * y1 + (1 - lam) * y2).tolist()])              
 
 **Key eq:**
 
-$$\theta^{\ast} = \arg\min_{t \le t_{\mathrm{stop}}} \mathcal{L}_{\mathrm{val}}(\theta_t), \qquad t_{\mathrm{stop}} = \min\lbrace t : \mathcal{L}_{\mathrm{val}}(\theta_{t-j}) \ge \min_{s \le t-p}\mathcal{L}_{\mathrm{val}}(\theta_s)\;\forall j \in \lbrace 0,\dots,p-1\rbrace\rbrace$$
+$$\theta^{\ast} = \arg\min_{t \le t_{\mathrm{stop}}} \mathcal{L}_{\mathrm{val}}(\theta_t), \qquad t_{\mathrm{stop}} = \min\lbrace t : \mathcal{L}_{\mathrm{val}}(\theta_{t-j}) \ge \min_{s \le t-p}\mathcal{L}_{\mathrm{val}}(\theta_s)\ \forall j \in \lbrace 0,\dots,p-1\rbrace\rbrace$$
 
 **Example:**
 

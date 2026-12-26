@@ -7,7 +7,7 @@
 
 **Why/When:** Private or fast-changing corpora, answers that need citations, support and documentation assistants, and code search.
 
-**Key eq:** The original RAG-Sequence model marginalizes over documents $d$. Production pipelines usually put the top-$k$ into one prompt instead:
+**Key eq:** The original RAG-Sequence model marginalizes over documents $d$. Production pipelines usually put the top-k into one prompt instead:
 
 $$
 p(a \mid q) = \sum_{d \in \mathrm{top}\text{-}k} p_{\mathrm{ret}}(d \mid q)\ p_\theta(a \mid q, d) \qquad \text{vs} \qquad a \sim p_\theta(\cdot \mid q, d_1, \dots, d_k)

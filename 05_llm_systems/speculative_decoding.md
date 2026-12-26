@@ -116,7 +116,7 @@ print(d * V, 4 * d * V)                       # 131072000 524288000: one d x V u
 - **A separate draft model has hidden costs:** A second weight set, its own KV cache, and a second prefill of the prompt (worse time to first token). It must share the tokenizer family, and $c$ is higher than the parameter ratio suggests.
 - **MTP drafters:** DeepSeek-V3 style MTP modules are sequential (each conditions on the previous prediction) and reportedly reach roughly 85-90% acceptance on the second token; Meta-style parallel MTP heads behave like Medusa heads. The canonical card is [Multi-Token Prediction Heads](../03_transformers/prediction_heads.md#multi-token-prediction-heads).
 - **MoE targets weaken the free-verify window:** Verifying $K+1$ tokens routes them to different experts, so the pass loads the union of those experts' weights and is closer to bandwidth-bound than a dense pass ([Sparse Mixture of Experts](../03_transformers/moe.md#sparse-mixture-of-experts)).
-- **Tree drafts are not samples from $q$:** Medusa and EAGLE branches are top-$k$ candidates, not draws from $q$, so the single-chain acceptance rule does not apply; the next card covers tree verification.
+- **Tree drafts are not samples from $q$:** Medusa and EAGLE branches are top-k candidates, not draws from $q$, so the single-chain acceptance rule does not apply; the next card covers tree verification.
 
 **See:** [Multi-Token Prediction Heads](../03_transformers/prediction_heads.md#multi-token-prediction-heads) · [Language Modeling Head](../03_transformers/prediction_heads.md#language-modeling-head) · [Token Embeddings and Weight Tying](../03_transformers/embeddings_positional.md#token-embeddings-and-weight-tying) · [Knowledge Distillation](../04_llm_training/compression.md#knowledge-distillation) · [KV Cache Mechanics and Memory Sizing](inference_serving.md#kv-cache-mechanics-and-memory-sizing) · [Acceptance Rate and Speedup Analysis](#acceptance-rate-and-speedup-analysis) · **Learn more:** [Medusa](https://arxiv.org/abs/2401.10774) · [EAGLE](https://arxiv.org/abs/2401.15077) · [HF: Assisted Generation](https://huggingface.co/blog/assisted-generation)
 
@@ -151,8 +151,8 @@ print(mask.sum(1).tolist(), mask[4].tolist())  # [1, 2, 2, 3, 3, 3] [1, 1, 0, 0,
 
 - **Position ids follow depth:** With RoPE, a node's position is `prefix_len + depth`, not its index in the flattened tree; siblings share a position. Using flattened indices silently lowers acceptance because relative distances are wrong ([Rotary Position Embedding](../03_transformers/embeddings_positional.md#rotary-position-embedding)).
 - **Keep the diagonal:** Every row of the tree mask must allow at least itself (`torch.eye` above). A fully masked row makes softmax return NaN ([Causal and Padding Masks](../03_transformers/attention.md#causal-and-padding-masks)). The tree block also concatenates with the all-visible prefix columns, giving shape `[N, L + N]`.
-- **Tree size multiplies:** Keeping top-$[3,2,2]$ candidates per level yields $3+6+12=21$ nodes versus 3 for a chain, and the verify pass costs scale with node count. Large trees push the pass past the roofline ridge into compute-bound territory.
-- **Lossless trees need recursive rejection:** For sampling (not greedy), SpecInfer-style multi-draft verification tries siblings in turn, accepting with $\min(1,p'/q)$ and updating $p'\leftarrow\mathrm{norm}(\max(0,p'-q))$ after each rejection. Medusa's typical acceptance is lossy, and a plain top-$k$ tree is exact only for greedy decoding.
+- **Tree size multiplies:** Keeping $\text{top-}[3,2,2]$ candidates per level yields $3+6+12=21$ nodes versus 3 for a chain, and the verify pass costs scale with node count. Large trees push the pass past the roofline ridge into compute-bound territory.
+- **Lossless trees need recursive rejection:** For sampling (not greedy), SpecInfer-style multi-draft verification tries siblings in turn, accepting with $\min(1,p'/q)$ and updating $p'\leftarrow\mathrm{norm}(\max(0,p'-q))$ after each rejection. Medusa's typical acceptance is lossy, and a plain top-k tree is exact only for greedy decoding.
 - **Rejected branches must vanish from the KV cache:** After verification keep only the accepted path's keys and values (gather them into contiguous slots) and keep rejected nodes out of the prefix cache ([PagedAttention and Virtual KV Blocks](inference_serving.md#pagedattention-and-virtual-kv-blocks)).
 - **Arbitrary tree masks defeat the fast causal path:** Standard FlashAttention kernels assume causal or dense masks; tree verification needs mask-aware kernels such as FlexAttention-style code ([FlexAttention, Paged, and Sparse Kernels](flashattention.md#flexattention-paged-and-sparse-kernels)).
 - **Match on token ids, not strings:** The same text can tokenize differently with a leading space or after a different prefix, so string-equal n-grams miss. Too small $n$ (1) gives spurious matches; too large rarely matches. vLLM exposes `prompt_lookup_max` and Hugging Face `prompt_lookup_num_tokens`.
@@ -169,7 +169,7 @@ print(mask.sum(1).tolist(), mask[4].tolist())  # [1, 2, 2, 3, 3, 3] [1, 1, 0, 0,
 
 **Key eq:**
 
-$$t_{\mathrm{pass}}(n) = \max\left(\frac{W_{\mathrm{bytes}}}{\mathrm{BW}},\ \frac{2N_{\mathrm{params}}\,n}{F_{\mathrm{peak}}}\right), \qquad n_{\ast} = \frac{F_{\mathrm{peak}}\,W_{\mathrm{bytes}}}{2N_{\mathrm{params}}\,\mathrm{BW}}$$
+$$t_{\mathrm{pass}}(n) = \max\left(\frac{W_{\mathrm{bytes}}}{\mathrm{BW}},\ \frac{2N_{\mathrm{params}} n}{F_{\mathrm{peak}}}\right), \qquad n_{\ast} = \frac{F_{\mathrm{peak}} W_{\mathrm{bytes}}}{2N_{\mathrm{params}} \mathrm{BW}}$$
 
 $$\text{speedup}(B) = \frac{\mathbb{E}[\text{tokens}]\cdot t_{\mathrm{pass}}(B)}{t_{\mathrm{pass}}\left(B(K+1)\right) + Kc\cdot t_{\mathrm{pass}}(B)}$$
 

@@ -9,7 +9,7 @@
 
 **Why/When:** Every probabilistic model outputs either a PMF (token logits over a vocabulary, classification heads) or a PDF (diffusion noise schedules, Gaussian action heads, normalizing flows). CDFs drive quantile calibration, inverse-transform sampling, and p-values.
 
-**Key eq:** $\sum_x p(x) = 1$, $\int_{-\infty}^{\infty} f(x)\,dx = 1$, $P(a \le X \le b) = F_X(b) - F_X(a) = \int_a^b f(x)\,dx$, and $f(x) = F_X'(x)$ where differentiable.
+**Key eq:** $\sum_x p(x) = 1$, $\int_{-\infty}^{\infty} f(x)\ dx = 1$, $P(a \le X \le b) = F_X(b) - F_X(a) = \int_a^b f(x)\ dx$, and $f(x) = F_X'(x)$ where differentiable.
 
 **Example:**
 ```python
@@ -28,7 +28,7 @@ print(round(norm_cdf(1.96) - norm_cdf(-1.96), 4))  # 0.95
 - **PDF can exceed 1:** Density is probability per unit length, not probability. $\mathcal{N}(0, 0.01^2)$ peaks at `39.8942` and $\mathrm{Uniform}(0, 0.5)$ equals `2.0` everywhere on its support; only its integral must equal 1. Never interpret `log_prob(x) > 0` in a continuous model as a bug.
 - **Zero point probability:** For continuous $X$, $P(X = x) = 0$ even when $f(x) = 39.8942$, so $P(a \lt X \lt b) = P(a \le X \le b)$. For discrete $X$, strict vs non-strict inequalities change the answer by $p(a)$ or $p(b)$.
 - **Change-of-variables Jacobian:** Transforming $Y = g(X)$ requires multiplying by the Jacobian determinant, $f_Y(y) = f_X(g^{-1}(y)) \lvert \det J_{g^{-1}}(y) \rvert$. Forgetting the Jacobian corrupts normalizing flows, VAE reparameterizations, and log-likelihoods of rescaled targets.
-- **Right-continuity of CDFs:** A discrete CDF is a step function with jumps of height $p(x)$ and is right-continuous ($F(x) = P(X \le x)$), not left-continuous. Misplacing the strict inequality off-by-one breaks empirical CDF quantiles and inverse-CDF sampling.
+- **Right-continuity of CDFs:** A discrete CDF is a step function with jumps of height $p(x)$ and is right-continuous (${F(x) = P(X \le x)}$), not left-continuous. Misplacing the strict inequality off-by-one breaks empirical CDF quantiles and inverse-CDF sampling.
 - **Inverse-CDF edge cases:** The generalized inverse $F^{-1}(u) = \inf \lbrace x : F(x) \ge u \rbrace$ handles flat plateaus and jumps; sampling `u = 0` or `u = 1` in FP32 can map to $-\infty$ or $+\infty$ for unbounded distributions like Gaussians. Clamp `u` away from endpoints before calling `icdf`.
 - **Log-probability product underflow:** Joint density over 1,000 independent tokens of probability `0.1` is $10^{-1000}$, which flushes to `0.0` even in FP64 (min normal $\approx 2.2 \times 10^{-308}$). Always sum `log_prob` values rather than multiplying densities.
 - **Mixed discrete-continuous targets:** Zero-inflated losses, clipped actions (e.g., tanh-squashed SAC policies), and ReLU outputs have point masses plus continuous densities. A plain PDF or PMF omits the boundary atoms; apply the boundary correction term or model the atom explicitly.
@@ -76,9 +76,9 @@ print(round((80+10)/120, 2), round((17+55)/120, 2))  # 0.75 vs 0.60
 
 **What:** Bayes' theorem inverts a conditional probability to update prior belief $P(\theta)$ into posterior belief $P(\theta \mid \mathcal{D})$ after observing data $\mathcal{D}$ via the likelihood $P(\mathcal{D} \mid \theta)$. The denominator $P(\mathcal{D})$ normalizes the posterior so it integrates or sums to 1.
 
-**Why/When:** Underpins Bayesian inference, conjugate updates for bandit/exploration priors ([Epsilon-Greedy, UCB, and Thompson Sampling](../06_rl/exploration_rewards.md#epsilon-greedy-ucb-and-thompson-sampling)), uncertainty calibration, and the closed-form KL-regularized optimal policy in DPO/RLHF ($\pi^{\ast}(y \mid x) \propto \pi_{\mathrm{ref}}(y \mid x)\exp(r(x, y)/\beta_{\mathrm{KL}})$), which has the exact prior-times-likelihood structure.
+**Why/When:** Underpins Bayesian inference, conjugate updates for bandit/exploration priors ([Epsilon-Greedy, UCB, and Thompson Sampling](../06_rl/exploration_rewards.md#epsilon-greedy-ucb-and-thompson-sampling)), uncertainty calibration, and the closed-form KL-regularized optimal policy in DPO/RLHF (${\pi^{\ast}(y \mid x) \propto \pi_{\mathrm{ref}}(y \mid x)\exp(r(x, y)/\beta_{\mathrm{KL}})}$), which has the exact prior-times-likelihood structure.
 
-**Key eq:** $P(\theta \mid \mathcal{D}) = \frac{P(\mathcal{D} \mid \theta)\,P(\theta)}{P(\mathcal{D})}$, where $P(\mathcal{D}) = \int P(\mathcal{D} \mid \theta)\,P(\theta)\,d\theta$ (or $\sum_\theta$ if discrete).
+**Key eq:** $P(\theta \mid \mathcal{D}) = \frac{P(\mathcal{D} \mid \theta) P(\theta)}{P(\mathcal{D})}$, where $P(\mathcal{D}) = \int P(\mathcal{D} \mid \theta) P(\theta) d\theta$ (or $\sum_\theta$ if discrete).
 
 **Example:**
 ```python
@@ -112,9 +112,9 @@ print(np.round(unnorm / unnorm.sum(), 4))     # [0.0367 0.1626 0.8008]
 
 **What:** Expectation $\mathbb{E}[X]$ is the probability-weighted mean, variance $\mathrm{Var}(X)$ measures squared spread around the mean, and covariance $\mathrm{Cov}(X, Y)$ measures joint linear co-variation. For vector $X \in \mathbb{R}^d$, the covariance matrix $\Sigma \in \mathbb{R}^{d \times d}$ is symmetric positive semidefinite (PSD).
 
-**Why/When:** Loss functions and RL objectives are expectations ($\mathbb{E}_{\tau \sim \pi_\theta}[R(\tau)]$); variance governs gradient noise, advantage normalization (GRPO), and LayerNorm/BatchNorm; covariance drives PCA, whitening, Mahalanobis distance, and multivariate Gaussian log-likelihoods.
+**Why/When:** Loss functions and RL objectives are expectations ($\mathbb{E}_ {\tau \sim \pi_\theta}[R(\tau)]$); variance governs gradient noise, advantage normalization (GRPO), and LayerNorm/BatchNorm; covariance drives PCA, whitening, Mahalanobis distance, and multivariate Gaussian log-likelihoods.
 
-**Key eq:** $\mathbb{E}[X] = \sum_x x\,p(x)$ (or $\int x f(x)\,dx$), $\mathrm{Var}(X) = \mathbb{E}[(X - \mu)^2] = \mathbb{E}[X^2] - \mu^2$, and $\Sigma = \mathbb{E}[(X - \mu)(X - \mu)^\top]$ with $\mathrm{Cov}(X, Y) = \mathbb{E}[XY] - \mathbb{E}[X]\mathbb{E}[Y]$.
+**Key eq:** $\mathbb{E}[X] = \sum_x x p(x)$ (or $\int x f(x)\ dx$), $\mathrm{Var}(X) = \mathbb{E}[(X - \mu)^2] = \mathbb{E}[X^2] - \mu^2$, and $\Sigma = \mathbb{E}[(X - \mu)(X - \mu)^\top]$ with $\mathrm{Cov}(X, Y) = \mathbb{E}[XY] - \mathbb{E}[X]\mathbb{E}[Y]$.
 
 **Example:**
 ```python
@@ -132,7 +132,7 @@ print(np.mean((xs - xs.mean()) * (xs**2 - (xs**2).mean())))  # 0.0
 ```
 
 **Gotchas & Edge Cases:**
-- **Bessel's correction mismatch ($N$ vs $N-1$):** `np.var` / `np.std` default to `ddof=0` (population, $/N$), while `torch.var` / `torch.std` default to `correction=1` (`unbiased=True`, $/(N-1)$) and pandas defaults to `ddof=1`. `nn.LayerNorm` uses population variance (`/N`). Always pass the divisor explicitly.
+- **Bessel's correction mismatch ($N$ vs $N-1$):** `np.var` / `np.std` default to `ddof=0` (population, $/N$), while `torch.var` / `torch.std` default to `correction=1` (`unbiased=True`, ${/(N-1)}$) and pandas defaults to `ddof=1`. `nn.LayerNorm` uses population variance (`/N`). Always pass the divisor explicitly.
 - **`torch.var([x])` is `NaN`:** With default `correction=1`, a length-1 tensor divides by `N - 1 = 0` and returns `NaN` (with a `UserWarning`). In GRPO or per-group advantage normalization, a single sample or identical rewards produce `NaN` or division by zero unless clamped with `eps` outside the root.
 - **Naive variance cancellation:** Computing `E[X**2] - E[X]**2` in FP32 on `[10000.1, 10000.2, 10000.3]` returns **`-8.0`** (vs FP32 centered `np.var`: `0.00668`, FP64 true variance: `0.006667`). Always use two-pass centered variance or Welford's online algorithm.
 - **$\mathrm{Cov}(X, Y) = 0 \not\Rightarrow$ independence:** For uniform $X \in \lbrace -1, 0, 1 \rbrace$ and $Y = X^2$, $\mathrm{Cov}(X, Y) = 0$ even though $Y$ is a deterministic function of $X$. Use mutual information to detect nonlinear dependence.
@@ -147,11 +147,11 @@ print(np.mean((xs - xs.mean()) * (xs**2 - (xs**2).mean())))  # 0.0
 
 ### Core ML Distributions
 
-**What:** A compact toolkit of parametric distributions covers nearly all ML models: Bernoulli (binary), Categorical (multi-class/tokens), Gaussian (continuous noise/latents), plus Laplace, Exponential, Beta, Dirichlet, Gamma, LogNormal, and Student-$t$ for priors, durations, positive quantities, and heavy tails.
+**What:** A compact toolkit of parametric distributions covers nearly all ML models: Bernoulli (binary), Categorical (multi-class/tokens), Gaussian (continuous noise/latents), plus Laplace, Exponential, Beta, Dirichlet, Gamma, LogNormal, and Student-t for priors, durations, positive quantities, and heavy tails.
 
-**Why/When:** Output heads map logits to Bernoulli/Categorical/Gaussian parameters; Bayesian models and RL exploration use Beta/Dirichlet priors; diffusion and VAEs use diagonal Gaussians; robust regression and heavy-tailed returns rely on Laplace or Student-$t$.
+**Why/When:** Output heads map logits to Bernoulli/Categorical/Gaussian parameters; Bayesian models and RL exploration use Beta/Dirichlet priors; diffusion and VAEs use diagonal Gaussians; robust regression and heavy-tailed returns rely on Laplace or Student-t.
 
-**Key eq:** Key densities/moments (remember $\mathbb{E}[X]$ and $\mathrm{Var}(X)$):
+**Key eq:** Key densities/moments (remember $\mathbb{E}[X]$ and ${\mathrm{Var}(X)}$):
 
 | Distribution | Support | Mean | Variance | Typical ML role |
 | --- | --- | --- | --- | --- |
@@ -181,8 +181,8 @@ print(StudentT(df=2.0).variance.item(), StudentT(df=3.0).variance.item())  # inf
 - **std vs variance vs precision parameterization:** `torch.distributions.Normal(loc, scale)` and `np.random.normal(loc, scale)` take **standard deviation** $\sigma$, while textbooks write $\mathcal{N}(\mu, \sigma^2)$ and Gaussian processes/Bayesian linear models often use precision $\tau = 1/\sigma^2$. Passing $\sigma^2$ as `scale` silently squares or square-roots variance.
 - **Gamma / Exponential rate vs scale:** `torch.distributions.Gamma(concentration, rate)` and `Exponential(rate)` use **rate** $\lambda = 1/\theta$, whereas `np.random.gamma(shape, scale)` and `np.random.exponential(scale)` use **scale** $\theta = 1/\lambda$. Mixing them inverts the mean!
 - **Dirichlet concentration extremes:** Symmetric $\mathrm{Dir}(\alpha, \dots, \alpha)$ with $\alpha \lt 1$ concentrates mass on simplex **corners** (sparse distributions), $\alpha = 1$ is uniform over the simplex, and $\alpha \gg 1$ concentrates at the center (`Var = 0.1709` at $\alpha = 0.1$ vs `0.0072` at $\alpha = 10$ for $K = 3$).
-- **Heavy-tail moments may not exist:** Cauchy ($\nu = 1$) has undefined mean and variance; Student-$t$ ($\nu = 2$) has mean `0.0` but **infinite variance** (`inf`). Empirical sample means of Cauchy draws never converge (violates LLN/CLT).
-- **LogNormal mean $\neq \exp(\mu)$:** For $X = e^Z$ with $Z \sim \mathcal{N}(\mu, \sigma^2)$, the median is $e^\mu$ (`1.0` for $\mathcal{N}(0, 1)$), the mode is $e^{\mu - \sigma^2}$ (`0.3679`), and the mean is $e^{\mu + \sigma^2/2}$ (`1.6487`).
+- **Heavy-tail moments may not exist:** Cauchy ($\nu = 1$) has undefined mean and variance; Student-t ($\nu = 2$) has mean `0.0` but **infinite variance** (`inf`). Empirical sample means of Cauchy draws never converge (violates LLN/CLT).
+- **LogNormal mean $\neq \exp(\mu)$:** For $X = e^Z$ with $Z \sim \mathcal{N}(\mu, \sigma^2)$, the median is $e^\mu$ (`1.0` for ${\mathcal{N}(0, 1)}$), the mode is $e^{\mu - \sigma^2}$ (`0.3679`), and the mean is $e^{\mu + \sigma^2/2}$ (`1.6487`).
 - **Multivariate Gaussian log-det overflow:** Computing $\det(\Sigma)$ directly for $d \gt 50$ overflows or underflows to `0` (`log(0) = -inf`). Use `MultivariateNormal(loc, scale_tril=L)` with Cholesky factor $L$ or `slogdet`.
 - **Out-of-range `probs` & silent `Categorical` renormalization:** `Bernoulli(probs=...)` raises `ValueError` (when `validate_args=True`, the default) on values slightly outside `[0, 1]` from FP32 rounding (`1.0000001`), while `Categorical(probs=[0.2, 0.2])` **silently renormalizes** to `[0.5, 0.5]`, masking upstream probability bugs. Prefer passing `logits=` to both.
 
@@ -196,7 +196,7 @@ print(StudentT(df=2.0).variance.item(), StudentT(df=3.0).variance.item())  # inf
 
 **Why/When:** Converts transformer final-layer logits into next-token Categorical probabilities, forms attention weights ([Scaled Dot-Product Attention](../03_transformers/attention.md#scaled-dot-product-attention)), shapes soft targets in knowledge distillation ([Knowledge Distillation](../04_llm_training/compression.md#knowledge-distillation)), and controls exploration vs determinism in decoding ([Temperature Scaling and Stochastic Sampling](../04_llm_training/decoding.md#temperature-scaling-and-stochastic-sampling)).
 
-**Key eq:** $\mathrm{softmax}(z/T)_i = \frac{e^{(z_i - m)/T}}{\sum_{j=1}^K e^{(z_j - m)/T}}$ where $m = \max_j z_j$; Jacobian $\frac{\partial p_i}{\partial z_j} = \frac{1}{T} p_i(\delta_{ij} - p_j)$.
+**Key eq:** $\mathrm{softmax}(z/T)_ i = \frac{e^{(z_i - m)/T}}{\sum_{j=1}^K e^{(z_j - m)/T}}$ where $m = \max_j z_j$; Jacobian $\frac{\partial p_i}{\partial z_j} = \frac{1}{T} p_i(\delta_{ij} - p_j)$.
 
 **Example:**
 ```python
@@ -216,7 +216,7 @@ print([round(v, 4) for v in torch.softmax(z_big, dim=-1).tolist()])
 
 **Gotchas & Edge Cases:**
 - **Overflow without max-shift:** In FP32 `exp(89) = inf`, and in FP16 `exp(11.1) = inf`. A naive `exp(z) / exp(z).sum()` returns `NaN` on `[1000, 1001, 1002]`. Subtract $m = \max_j z_j$ first (built into `torch.softmax`, `F.log_softmax`, and `torch.logsumexp`).
-- **Shift invariance vs scale sensitivity:** Adding a constant $c$ to every logit leaves softmax unchanged ($\mathrm{softmax}(z + c) = \mathrm{softmax}(z)$), making raw logits unidentifiable up to an additive constant (which causes logit drift unless regularized or centered). Multiplying logits by $c$ changes entropy sharply.
+- **Shift invariance vs scale sensitivity:** Adding a constant $c$ to every logit leaves softmax unchanged (${\mathrm{softmax}(z + c) = \mathrm{softmax}(z)}$), making raw logits unidentifiable up to an additive constant (which causes logit drift unless regularized or centered). Multiplying logits by $c$ changes entropy sharply.
 - **Small $T$ in FP16 overflows naive `exp` and `z/T`:** `torch.softmax` already max-shifts, so FP16 `[20, 10, 0]` works cleanly, but a hand-written `exp(z/T)` overflows (`exp(11.1) = inf`), and `z/T` itself overflows FP16 once `|z/T| > 65504` (e.g., `z=10` at `T=1e-4` → `inf`). Upcast logits to FP32 before dividing by $T$, and special-case $T = 0$ as `argmax`.
 - **All-masked row yields `NaN`:** In masked attention, filling every key in a row with `-inf` gives `softmax([-inf, -inf]) = NaN` (since `(-inf) - (-inf) = NaN` during max-shift!). Ensure at least one unmasked token per row, or use a finite negative sentinel and mask the output afterward.
 - **Wrong `dim` silently trains badly:** Calling `F.softmax(logits, dim=0)` on `[B, C]` normalizes across the batch instead of classes—no shape error, just broken optimization. Always specify `dim=-1` (or the explicit class axis).
@@ -232,7 +232,7 @@ print([round(v, 4) for v in torch.softmax(z_big, dim=-1).tolist()])
 
 **What:** Maximum likelihood estimation (MLE) picks $\theta$ maximizing the probability of observed data $\mathcal{D}$. Maximum a posteriori (MAP) maximizes the posterior $P(\theta \mid \mathcal{D}) \propto P(\mathcal{D} \mid \theta) P(\theta)$, adding a log-prior regularizer to the MLE objective.
 
-**Why/When:** Pre-training next-token prediction is exact MLE ($\arg\max_\theta \sum_t \log p_\theta(x_t \mid x_{\lt t})$), equivalent to minimizing cross-entropy / forward KL. MAP explains L2 weight decay (Gaussian prior), L1 sparsity (Laplace prior), and label/Laplace smoothing.
+**Why/When:** Pre-training next-token prediction is exact MLE (${\arg\max_\theta \sum_t \log p_\theta(x_t \mid x_{\lt t})}$), equivalent to minimizing cross-entropy / forward KL. MAP explains L2 weight decay (Gaussian prior), L1 sparsity (Laplace prior), and label/Laplace smoothing.
 
 **Key eq:** $\hat\theta_{\mathrm{MLE}} = \arg\max_\theta \sum_{i=1}^N \log p_\theta(x_i)$; $\hat\theta_{\mathrm{MAP}} = \arg\max_\theta \left[\sum_{i=1}^N \log p_\theta(x_i) + \log p(\theta)\right]$; Gaussian prior $\mathcal{N}(0, \tau^2 I)$ adds $\frac{1}{2\tau^2}\Vert\theta\Vert_2^2$ to the NLL $\frac{1}{2\sigma^2}\Vert y - X\theta\Vert_2^2$, i.e. ridge $\lambda_{\mathrm{wd}} = \sigma^2/\tau^2$ on the unscaled SSE.
 
@@ -267,9 +267,9 @@ print(round(math.exp(-1), 4), math.exp(0))  # 0.3679 != 1.0
 
 **What:** Monte Carlo (MC) approximates an expectation by averaging $f(x_i)$ over $N$ i.i.d. draws from $p$. Importance sampling (IS) estimates $\mathbb{E}_p[f]$ using draws from a proposal $q$ reweighted by the likelihood ratio $w(x) = p(x)/q(x)$, which is also valid unnormalized via self-normalization.
 
-**Why/When:** Estimates policy gradients, expectations over trajectories, and intractable partition functions. Off-policy RL (PPO ratio $r_t(\theta) = \pi_\theta / \pi_{\theta_{\mathrm{old}}}$, GRPO rollouts) relies directly on importance ratios (while speculative decoding uses a rejection-sampling acceptance ratio $\min(1, p/q)$); MC standard error decays as $O(1/\sqrt{N})$, driving multi-rollout sampling.
+**Why/When:** Estimates policy gradients, expectations over trajectories, and intractable partition functions. Off-policy RL (PPO ratio $r_t(\theta) = \pi_\theta / \pi_{\theta_{\mathrm{old}}}$, GRPO rollouts) relies directly on importance ratios (while speculative decoding uses a rejection-sampling acceptance ratio ${\min(1, p/q)}$); MC standard error decays as $O(1/\sqrt{N})$, driving multi-rollout sampling.
 
-**Key eq:** $\hat\mu_{\mathrm{MC}} = \frac{1}{N}\sum_{i=1}^N f(x_i)$ ($x_i \sim p$); $\mathbb{E}_p[f] = \mathbb{E}_q\left[\frac{p(x)}{q(x)} f(x)\right]$; self-normalized $\hat\mu_{\mathrm{SNIS}} = \frac{\sum_i w_i f(x_i)}{\sum_i w_i}$ with $\mathrm{ESS} = \frac{(\sum_i w_i)^2}{\sum_i w_i^2}$.
+**Key eq:** $\hat\mu_{\mathrm{MC}} = \frac{1}{N}\sum_{i=1}^N f(x_i)$ ($x_i \sim p$); $\mathbb{E}_ p[f] = \mathbb{E}_ q\left[\frac{p(x)}{q(x)} f(x)\right]$; self-normalized $\hat\mu_{\mathrm{SNIS}} = \frac{\sum_i w_i f(x_i)}{\sum_i w_i}$ with $\mathrm{ESS} = \frac{(\sum_i w_i)^2}{\sum_i w_i^2}$.
 
 **Example:**
 ```python
@@ -305,7 +305,7 @@ print("log-ratio:", round(math.exp(-1000.0 - (-999.5)), 4))  # 0.6065 (not 0/0!)
 
 **Why/When:** Sets benchmark sample sizes in LLM evaluation ([Statistical Power, Sample Sizing, and Confidence Intervals](../09_evaluation/eval_design.md#statistical-power-sample-sizing-and-confidence-intervals)), quantifies uncertainty on win-rates and pass@k, drives minibatch gradient-noise intuition, and explains why small A/B tests routinely produce false positives.
 
-**Key eq:** $\bar X_N \xrightarrow{p} \mu$ (WLLN); $\frac{\bar X_N - \mu}{\sigma / \sqrt{N}} \xrightarrow{d} \mathcal{N}(0, 1)$ (CLT); 95% Wald CI: $\bar X_N \pm 1.96\,\hat\sigma/\sqrt{N}$ (for binary $p$, $\hat\sigma = \sqrt{\hat p(1-\hat p)}$).
+**Key eq:** $\bar X_N \xrightarrow{p} \mu$ (WLLN); $\frac{\bar X_N - \mu}{\sigma / \sqrt{N}} \xrightarrow{d} \mathcal{N}(0, 1)$ (CLT); 95% Wald CI: $\bar X_N \pm 1.96 \hat\sigma/\sqrt{N}$ (for binary $p$, $\hat\sigma = \sqrt{\hat p(1-\hat p)}$).
 
 **Example:**
 ```python

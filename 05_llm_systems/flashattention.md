@@ -11,7 +11,7 @@
 
 $$\text{standard: }\Theta(Td+T^2)\ \text{HBM accesses},\qquad \text{tiled: }\Theta\Big(\frac{T^2d^2}{M_{\mathrm{SRAM}}}\Big),\qquad d\le M_{\mathrm{SRAM}}\le Td$$
 
-$$\mathrm{bytes}(S)=T^2\,b\ \ \text{per head},\qquad b=\text{bytes per element},\quad M_{\mathrm{SRAM}}=\text{on-chip SRAM in elements}$$
+$$\mathrm{bytes}(S)=T^2 b\ \ \text{per head},\qquad b=\text{bytes per element},\quad M_{\mathrm{SRAM}}=\text{on-chip SRAM in elements}$$
 
 **Example:**
 
@@ -33,7 +33,7 @@ print(round(32768 ** 2 * b / 1e9, 2))  # 2.15
 - **Traffic, not FLOPs, is the cost:** each element of $S$ makes four HBM trips (write $S$, read $S$, write $P$, read $P$), 536.9 MB per head at $T=8192$, while softmax does a handful of FLOPs per element. The $QK^\top$ and $PV$ matmuls are fine; the elementwise glue between them is what starves the Tensor Cores.
 - **The tiled bound has conditions:** $\Theta(T^2d^2/M_{\mathrm{SRAM}})$ holds for $d\le M_{\mathrm{SRAM}}\le Td$ and drops constants; the 24.4x in the example is an order-of-magnitude illustration with $M_{\mathrm{SRAM}}=98304$ elements (192 KB of BF16), not a measured speedup. HG reports 2–4x wall-clock gains over optimized baselines.
 - **Exact, not approximate:** FlashAttention changes the memory schedule, not the math, so outputs match standard attention up to rounding. FLOPs stay $O(T^2d)$; only the backward pass does extra arithmetic (see [FlashAttention Forward and Recomputation Backward](#flashattention-forward-and-recomputation-backward)).
-- **Silent fallback from the flash backend:** FP32 inputs, a float `attn_mask`, or an unsupported `head_dim` disqualify the flash backend. Memory-efficient keeps $O(T)$ workspace (the dense mask itself is $O(T^2)$). Only the math backend — also forced by `nn.MultiheadAttention(need_weights=True)` — materializes $S$. Pin the backend with `torch.nn.attention.sdpa_kernel` in a test so a regression raises instead of degrading.
+- **Silent fallback from the flash backend:** FP32 inputs, a float `attn_mask`, or an unsupported `head_dim` disqualify the flash backend. Memory-efficient keeps $O(T)$ workspace (the dense mask itself is ${O(T^2)}$). Only the math backend — also forced by `nn.MultiheadAttention(need_weights=True)` — materializes $S$. Pin the backend with `torch.nn.attention.sdpa_kernel` in a test so a regression raises instead of degrading.
 - **Returning attention weights defeats fusion:** interpretability hooks that need $P$ force materialization; compute probabilities for a few sampled queries separately instead of switching the whole model to the math path.
 - **Memory is per layer, not per model:** without checkpointing every layer keeps its own $S$ or $P$ for backward, so the 8.59 GB above multiplies by the layer count; this is why [Activation Checkpointing](distributed_training.md#mfu-activation-checkpointing-and-fault-tolerance) was applied to attention first.
 - **Do not restate the attention formula in kernels:** scale $1/\sqrt{d_k}$, masks and GQA head sharing are defined once in [Scaled Dot-Product Attention](../03_transformers/attention.md#scaled-dot-product-attention) and [MQA and GQA](../03_transformers/attention.md#mqa-and-gqa); the kernel must reproduce them exactly.
@@ -52,7 +52,7 @@ print(round(32768 ** 2 * b / 1e9, 2))  # 2.15
 
 $$m^{\mathrm{new}}=\max\big(m^{\mathrm{old}},\max_j s_j\big),\qquad \ell^{\mathrm{new}}=e^{m^{\mathrm{old}}-m^{\mathrm{new}}}\ell^{\mathrm{old}}+\sum_j e^{s_j-m^{\mathrm{new}}}$$
 
-$$O^{\mathrm{new}}=\frac{e^{m^{\mathrm{old}}-m^{\mathrm{new}}}\,\ell^{\mathrm{old}}\,O^{\mathrm{old}}+e^{S-m^{\mathrm{new}}}V}{\ell^{\mathrm{new}}}$$
+$$O^{\mathrm{new}}=\frac{e^{m^{\mathrm{old}}-m^{\mathrm{new}}} \ell^{\mathrm{old}} O^{\mathrm{old}}+e^{S-m^{\mathrm{new}}}V}{\ell^{\mathrm{new}}}$$
 
 **Example:**
 
@@ -92,9 +92,9 @@ print((ninf - ninf).item(), torch.exp(ninf - torch.tensor(1.0)).item())  # nan 0
 
 **Key eq:**
 
-$$L_i=m_i+\log\ell_i,\qquad P_{ij}=e^{S_{ij}-L_i},\qquad dP=dO\,V^\top,\qquad D_i=\sum_k dO_{ik}\,O_{ik}$$
+$$L_i=m_i+\log\ell_i,\qquad P_{ij}=e^{S_{ij}-L_i},\qquad dP=dO V^\top,\qquad D_i=\sum_k dO_{ik} O_{ik}$$
 
-$$dS_{ij}=P_{ij}\,(dP_{ij}-D_i),\qquad dV=P^\top dO,\qquad dQ=\tfrac{1}{\sqrt{d}}\,dS\,K,\qquad dK=\tfrac{1}{\sqrt{d}}\,dS^\top Q$$
+$$dS_{ij}=P_{ij} (dP_{ij}-D_i),\qquad dV=P^\top dO,\qquad dQ=\tfrac{1}{\sqrt{d}} dS K,\qquad dK=\tfrac{1}{\sqrt{d}} dS^\top Q$$
 
 **Example:**
 
@@ -180,7 +180,7 @@ nt = T // B; print(nt * (nt + 1) // 2, nt * nt, round(nt * nt / (nt * (nt + 1) /
 
 $$S'_{ij}=f_{\mathrm{score}}(S_{ij},b,h,i,j),\qquad \mathrm{keep}_{ij}=f_{\mathrm{mask}}(b,h,i,j)\in\lbrace 0,1\rbrace$$
 
-$$\mathrm{phys}(t)=\mathrm{table}\big[\lfloor t/B_{\mathrm{pg}}\rfloor\big]\cdot B_{\mathrm{pg}}+(t\bmod B_{\mathrm{pg}}),\qquad \text{tile }(I,J)\text{ is skipped iff }\mathrm{keep}_{ij}=0\ \forall\,(i,j)\in(I,J)$$
+$$\mathrm{phys}(t)=\mathrm{table}\big[\lfloor t/B_{\mathrm{pg}}\rfloor\big]\cdot B_{\mathrm{pg}}+(t\bmod B_{\mathrm{pg}}),\qquad \text{tile }(I,J)\text{ is skipped iff }\mathrm{keep}_{ij}=0\ \forall (i,j)\in(I,J)$$
 
 **Example:**
 

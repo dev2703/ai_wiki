@@ -28,7 +28,7 @@ print(depth_rms(he), depth_rms(lecun))  # 0.8 0.035
 
 **Gotchas & Edge Cases:**
 
-- **Variance 1/fan_in under ReLU decays by $2^{-n/2}$:** the example shows He holding RMS near 1 over 10 ReLU layers while a variance-$1/n_{\mathrm{in}}$ init (LeCun, ignoring the ReLU factor 2) decays to 0.035, close to $2^{-5}$. Match the init to the activation, not the layer shape.
+- **Variance 1/fan_in under ReLU decays by $2^{-n/2}$:** the example shows He holding RMS near 1 over 10 ReLU layers while a $\text{variance-}1/n_{\mathrm{in}}$ init (LeCun, ignoring the ReLU factor 2) decays to 0.035, close to $2^{-5}$. Match the init to the activation, not the layer shape.
 - **`nn.Linear` default is not He:** it uses `kaiming_uniform_(a=sqrt(5))`, i.e. $\mathcal U(\pm1/\sqrt{n_{\mathrm{in}}})$ with variance $1/(3n_{\mathrm{in}})$, three times smaller than LeCun and six times smaller than He. A deep ReLU stack on defaults shrinks signals about $6^{-n/2}$ unless normalisation or residuals rescale them.
 - **`fan_in` vs `fan_out` axes:** weight shape is `[out, in]`, so `fan_in = weight.size(1)`; conv weights `[C_out, C_in, kH, kW]` give `fan_in = C_in*kH*kW` (27 for a 3-to-8 channel 3x3 conv, 72 for `fan_out`). `kaiming_normal_(mode='fan_in')` preserves forward variance and `mode='fan_out'` preserves backward variance; they differ whenever the layer is not square.
 - **Default `nonlinearity` is `'leaky_relu'` with `a=0`:** gain $\sqrt2$, identical to ReLU, but GELU, SiLU and tanh are not covered by `calculate_gain` the same way (tanh gain $5/3$); for GELU/SwiGLU nets people use $\mathcal N(0,0.02)$ or muP rather than a closed-form gain.
@@ -50,7 +50,7 @@ print(depth_rms(he), depth_rms(lecun))  # 0.8 0.035
 
 **Key eq:**
 
-$$\frac{\partial \mathcal L}{\partial h_1}=J_2^\top J_3^\top\cdots J_L^\top\,\frac{\partial \mathcal L}{\partial h_L},\qquad \Vert\cdot\Vert\lesssim\prod_\ell\Vert J_\ell\Vert,\qquad \sigma'(z)\le\tfrac14\ \text{(sigmoid)}$$
+$$\frac{\partial \mathcal L}{\partial h_1}=J_2^\top J_3^\top\cdots J_L^\top \frac{\partial \mathcal L}{\partial h_L},\qquad \Vert\cdot\Vert\lesssim\prod_\ell\Vert J_\ell\Vert,\qquad \sigma'(z)\le\tfrac14\ \text{(sigmoid)}$$
 
 **Example:**
 
@@ -72,7 +72,7 @@ print(f"{x.grad.item():.3e}", f"{0.25 ** 10:.3e}")  # 3.875e-07 9.537e-07
 - **Exponential in depth:** a per-layer gain of 0.9 or 1.1 over 50 layers is already a factor $5\times10^{-3}$ or $117$ (first line above), so "slightly off" scales matter more than the layer type. The gradient is $w^{50}$ exactly in this scalar chain.
 - **Sigmoid caps at 1/4:** ten stacked sigmoids give at most $0.25^{10}\approx9.5\times10^{-7}$ and here $3.9\times10^{-7}$, which is why sigmoid/tanh deep nets stalled before ReLU, careful init, normalisation and residuals. Tanh peaks at 1 only near 0 and saturates for large inputs.
 - **ReLU is not immune:** its derivative is exactly 0 for negative inputs, so dead units pass no gradient; the Jacobian product can also blow up if weights are large. Leaky ReLU/GELU soften dead-unit failures but not exploding products.
-- **RNN version is a power of the recurrent matrix:** gradients through time scale like $W_{hh}^{\,t}$ (the $t$-th power), governed by the spectral radius (above 1 explodes, below 1 vanishes, sigmoid/tanh derivatives shrink it further). LSTM/GRU gates give an additive path, and clipping only helps the exploding side; see [Vanilla RNN and BPTT](rnn_lstm.md#vanilla-rnn-and-bptt) and [LSTM](rnn_lstm.md#lstm).
+- **RNN version is a power of the recurrent matrix:** gradients through time scale like $W_{hh}^{ t}$ (the $t$-th power), governed by the spectral radius (above 1 explodes, below 1 vanishes, sigmoid/tanh derivatives shrink it further). LSTM/GRU gates give an additive path, and clipping only helps the exploding side; see [Vanilla RNN and BPTT](rnn_lstm.md#vanilla-rnn-and-bptt) and [LSTM](rnn_lstm.md#lstm).
 - **Clipping fixes explosion, not vanishing:** `clip_grad_norm_` bounds the step but cannot restore a gradient that has already underflowed; it is also not a substitute for a good init. See [Gradient Clipping and Mixed Precision](optimizers.md#gradient-clipping-and-mixed-precision).
 - **Underflow is not vanishing:** FP16 flushes gradients below about $6\times10^{-8}$ to zero while FP32 would still carry a tiny but useful signal, so mixed-precision "vanishing" is often fixed by loss scaling rather than architecture.
 - **Diagnose per layer:** log `p.grad.norm()` grouped by depth after the first few steps; a monotone decay or growth of several orders of magnitude from last to first layer is the signature. A flat profile with a global loss plateau is a different problem (LR, data, saddle).
@@ -128,7 +128,7 @@ print(grad(False, 0.5), grad(True, 0.02), grad(True, 0.5))  # 8.882e-16 2.692e+0
 
 **Key eq:**
 
-$$\eta'=\eta\,\frac{B'}{B}\ \text{(SGD)},\quad \eta'=\eta\sqrt{\tfrac{B'}{B}}\ \text{(Adam)},\qquad \nabla\mathcal L\approx\frac1k\sum_{i=1}^{k}\nabla\mathcal L_{\mathrm{micro},i},\qquad B_{\mathrm{noise}}=\frac{\mathrm{tr}\,\Sigma}{\Vert G\Vert^2}$$
+$$\eta'=\eta \frac{B'}{B}\ \text{(SGD)},\quad \eta'=\eta\sqrt{\tfrac{B'}{B}}\ \text{(Adam)},\qquad \nabla\mathcal L\approx\frac1k\sum_{i=1}^{k}\nabla\mathcal L_{\mathrm{micro},i},\qquad B_{\mathrm{noise}}=\frac{\mathrm{tr} \Sigma}{\Vert G\Vert^2}$$
 
 **Example:**
 
@@ -155,7 +155,7 @@ print(torch.cat(tok).mean().item())  # 1.25
 - **DDP communicates every backward:** use `model.no_sync()` for the first $k-1$ micro-batches (or FSDP's equivalent) to avoid redundant all-reduces; otherwise correctness is fine but throughput drops.
 - **Dropout and randomness differ:** accumulated micro-batches draw different dropout masks than one large batch would, so equivalence is statistical, not bitwise; shuffling order and seeds also change the result at the last digits.
 - **Large-batch generalisation gap:** very large batches can converge to sharper minima and need more regularisation, longer warmup or a LARS/LAMB-style layer-wise rate; the gap often vanishes with tuned schedules, so test before assuming.
-- **Gradient noise scale is measurable:** estimate $\mathrm{tr}\,\Sigma/\Vert G\Vert^2$ from gradient norms at two batch sizes; a small value means increasing batch adds little, a large value means you are noise-limited and can scale up.
+- **Gradient noise scale is measurable:** estimate $\mathrm{tr} \Sigma/\Vert G\Vert^2$ from gradient norms at two batch sizes; a small value means increasing batch adds little, a large value means you are noise-limited and can scale up.
 
 **See:** [SGD and Momentum](optimizers.md#sgd-and-momentum) · [Adam](optimizers.md#adam) · [AdamW and Decoupled Weight Decay](optimizers.md#adamw-and-decoupled-weight-decay) · [Expectation, Variance, and Covariance](../00_math/probability_stats.md#expectation-variance-and-covariance) · [LLN, CLT, and Confidence Intervals](../00_math/probability_stats.md#lln-clt-and-confidence-intervals) · [Loss Functions in Deep Learning](nn_basics.md#loss-functions-in-deep-learning)
 
@@ -189,7 +189,7 @@ print([(p, test_mse(p)) for p in (5, 10, 20, 40, 100)])  # [(5, 1.36), (10, 2.57
 
 - **Peak sits at $p\approx n$:** the 20-sample fit with 20 features has test MSE 84.4, far above both the 10-feature (2.57) and the 100-feature (1.16) fits, because the design matrix is near-singular and noise is amplified by tiny singular values. Adding data moves the peak right (sample-wise double descent).
 - **Needs noise to be dramatic:** label noise (here $\sigma=0.5$) inflates the peak; noise-free targets give a much smaller bump. The effect is a variance spike, consistent with the classical bias-variance decomposition rather than a violation of it; see [Bias-Variance Tradeoff](../00_math/probability_stats.md#bias-variance-tradeoff) and [Bias-Variance and Model Complexity](../01_classic_ml/ml_fundamentals.md#bias-variance-and-model-complexity).
-- **Interpolation is min-norm, not arbitrary:** past the threshold `pinv`/`lstsq` select the minimum-$\ell_2$-norm solution, which acts as implicit regularisation; fitting the same data with SGD from small init reaches a similar solution, which is an implicit bias of gradient descent. See [Linear Systems, Least Squares, and Pseudoinverse](../00_math/linear_algebra.md#linear-systems-least-squares-and-pseudoinverse).
+- **Interpolation is min-norm, not arbitrary:** past the threshold `pinv`/`lstsq` select the minimum $\ell_2$-norm solution, which acts as implicit regularisation; fitting the same data with SGD from small init reaches a similar solution, which is an implicit bias of gradient descent. See [Linear Systems, Least Squares, and Pseudoinverse](../00_math/linear_algebra.md#linear-systems-least-squares-and-pseudoinverse).
 - **Ridge removes the peak:** an explicit penalty $\lambda>0$ (optimally tuned) smooths the curve to be monotone or U-shaped; a tiny $\lambda$ behaves like the min-norm limit. See [Ridge Regression](../01_classic_ml/linear_models.md#ridge-regression).
 - **Epoch-wise double descent:** deep nets with label noise can show test error rising then falling during training as the model first fits clean then noisy labels; early stopping at the first minimum avoids the second descent but also forgoes it, so do not read it as a universal rule.
 - **The peak location is not simply parameter count:** it depends on the effective complexity (features, data augmentation, regularisation, training time), so a deep net's peak is not at $p=n$ parameters; in practice augmentation and weight decay move or flatten it.

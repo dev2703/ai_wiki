@@ -50,7 +50,7 @@ print(tuple(logits.shape), tuple(shift_logits.shape), round(loss.item(), 4)) # (
 
 **Key eq:**
 
-$$\mathcal{L}_{\mathrm{SFT}} = -\frac{1}{\sum_t m_t}\sum_t m_t \log P_\theta(y_t \mid x, y_{\lt t}), \qquad z_{\mathrm{cls}} = W_{\mathrm{cls}}\,\mathrm{pool}(H) + b_{\mathrm{cls}} \in \mathbb{R}^C$$
+$$\mathcal{L}_{\mathrm{SFT}} = -\frac{1}{\sum_t m_t}\sum_t m_t \log P_\theta(y_t \mid x, y_{\lt t}), \qquad z_{\mathrm{cls}} = W_{\mathrm{cls}} \mathrm{pool}(H) + b_{\mathrm{cls}} \in \mathbb{R}^C$$
 
 **Example:**
 
@@ -109,7 +109,7 @@ print(round(bt_loss.item(), 4), round(v_head(h_w).abs().max().item(), 4)) # 0.80
 
 **Gotchas & Edge Cases:**
 
-- **Shift invariance of Bradley-Terry reward loss:** Adding any constant $c$ (or prompt-dependent offset $c(x)$) to $r_\psi(x, y)$ cancels identically in $r_w - r_l$. Reward models therefore drift in mean/variance across checkpoints — normalize/whiten rewards per batch or anchor with a centering term (e.g., $\lambda r^2$) before RL!
+- **Shift invariance of Bradley-Terry reward loss:** Adding any constant $c$ (or prompt-dependent offset ${c(x)}$) to $r_\psi(x, y)$ cancels identically in $r_w - r_l$. Reward models therefore drift in mean/variance across checkpoints — normalize/whiten rewards per batch or anchor with a centering term (e.g., $\lambda r^2$) before RL!
 - **Initializing value head from `lm_head` or huge std breaks PPO:** A large random initial `v_head` outputs noisy values (`+-5`), injecting massive fake TD errors into GAE advantages at step 0 and destabilizing the policy. Zero-init (or tiny `std=1/sqrt(d)` / `1e-2`) `v_head` and run critic warmup steps before updating the actor!
 - **`bias=True` vs `bias=False` on reward/value heads:** Reward heads usually use `bias=False` because additive bias cancels in Bradley-Terry pairs (leaving the bias param unregularized/dead). Value heads *should* keep `bias=True` so they can represent nonzero baseline returns quickly.
 - **Silent `[B]` vs `[B, 1]` broadcast bug:** Forgetting `.squeeze(-1)` on `r_w` (`[B, 1]`) when subtracting `r_l` (`[B]`) silently broadcasts into a `[B, B]` matrix and produces finite garbage loss!
@@ -130,7 +130,7 @@ print(round(bt_loss.item(), 4), round(v_head(h_w).abs().max().item(), 4)) # 0.80
 
 **Key eq:**
 
-$$\mathcal{L}_{\mathrm{total}} = \mathcal{L}_{\mathrm{NTP}}(x_{t+1}) + \frac{\lambda_{\mathrm{MTP}}}{K}\sum_{k=1}^K \mathcal{L}_k(x_{t+1+k}), \qquad h_t^{(k)} = \mathrm{MTP}_k\bigl(h_t^{(k-1)},\, e(x_{t+k})\bigr)$$
+$$\mathcal{L}_{\mathrm{total}} = \mathcal{L}_{\mathrm{NTP}}(x_{t+1}) + \frac{\lambda_{\mathrm{MTP}}}{K}\sum_{k=1}^K \mathcal{L}_k(x_{t+1+k}), \qquad h_t^{(k)} = \mathrm{MTP}_k\bigl(h_t^{(k-1)}, e(x_{t+k})\bigr)$$
 
 **Example:**
 
@@ -171,7 +171,7 @@ print([round(l.item(), 4) for l in losses], round(loss_mtp.item(), 4)) # [3.9341
 
 **Key eq:**
 
-$$\tilde{z} = c\,\tanh\left(\frac{z}{c}\right), \quad \frac{d\tilde{z}}{dz} = 1 - \tanh^2\left(\frac{z}{c}\right), \qquad \mathcal{L}_z = \alpha_z \left(\log \sum_{v=1}^V e^{z_v}\right)^2$$
+$$\tilde{z} = c \tanh\left(\frac{z}{c}\right), \quad \frac{d\tilde{z}}{dz} = 1 - \tanh^2\left(\frac{z}{c}\right), \qquad \mathcal{L}_z = \alpha_z \left(\log \sum_{v=1}^V e^{z_v}\right)^2$$
 
 **Example:**
 

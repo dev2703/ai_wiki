@@ -201,7 +201,7 @@ print(ula(0.1, 0.1**0.5), ula(1.0, 1.0), ula(0.1, 0.1))  # 1.03 1.34 0.1
 
 ### Contrastive Divergence and Score Matching Foundations
 
-**What:** Both methods train unnormalized models without computing the partition function. Contrastive divergence ($\mathrm{CD}_k$) replaces model samples with $k$ MCMC steps started at the data. Score matching fits $s_\theta(x) = \nabla_x \log p(x)$, where the constant vanishes, and denoising score matching turns that into regression on added noise.
+**What:** Both methods train unnormalized models without computing the partition function. Contrastive divergence ($\mathrm{CD}_ k$) replaces model samples with $k$ MCMC steps started at the data. Score matching fits $s_\theta(x) = \nabla_x \log p(x)$, where the constant vanishes, and denoising score matching turns that into regression on added noise.
 
 **Why/When:** Boltzmann machines and EBM training, and the direct foundation of diffusion models, whose noise prediction is a rescaled score.
 

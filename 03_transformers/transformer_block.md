@@ -88,7 +88,7 @@ print(nn.TransformerEncoderLayer(d_model=16, nhead=4, norm_first=True).norm_firs
 
 **Key eq:**
 
-$$\mathrm{FFN}(x) = W_2\,\phi(W_1 x), \qquad \mathrm{SwiGLU}(x) = W_{\mathrm{down}}\bigl(\mathrm{SiLU}(W_{\mathrm{gate}} x) \odot (W_{\mathrm{up}} x)\bigr), \quad d_{\mathrm{ff}} \approx \frac{8}{3} d$$
+$$\mathrm{FFN}(x) = W_2 \phi(W_1 x), \qquad \mathrm{SwiGLU}(x) = W_{\mathrm{down}}\bigl(\mathrm{SiLU}(W_{\mathrm{gate}} x) \odot (W_{\mathrm{up}} x)\bigr), \quad d_{\mathrm{ff}} \approx \frac{8}{3} d$$
 
 **Example:**
 
@@ -207,7 +207,7 @@ print(round(6 * n_non_emb / 1e9, 2), round(12 * L * d * T / 1e9, 2)) # 39.64 6.4
 
 **Key eq:**
 
-$$\text{KV}_{\mathrm{hybrid}} = \bigl(L_{\mathrm{full}}\, T + L_{\mathrm{swa}}\, W\bigr) \cdot 2 H_{\mathrm{kv}} d_h \cdot b, \qquad \text{ratio} \approx \frac{L_{\mathrm{full}} T + L_{\mathrm{swa}} W}{L T}$$
+$$\text{KV}_{\mathrm{hybrid}} = \bigl(L_{\mathrm{full}} T + L_{\mathrm{swa}} W\bigr) \cdot 2 H_{\mathrm{kv}} d_h \cdot b, \qquad \text{ratio} \approx \frac{L_{\mathrm{full}} T + L_{\mathrm{swa}} W}{L T}$$
 
 **Example:**
 
@@ -230,7 +230,7 @@ print(round(hybrid_attn / full_attn, 4))             # 0.2129
 
 - **Pure sliding-window breaks exact long-range retrieval:** Even though effective receptive field grows as $L \cdot W$, information diffuses across hops and loses verbatim needle-in-a-haystack recall! Keep periodic full-attention layers (e.g., 1:5 global:local as in Gemma-3) or attention+SSM interleaving.
 - **Forgetting to adjust RoPE `theta` base or temperature scaling:** Extending from `4k` to `128k` without increasing RoPE base (e.g., `10k -> 500k` / `1M` via ABF, NTK, or YaRN) aliases relative positions and causes sudden perplexity explosions past trained length.
-- **Attention dilution at long context:** As $T$ grows, softmax spreads mass across many irrelevant tokens, flattening attention scores and diluting signal (log-$n$ attention scaling, QK-Norm, and sink tokens mitigate this — see [Attention Sinks and Sliding Window](attention.md#attention-sinks-and-sliding-window)).
+- **Attention dilution at long context:** As $T$ grows, softmax spreads mass across many irrelevant tokens, flattening attention scores and diluting signal (log-n attention scaling, QK-Norm, and sink tokens mitigate this — see [Attention Sinks and Sliding Window](attention.md#attention-sinks-and-sliding-window)).
 - **SWA ring-buffer eviction edge case:** If a sliding-window layer evicts early tokens without preserving attention sinks (token 0–3), logits can drift sharply once sequence length passes `W`!
 - **Training-inference window mismatch:** Evaluating a model trained with `W=4096` using full attention (or vice versa) shifts attention entropy immediately and breaks calibration; match mask semantics or fine-tune with the target pattern.
 - **Long-context training requires sequence/ring parallelism:** Activations and KV tensors at `T >= 128k` overflow a single GPU even with batch size 1; distribute the sequence axis across devices ([Context, Ring, and Expert Parallelism](../05_llm_systems/distributed_training.md#context-ring-and-expert-parallelism)) and use FlashAttention to avoid materializing the $T \times T$ score matrix.

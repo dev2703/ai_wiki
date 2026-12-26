@@ -3,11 +3,11 @@
 
 ### Vectors and Norms
 
-**What:** A vector $x\in\mathbb{R}^n$ is an ordered list of numbers (a point or direction); a norm assigns it a size. $\ell_1$ sums absolute values, $\ell_2$ is Euclidean length, $\ell_\infty$ is the largest entry. Every norm satisfies the triangle inequality and $\Vert cx\Vert=\lvert c\rvert\,\Vert x\Vert$.
+**What:** A vector $x\in\mathbb{R}^n$ is an ordered list of numbers (a point or direction); a norm assigns it a size. $\ell_1$ sums absolute values, $\ell_2$ is Euclidean length, $\ell_\infty$ is the largest entry. Every norm satisfies the triangle inequality and $\Vert cx\Vert=\lvert c\rvert \Vert x\Vert$.
 
 **Why/When:** Token embeddings, hidden states and gradients are vectors; $\ell_2$ drives weight decay, gradient clipping and RMSNorm, while $\ell_1$ induces sparsity.
 
-**Key eq:** $\Vert x\Vert_1=\sum_i\lvert x_i\rvert$ · $\Vert x\Vert_2=\sqrt{x^\top x}$ · $\Vert x\Vert_\infty\le\Vert x\Vert_2\le\Vert x\Vert_1\le\sqrt{n}\,\Vert x\Vert_2$
+**Key eq:** $\Vert x\Vert_1=\sum_i\lvert x_i\rvert$ · $\Vert x\Vert_2=\sqrt{x^\top x}$ · $\Vert x\Vert_\infty\le\Vert x\Vert_2\le\Vert x\Vert_1\le\sqrt{n} \Vert x\Vert_2$
 
 **Example:**
 
@@ -23,7 +23,7 @@ print(np.linalg.norm(A).round(3), np.linalg.norm(A, 2).round(3))   # 7.416 7.348
 **Gotchas & Edge Cases:**
 
 - **Matrix default is Frobenius:** `np.linalg.norm(A)` on a 2-D array is the Frobenius norm (7.416 above), not the spectral norm (`ord=2`, the largest singular value, 7.348). `torch.norm` is deprecated; use `torch.linalg.vector_norm` (flattens) or `torch.linalg.matrix_norm`.
-- **Squares overflow before the root:** in float32, `[1e20, 1e20]` squares to $10^{40}>3.4\times10^{38}$, so both the naive formula and `Tensor.norm()` return `inf`. Rescale first: $m\,\Vert x/m\Vert$ with $m=\max\lvert x_i\rvert$.
+- **Squares overflow before the root:** in float32, `[1e20, 1e20]` squares to $10^{40}>3.4\times10^{38}$, so both the naive formula and `Tensor.norm()` return `inf`. Rescale first: $m \Vert x/m\Vert$ with $m=\max\lvert x_i\rvert$.
 - **Gradient at the origin:** `torch.zeros(3, requires_grad=True).norm().backward()` gives a zero gradient in PyTorch 2.10, while `torch.sqrt((z**2).sum())` gives `nan` ($0/0$). `F.normalize` clamps the denominator with `eps=1e-12`.
 - **$\ell_0$ is not a norm:** the count of non-zeros fails homogeneity; $\ell_1$ is its convex surrogate. $\ell_1$ has subgradient $\mathrm{sign}(0)=0$ in autograd, so exact zeros are never reached by plain SGD (proximal or clipping steps are needed).
 - **Squared vs unsquared:** weight decay uses $\lambda_{\mathrm{wd}}\Vert\theta\Vert_2^2$ (smooth at 0), while `clip_grad_norm_` clips the **global** unsquared $\ell_2$ norm across all parameters, not per tensor.
@@ -41,7 +41,7 @@ print(np.linalg.norm(A).round(3), np.linalg.norm(A, 2).round(3))   # 7.416 7.348
 
 **Why/When:** Attention scores $QK^\top/\sqrt{d_k}$ are all-pairs dot products; embedding retrieval (RAG, vector search) ranks by cosine or by dot product on normalised vectors.
 
-**Key eq:** $x^\top y=\Vert x\Vert\,\Vert y\Vert\cos\theta$ · $\cos(x,y)=\dfrac{x^\top y}{\Vert x\Vert_2\Vert y\Vert_2}$ · $\Vert x-y\Vert^2=\Vert x\Vert^2+\Vert y\Vert^2-2x^\top y$
+**Key eq:** $x^\top y=\Vert x\Vert \Vert y\Vert\cos\theta$ · $\cos(x,y)=\dfrac{x^\top y}{\Vert x\Vert_2\Vert y\Vert_2}$ · $\Vert x-y\Vert^2=\Vert x\Vert^2+\Vert y\Vert^2-2x^\top y$
 
 **Example:**
 
@@ -65,7 +65,7 @@ print(c(a, e), round(c(a, b) + c(b, e), 3))               # 1.0 > 0.586: triangl
 - **Variance grows with $d$:** for independent unit-variance entries $\mathrm{Var}(q^\top k)=d_k$, so logits grow like $\sqrt{d_k}$ and saturate softmax (near one-hot, vanishing gradients) unless scaled by $1/\sqrt{d_k}$; muP-style models use $1/d_k$ instead.
 - **Cancellation near 1:** $1-\cos\theta$ for near-duplicate vectors returns exactly `0.0` in float64 at an angle of $10^{-9}$ (true value $\approx5\times10^{-19}$); use $2\sin^2(\theta/2)$ or $\Vert x-y\Vert^2/2$ on unit vectors.
 - **API differences:** `torch.dot` takes only 1-D tensors of equal dtype; `np.dot` on 2-D arrays silently performs matmul; `np.vdot` flattens and conjugates; `x @ y` for 1-D inputs returns a scalar.
-- **Low-precision accumulation:** a float16 dot product of two length-$10^5$ all-ones vectors returns `inf` on CPU (true sum $10^5>65504$); accumulate in float32 (see [STYLE.md](../STYLE.md#numerical--implementation-footguns)).
+- **Low-precision accumulation:** a float16 dot product of two $\text{length-}10^5$ all-ones vectors returns `inf` on CPU (true sum $10^5>65504$); accumulate in float32 (see [STYLE.md](../STYLE.md#numerical--implementation-footguns)).
 - **Anisotropy:** raw LM embeddings share a large common mean direction, so all cosines look uniformly high; centre (subtract the mean vector) first. Cosine of centred vectors equals the Pearson correlation.
 
 **See:** [Vectors and Norms](#vectors-and-norms) · [Matrix Multiplication and Transpose](#matrix-multiplication-and-transpose) · [Orthogonal Projections](#orthogonal-projections) · [Softmax and Temperature](probability_stats.md#softmax-and-temperature) · [Expectation, Variance, and Covariance](probability_stats.md#expectation-variance-and-covariance) · **Learn more:** [Dot product (Wikipedia)](https://en.wikipedia.org/wiki/Dot_product) · [Stanford CS229 linear algebra review](https://cs229.stanford.edu/section/cs229-linalg.pdf)
@@ -130,12 +130,12 @@ print(np.round(Q @ Q.T, 3)[0])               # [ 0.833  0.333 -0.167]  (QQ^T != 
 
 **Gotchas & Edge Cases:**
 
-- **"Orthogonal" means orthonormal columns:** a tall $Q\in\mathbb{R}^{m\times r}$ has $Q^\top Q=I_r$ but $QQ^\top\ne I_m$ (it is a rank-$r$ projection, see the last line above). Only square $Q$ satisfies both.
+- **"Orthogonal" means orthonormal columns:** a tall $Q\in\mathbb{R}^{m\times r}$ has $Q^\top Q=I_r$ but $QQ^\top\ne I_m$ (it is a rank-r projection, see the last line above). Only square $Q$ satisfies both.
 - **PSD needs symmetry in practice:** $x^\top Ax$ only sees the symmetric part $(A+A^\top)/2$, so a skew matrix like `[[0, 2], [-2, 0]]` has $x^\top Ax=0$ for every $x$ (passing the quadratic-form test) while its eigenvalues are $\pm2i$; eigenvalue checks, `cholesky` and the equivalence $A\succeq0\iff A=B^\top B$ assume symmetric $A$.
 - **Singular Gram matrices:** $X^\top X\in\mathbb{R}^{d\times d}$ has rank at most $\min(N,d)$; with fewer samples than features (or duplicate/collinear features) it is singular, and the normal equations and covariance inverses break. Add ridge $\lambda_{\mathrm{ridge}}I$ or use `pinv`.
 - **Round-off breaks PSD:** a float32 covariance can return eigenvalues like $-10^{-8}$, and `cholesky` then fails. Symmetrise with $(A+A^\top)/2$, add jitter $\epsilon I$, or clamp eigenvalues to $\ge0$.
 - **`eigh` reads one triangle:** for `S = [[2, 1], [100, 3]]`, `eigh` (default lower triangle) returns eigenvalues $\approx-97.5,102.5$, `UPLO='U'` returns $\approx1.38,3.62$, and the true symmetrised matrix gives $\approx-48.0,53.0$; asymmetric input gives wrong answers with no error.
-- **Never materialise `diag(d)`:** $\mathrm{diag}(d)\,x=d\odot x$ costs $O(n)$, while a dense diagonal costs $O(n^2)$ memory and $O(n^2)$ time (LayerNorm gains, Adam preconditioners, SSM state matrices).
+- **Never materialise `diag(d)`:** $\mathrm{diag}(d) x=d\odot x$ costs $O(n)$, while a dense diagonal costs $O(n^2)$ memory and $O(n^2)$ time (LayerNorm gains, Adam preconditioners, SSM state matrices).
 - **Orthogonal is not "small":** $\Vert Qx\Vert=\Vert x\Vert$ keeps signal scale through depth, but products of non-orthogonal $W$ scale like $\sigma_{\max}^L$ (vanishing/exploding); orthogonal init and RoPE rely on this. $\det Q=\pm1$: $+1$ rotation, $-1$ reflection.
 - **Oblique projections:** $P^2=P$ with $P\ne P^\top$ (e.g. `[[1, 1], [0, 0]]`) is idempotent but not an orthogonal projection, and does not minimise distance.
 - **Causal masks:** build with `torch.tril`, and add $-\infty$ (or `finfo.min`) to masked logits rather than multiplying a lower-triangular 0/1 matrix after softmax, which breaks row normalisation.
@@ -202,14 +202,14 @@ print(np.linalg.det(0.1 * np.eye(400)), np.linalg.slogdet(0.1 * np.eye(400))[1].
 
 **Gotchas & Edge Cases:**
 
-- **`det` underflows and overflows:** $\det(0.1\,I_{400})=10^{-400}$ prints `0.0`, and $\det(10^{-3}I_{200})$ is also `0.0`, yet that matrix has $\kappa=1$ (perfectly conditioned). Always use `slogdet` (returns sign and $\log\lvert\det\rvert$, here $-921.03$) or Cholesky: $\log\det\Sigma=2\sum_i\log L_{ii}$.
+- **`det` underflows and overflows:** $\det(0.1 I_{400})=10^{-400}$ prints `0.0`, and $\det(10^{-3}I_{200})$ is also `0.0`, yet that matrix has $\kappa=1$ (perfectly conditioned). Always use `slogdet` (returns sign and $\log\lvert\det\rvert$, here $-921.03$) or Cholesky: $\log\det\Sigma=2\sum_i\log L_{ii}$.
 - **Small determinant does not mean near-singular:** conditioning is $\kappa=\sigma_{\max}/\sigma_{\min}$, not $\det$; scaling a matrix changes $\det$ by $c^n$ but leaves $\kappa$ unchanged.
 - **Nearly singular matrices invert silently:** `np.linalg.inv([[1,2,3],[4,5,6],[7,8,9]])` raises no error in float64: $\det\approx-9.5\times10^{-16}$, $\kappa\approx5\times10^{16}$, and the entries are $\sim10^{16}$. Only exact zero pivots raise `LinAlgError`.
 - **`logdet` of negative determinant:** `torch.logdet` returns `nan` for $\det<0$, while `slogdet` returns `sign=-1, logabsdet=0.0` for `diag(1, -1)`. For SPD covariances a `nan` means the matrix is not PD.
 - **Cyclic trace only:** $\mathrm{tr}(ABC)=\mathrm{tr}(BCA)$ but generally $\ne\mathrm{tr}(ACB)$. Compute $\mathrm{tr}(AB)$ as `(A * B.T).sum()` in $O(mn)$ instead of forming the $O(mnk)$ product.
 - **Trace of huge matrices:** Hutchinson's estimator $\mathbb{E}[z^\top Az]=\mathrm{tr}(A)$ with $z$ Rademacher needs only matrix-vector products, which is how Hessian traces are estimated for large models.
 - **Inverse of product reverses order:** $(AB)^{-1}=B^{-1}A^{-1}$; $(A+B)^{-1}\ne A^{-1}+B^{-1}$. Low-rank updates use the Woodbury identity to invert an $r\times r$ system instead of $d\times d$.
-- **Jacobian determinants:** flows need $\log\lvert\det J\rvert$ for the change of variables; triangular Jacobians make it a sum of log diagonals ($O(d)$ instead of $O(d^3)$).
+- **Jacobian determinants:** flows need $\log\lvert\det J\rvert$ for the change of variables; triangular Jacobians make it a sum of log diagonals ($O(d)$ instead of ${O(d^3)}$).
 
 **See:** [Eigenvalues and Eigendecomposition](#eigenvalues-and-eigendecomposition) · [Rank, Span, and Null Space](#rank-span-and-null-space) · [Linear Systems, Least Squares, and Pseudoinverse](#linear-systems-least-squares-and-pseudoinverse) · [Jacobian and Matrix Calculus](calculus_autodiff.md#jacobian-and-matrix-calculus) · [Differential Entropy](information_theory.md#differential-entropy) · **Learn more:** [Condition number (Wikipedia)](https://en.wikipedia.org/wiki/Condition_number) · [The Matrix Cookbook](https://www.math.uwaterloo.ca/~hwolkowi/matrixcookbook.pdf) · [PyTorch torch.linalg](https://docs.pytorch.org/docs/stable/linalg.html)
 
@@ -253,7 +253,7 @@ print(f"{0.9**100:.2e} {1.1**100:.1f}")          # 2.66e-05 13780.6  (spectral r
 
 ### SVD and Low-Rank Approximation
 
-**What:** Any matrix factors as $A=U\Sigma V^\top$ with orthogonal $U,V$ and non-negative singular values $\sigma_1\ge\sigma_2\ge\dots$ on the diagonal of $\Sigma$. Keeping the top $k$ terms gives the best rank-$k$ approximation in both Frobenius and spectral norm (Eckart–Young).
+**What:** Any matrix factors as $A=U\Sigma V^\top$ with orthogonal $U,V$ and non-negative singular values $\sigma_1\ge\sigma_2\ge\dots$ on the diagonal of $\Sigma$. Keeping the top $k$ terms gives the best rank-k approximation in both Frobenius and spectral norm (Eckart–Young).
 
 **Why/When:** LoRA assumes weight updates have low intrinsic rank; SVD underlies PCA, model compression, pseudoinverses and spectral-norm control (Muon, spectral normalisation).
 
@@ -279,7 +279,7 @@ print(round(np.linalg.norm(A, 'fro'), 3), np.linalg.norm(A, 'nuc'))   # 5.831 8.
 - **Do not use $A^\top A$ for small singular values:** it squares $\kappa$. For `[[1, 1], [1, 1+1e-9]]`, SVD returns $\sigma_2\approx5.0\times10^{-10}$ while $\sqrt{\lambda(A^\top A)}$ returns exactly $0$ (below float64 resolution relative to $\sigma_1^2$).
 - **Signs and repeated values:** each pair $(u_i,v_i)$ is defined only up to a joint sign flip, and singular vectors are arbitrary within repeated $\sigma$; gradients through SVD are unstable when singular values cluster (same $1/(\sigma_i^2-\sigma_j^2)$ term as `eigh`).
 - **Eckart–Young is for $\ell_2$/Frobenius only:** truncated SVD is not optimal for weighted losses, missing entries, or task loss; activation-aware compression (weight scaled by input statistics) beats plain SVD of $W$.
-- **Storage break-even:** a rank-$k$ factorisation stores $k(m+n)$ numbers vs $mn$, so it only saves memory when $k\lt mn/(m+n)$ (2048 for a $4096\times4096$ matrix); LoRA's gain comes from training $r\ll$ this bound.
+- **Storage break-even:** a rank-k factorisation stores $k(m+n)$ numbers vs $mn$, so it only saves memory when $k\lt mn/(m+n)$ (2048 for a $4096\times4096$ matrix); LoRA's gain comes from training $r\ll$ this bound.
 - **PCA via SVD needs centring:** SVD of uncentred $X$ makes the first component approximate the mean direction; subtract column means first, and divide by $N-1$ vs $N$ consistently when converting $\sigma^2$ to variance.
 - **Norms from singular values:** $\Vert A\Vert_2=\sigma_1$, $\Vert A\Vert_F^2=\sum\sigma_i^2$, nuclear norm $=\sum\sigma_i$ (the convex surrogate for rank); the Lipschitz constant of $x\mapsto Wx$ is $\sigma_1(W)$, not $\Vert W\Vert_F$.
 - **Cost:** full SVD is $O(\min(mn^2,m^2n))$; for large matrices use randomised SVD (`torch.svd_lowrank`) or power iteration for just $\sigma_1$.
@@ -313,7 +313,7 @@ print(round(np.linalg.cond(Vd), 2), round(np.linalg.cond(Vd.T @ Vd)))   # 3404.5
 - **Never `inv(A) @ b`:** it is slower and less accurate than `solve`. On the $12\times12$ Hilbert matrix ($\kappa\approx1.7\times10^{16}$) with true $x=\mathbf{1}$, `solve` is off by up to 0.22 but `inv(A) @ b` by up to 12.6.
 - **Normal equations square the condition number:** $\kappa(A^\top A)=\kappa(A)^2$ (3405 becomes $1.16\times10^7$ above), costing twice the digits. Prefer `lstsq` (SVD/QR-based) or QR; Cholesky of $A^\top A$ is fine only for well-conditioned, small problems.
 - **`lstsq` returns empty residuals:** when $\mathrm{rank}\lt n$ or $m\le n$, the residual array is `[]` (checked above for rank-1 and for a wide $2\times3$ system); compute $\Vert Ax-b\Vert^2$ yourself. `rank` and singular values are returned for diagnosis.
-- **Underdetermined means infinitely many solutions:** `pinv(A) @ b` and `lstsq` pick the minimum-$\ell_2$-norm one; adding any null-space vector gives another exact solution, so "the" solution depends on the solver (gradient descent from zero init also converges to the min-norm one).
+- **Underdetermined means infinitely many solutions:** `pinv(A) @ b` and `lstsq` pick the minimum $\ell_2$-norm one; adding any null-space vector gives another exact solution, so "the" solution depends on the solver (gradient descent from zero init also converges to the min-norm one).
 - **Rank cutoff:** `pinv` and `lstsq` drop singular values below a relative threshold (`rcond`/`rtol`); a hard cut makes the solution jump discontinuously, whereas ridge shrinks smoothly by $\sigma^2/(\sigma^2+\lambda_{\mathrm{ridge}})$ (0.990 for $\sigma=10$, 0.0099 for $\sigma=0.1$ at $\lambda_{\mathrm{ridge}}=1$).
 - **GPU driver assumes full rank:** `torch.linalg.lstsq` defaults to driver `gelsy` on CPU but `gels` on CUDA, and `gels` assumes full-rank $A$; use `gelsd`/`pinv` on rank-deficient problems.
 - **$A^{+}$ is not an inverse:** $(AB)^{+}\ne B^{+}A^{+}$ in general, and $AA^{+}$ is the orthogonal projector onto $\mathrm{col}(A)$ (see [Orthogonal Projections](#orthogonal-projections)).
@@ -330,7 +330,7 @@ print(round(np.linalg.cond(Vd), 2), round(np.linalg.cond(Vd.T @ Vd)))   # 3404.5
 
 **Why/When:** Least-squares fitted values are $Pb$ (the hat matrix); LayerNorm's mean-centering projects onto the complement of $\mathbf{1}$; PCGrad and Gram–Schmidt remove one gradient or feature direction from another.
 
-**Key eq:** $p=\dfrac{a^\top b}{a^\top a}\,a$ · $P=A(A^\top A)^{-1}A^\top=QQ^\top$ · $P^2=P=P^\top$ · $\mathrm{tr}(P)=\mathrm{rank}(P)$
+**Key eq:** $p=\dfrac{a^\top b}{a^\top a} a$ · $P=A(A^\top A)^{-1}A^\top=QQ^\top$ · $P^2=P=P^\top$ · $\mathrm{tr}(P)=\mathrm{rank}(P)$
 
 **Example:**
 
@@ -352,7 +352,7 @@ print(g1 - (g1 @ g2) / (g2 @ g2) * g2)                 # [0.5 0.5]  conflict rem
 - **Do not form $P$ or invert $A^\top A$:** $P$ is $n\times n$ (huge for $n$ samples) and $(A^\top A)^{-1}$ squares $\kappa$. Use `Q, _ = qr(A)` and $Pb=Q(Q^\top b)$, or `lstsq`.
 - **Rank-deficient $A$:** if the columns are dependent, $A^\top A$ is singular; use $P=AA^{+}$ (pinv) or QR with pivoting. The trace still equals $\mathrm{rank}(A)$, not the number of columns.
 - **Classical Gram–Schmidt loses orthogonality:** in floating point $Q^\top Q$ drifts from $I$ when columns are nearly dependent; use modified Gram–Schmidt or Householder QR (`np.linalg.qr`). Also zero or tiny $a$ gives $0/0$ in $a^\top b/a^\top a$.
-- **Complement projector:** $I-P$ projects onto the orthogonal complement; $x-\bar x\mathbf{1}$ (LayerNorm's centring: $[1,2,4]\to[-1.333,-0.333,1.667]$) is $(I-\tfrac1n\mathbf{1}\mathbf{1}^\top)x$, a rank-$(n-1)$ projection that annihilates constant shifts.
+- **Complement projector:** $I-P$ projects onto the orthogonal complement; $x-\bar x\mathbf{1}$ (LayerNorm's centring: $[1,2,4]\to[-1.333,-0.333,1.667]$) is $(I-\tfrac1n\mathbf{1}\mathbf{1}^\top)x$, a $\text{rank-}(n-1)$ projection that annihilates constant shifts.
 - **Leverage:** $\mathrm{tr}(P)$ equals the number of fitted parameters (2 above), and the diagonal $P_{ii}\in[0,1]$ measures how much sample $i$ pulls its own fit; sample points with $P_{ii}\to1$ are interpolated.
 - **Floating-point idempotence:** `P @ P == P` fails exactly even when `allclose` passes; test with tolerance, and re-orthogonalise after many iterations.
 - **Projection is not clipping:** projected gradient onto a subspace is linear and preserves direction structure, whereas projection onto a ball or box is non-linear (norm clipping); do not confuse `clip_grad_norm_` with a subspace projection.

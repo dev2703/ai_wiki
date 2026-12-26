@@ -85,13 +85,13 @@ print([round(v, 2) for v in torch.softmax(z, 0).tolist()])                      
 
 ### Top-k, Top-p, and Min-p Sampling
 
-**What:** Three truncations cut the low-probability tail before sampling. Top-k keeps the $k$ most likely tokens, top-p (nucleus) keeps the smallest set whose cumulative mass reaches $p_{\mathrm{top}}$, and min-p keeps tokens with probability at least $p_{\mathrm{min}}\,P_{\max}$. Top-p and min-p adapt to how peaked the distribution is; fixed top-k does not.
+**What:** Three truncations cut the low-probability tail before sampling. Top-k keeps the $k$ most likely tokens, top-p (nucleus) keeps the smallest set whose cumulative mass reaches $p_{\mathrm{top}}$, and min-p keeps tokens with probability at least $p_{\mathrm{min}} P_{\max}$. Top-p and min-p adapt to how peaked the distribution is; fixed top-k does not.
 
 **Why/When:** Open-ended generation defaults (top-p 0.9–0.95, or min-p around 0.1, often with $T$ near 1); the filters remove garbage tail tokens that make pure sampling incoherent.
 
 **Key eq:**
 
-$$V_{\mathrm{nuc}} = \min\left\lbrace S : \sum_{v \in S} P(v) \ge p_{\mathrm{top}} \right\rbrace, \qquad V_{\mathrm{minp}} = \left\lbrace v : P(v) \ge p_{\mathrm{min}}\,P_{\max} \right\rbrace$$
+$$V_{\mathrm{nuc}} = \min\left\lbrace S : \sum_{v \in S} P(v) \ge p_{\mathrm{top}} \right\rbrace, \qquad V_{\mathrm{minp}} = \left\lbrace v : P(v) \ge p_{\mathrm{min}} P_{\max} \right\rbrace$$
 
 **Example:**
 
@@ -132,9 +132,9 @@ print(keep_counts(hot.tolist()), [round(v, 4) for v in hot.tolist()])   # (3, 3,
 
 **Key eq:**
 
-$$z'_v = z_v / \theta_{\mathrm{rep}}\ \text{if}\ z_v \gt 0, \qquad z'_v = z_v\,\theta_{\mathrm{rep}}\ \text{if}\ z_v \lt 0, \qquad \theta_{\mathrm{rep}} \gt 1$$
+$$z'_v = z_v / \theta_{\mathrm{rep}}\ \text{if}\ z_v \gt 0, \qquad z'_v = z_v \theta_{\mathrm{rep}}\ \text{if}\ z_v \lt 0, \qquad \theta_{\mathrm{rep}} \gt 1$$
 
-$$z'_v = z_v - \alpha_{\mathrm{freq}}\,\mathrm{count}(v) - \beta_{\mathrm{pres}}\,\mathbf{1}[v \in \text{generated}]$$
+$$z'_v = z_v - \alpha_{\mathrm{freq}} \mathrm{count}(v) - \beta_{\mathrm{pres}} \mathbf{1}[v \in \text{generated}]$$
 
 $$x_t = \arg\max_{v \in V_{\mathrm{head}}} \left[\log P_{\mathrm{exp}}(v) - \log P_{\mathrm{ama}}(v)\right], \quad V_{\mathrm{head}} = \left\lbrace v : P_{\mathrm{exp}}(v) \ge \alpha_{\mathrm{cd}} \max_u P_{\mathrm{exp}}(u) \right\rbrace$$
 
@@ -178,7 +178,7 @@ print(pe.argmax().item())                                  # 0 : expert alone wo
 
 **Key eq:**
 
-$$P'(v \mid x_{\lt t}) = \frac{P(v \mid x_{\lt t})}{Z_t}\,\mathbf{1}[v \in M_t], \qquad Z_t = \sum_{u \in M_t} P(u \mid x_{\lt t})$$
+$$P'(v \mid x_{\lt t}) = \frac{P(v \mid x_{\lt t})}{Z_t} \mathbf{1}[v \in M_t], \qquad Z_t = \sum_{u \in M_t} P(u \mid x_{\lt t})$$
 
 **Example:**
 

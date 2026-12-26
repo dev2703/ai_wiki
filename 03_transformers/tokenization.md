@@ -86,7 +86,7 @@ print(list("café".encode("utf-8")))    # [99, 97, 102, 195, 169]
 
 **Key eq:**
 
-$$\mathrm{score}(a, b) = \frac{\mathrm{count}(ab)}{\mathrm{count}(a)\,\mathrm{count}(b)} \quad (\text{merge pair maximizing } \log \mathrm{score})$$
+$$\mathrm{score}(a, b) = \frac{\mathrm{count}(ab)}{\mathrm{count}(a) \mathrm{count}(b)} \quad (\text{merge pair maximizing } \log \mathrm{score})$$
 
 **Example:**
 
@@ -206,7 +206,7 @@ print(sum(x != -100 for x in labels), "/", len(labels)) # 2 / 7
 
 **Key eq:**
 
-$$\text{visually equal } s_1 \equiv_{\mathrm{glyph}} s_2 \;\not\Rightarrow\; \mathrm{encode}(s_1) = \mathrm{encode}(s_2) \quad (\text{e.g., NFC vs NFD, trailing space})$$
+$$\text{visually equal } s_1 \equiv_{\mathrm{glyph}} s_2 \ \not\Rightarrow\  \mathrm{encode}(s_1) = \mathrm{encode}(s_2) \quad (\text{e.g., NFC vs NFD, trailing space})$$
 
 **Example:**
 
