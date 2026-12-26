@@ -42,7 +42,7 @@ File header (2 lines max, then straight into the first card):
 - **Example:** exactly one fenced block of ≤12 lines with concrete numbers, tensor shapes or runnable code. **Run every number through Python before committing.** Do not restate the definition with symbols.
 - **Gotchas & Edge Cases:** at least 3 bullets, aim for 5–8+, **no upper length cap**. Each bullet starts with a bold trap name and states the concrete failure plus the fix. Cover degenerate inputs, sign/base/shape conventions, dtype/precision, library defaults, and the ways the concept gets misused in ML practice.
 - **See / Learn more:** dense internal links to built files only (relative path + exact GitHub slug). External links must pass `python3 scripts/lint_wiki.py --check-urls`. Prefer official docs, original project pages, Distill, Lil'Log, and stable university course notes.
-- **Unbuilt directories** (`17_frontier/` … `99_cheatsheets/`) are referenced as inline code, e.g. `17_frontier/reasoning_agents.md`, never as Markdown links, until the file exists.
+- **Unbuilt directories** (`99_cheatsheets/`) are referenced as inline code, e.g. `99_cheatsheets/equations.md`, never as Markdown links, until the file exists.
 - **Banned filler** (linted, case-insensitive): `In this section`, `It is important to note`, `Essentially`, `Let's explore`. Cut the phrase; the sentence almost always survives without it.
 - **Canonical names:** card headings are short, stable, Title Case nouns without math, code or emoji. Anchors are derived from them, so renaming a heading breaks inbound links.
 
@@ -218,7 +218,7 @@ The same symbol means different things across subfields. Every card **names the 
 - **Silent rounding mismatches:** prose saying `0.67` while the code prints `0.665` reads as an error. Copy printed values or state the rounding.
 - **Duplicate canonical cards:** before writing a card, check the [Canonical-Home Anti-Duplication Table](#canonical-home-anti-duplication-table). A non-home file gets a one-line pointer in **See**, not a second full card.
 - **Dead external URLs:** many sites return 403 to scripts, move docs, or go behind logins. Run `--check-urls`, prefer stable official docs, and never cite a URL you have not fetched.
-- **Links to unbuilt directories:** a Markdown link to `17_frontier/reasoning_agents.md` before it exists is a 404. Use inline code until the file lands, then convert all mentions in one pass.
+- **Links to unbuilt directories:** a Markdown link to `99_cheatsheets/equations.md` before it exists is a 404. Use inline code until the file lands, then convert all mentions in one pass.
 - **Anchor mismatches between parallel writers:** agent A links `#kl-divergence` while agent B titles the card `KL-Divergence (Relative Entropy)`. Locked H3 names in the manifest below are the contract; do not rename them without updating every inbound link.
 - **Git staging races:** `git add -A` or `git commit -a` sweeps up other agents' work in progress. Stage explicit paths only (`git add 00_math/linear_algebra.md`), and review `git diff --cached` before committing.
 - **Concurrent edits to shared files:** README.md, STYLE.md and index files are edited by one owner at a time. Others propose changes rather than overwrite them.
@@ -237,9 +237,9 @@ One full card lives in the **canonical home**. Every other file links there and 
 | Self-attention, MHA, MQA/GQA, MLA | `03_transformers/attention.md` | `05_llm_systems/flashattention.md` (kernels), `05_llm_systems/inference_serving.md` (KV size), `03_transformers/transformer_block.md` |
 | Cross-attention | `03_transformers/attention.md` | `14_multimodal_vlm/vlm_architectures.md` (Flamingo gating, visual-token cost) |
 | Dynamic resolution, NaViT, 2D RoPE | `12_computer_vision/vision_transformers.md` | `14_multimodal_vlm/vlm_architectures.md` (AnyRes tiling, M-RoPE) |
-| Benchmark contamination | `09_evaluation/eval_design.md` | `14_multimodal_vlm/vlm_tasks_eval.md` (multimodal leakage) |
+| Benchmark contamination | `09_evaluation/eval_design.md` | `14_multimodal_vlm/vlm_tasks_eval.md` (multimodal leakage), `17_frontier/reasoning_agents.md` |
 | LayerNorm, RMSNorm | `02_deep_learning/regularization_norm.md` | `03_transformers/transformer_block.md` (pre- vs post-norm placement) |
-| Adam, AdamW, Muon, LR schedules (warmup, cosine, WSD) | `02_deep_learning/optimizers.md` | `04_llm_training/pretraining_scaling.md`, `05_llm_systems/distributed_training.md` (optimizer-state memory) |
+| Adam, AdamW, Muon, LR schedules (warmup, cosine, WSD) | `02_deep_learning/optimizers.md` | `04_llm_training/pretraining_scaling.md`, `05_llm_systems/distributed_training.md` (optimizer-state memory), `17_frontier/architectures_efficiency.md` |
 | PPO (clipped surrogate, GAE) | `06_rl/policy_gradients.md` | `07_rl_for_llms/policy_optimization.md` (token-level LLM PPO, GRPO deltas) |
 | Diffusion (DDPM/DDIM, score SDEs, CFG) | `11_generative_models/diffusion.md` | `14_multimodal_vlm/vlm_architectures.md` (Transfusion's joint loss), `15_robotics_embodied/policy_architectures.md` (diffusion policy), `16_world_models/video_world_models.md` |
 | Score matching foundations, CD | `11_generative_models/flows_ebms.md` | `11_generative_models/diffusion.md` (score SDEs, noise-prediction link) |
@@ -247,7 +247,7 @@ One full card lives in the **canonical home**. Every other file links there and 
 | Confidence intervals, power, sample size | `09_evaluation/eval_design.md` | `00_math/probability_stats.md` (CLT, Wald vs Wilson), `15_robotics_embodied/embodied_reasoning_eval.md` (robot trials) |
 | Behavior cloning | `06_rl/imitation_offline.md` | `15_robotics_embodied/robot_learning.md` (ACT, action chunking) |
 | Contrastive learning / InfoNCE | `12_computer_vision/self_supervised.md` | `14_multimodal_vlm/contrastive_vl.md` (CLIP/SigLIP), `00_math/information_theory.md` (MI lower bound) |
-| KV cache | `05_llm_systems/inference_serving.md` | `03_transformers/attention.md` (MQA/GQA/MLA savings), `05_llm_systems/speculative_decoding.md` |
+| KV cache | `05_llm_systems/inference_serving.md` | `03_transformers/attention.md` (MQA/GQA/MLA savings), `05_llm_systems/speculative_decoding.md`, `17_frontier/architectures_efficiency.md` |
 | 4-model RLHF setup (policy, reference, reward, value) | `07_rl_for_llms/rlhf_pipeline.md` | `07_rl_for_llms/rl_training_systems.md` (memory/placement), `07_rl_for_llms/policy_optimization.md` |
 | Perplexity | `00_math/information_theory.md` | `09_evaluation/gen_retrieval_metrics.md`, `04_llm_training/pretraining_scaling.md` |
 | Knowledge distillation | `04_llm_training/compression.md` | `08_reasoning/reasoning_models.md` (reasoning-trace distillation), `07_rl_for_llms/synthetic_data.md` |
@@ -414,11 +414,17 @@ Resulting slugs, for example: `rank-span-and-null-space`, `forward-vs-reverse-mo
 - `16_world_models/jepa_predictive.md`: `Joint-Embedding Predictive Architecture Foundations` · `V-JEPA and Spatiotemporal Masking in Video` · `Action-Conditioned JEPA and Latent Planning` · `Handling Stochasticity and Multimodal Futures in JEPA` · `JEPA vs Generative Reconstruction World Models`
 - `16_world_models/world_models_for_robotics.md`: `Model-Predictive Planning in Learned World Models` · `Synthetic Policy Evaluation with World Models` · `World Models for Data Augmentation and Counterfactual Rollouts` · `Inverse Dynamics Models and Video-to-Action Pretraining` · `Deployment Limits, Latency, and Safety of Embodied World Models`
 
+**`17_frontier/` — ACTIVE NOW.** Files `README.md` (module index) plus four dated snapshot files (as of 2026-12) with **locked H3 card names**:
+
+- `17_frontier/reasoning_agents.md`: `Long-Horizon Autonomous Software and Computer-Use Agents` · `Agentic RL Scaling, Online Self-Play, and Verifiable Environments` · `Recursive Test-Time Scaling, Latent Reasoning, and Meta-Search` · `Continual Learning, Persistent Memory, and Test-Time Adaptation` · `Frontier Agent Evaluation, Contamination, and Security Arms Race`
+- `17_frontier/robotics_vla.md`: `Generalist VLA Scaling and Open-World Zero-Shot Control` · `Post-Training VLAs with Online RL and Preference Feedback` · `Humanoid Whole-Body Locomotion and Dexterous Manipulation` · `Tactile, Force, and Audio Multimodal Embodied Foundation Models` · `Robot Data Scaling Laws, Human Video Transfer, and Real-World Bottlenecks`
+- `17_frontier/world_models.md`: `Real-Time Interactive Video World Models and Autoregressive Diffusion` · `World Action Models and Unified Video-Policy Foundation Models` · `3D-Consistent and Physics-Grounded Generative Simulators` · `Scaling Predictive Latent World Models and Action-Conditioned JEPAs` · `Closing the Sim-to-Real Verification Gap with Learned Evaluators`
+- `17_frontier/architectures_efficiency.md`: `Native Sparse Attention and Sub-Quadratic Long-Context Backbones` · `Ultra-Sparse Fine-Grained MoE and Auxiliary-Loss-Free Routing` · `FP8, FP4, and Sub-4-Bit Native Training and Inference` · `Diffusion Language Models and Non-Autoregressive Parallel Decoding` · `Next-Generation Optimizers, Scaling Laws, and Disaggregated Inference Systems`
+
 **Planned (not yet built):**
 
 | Directory | Files |
 | --- | --- |
-| `17_frontier/` | `README.md`, `reasoning_agents.md`, `robotics_vla.md`, `world_models.md`, `architectures_efficiency.md` |
 | `99_cheatsheets/` | `equations.md`, `decoding_table.md`, `memory_parallelism_formulas.md`, `failure_modes_fixes.md`, `decision_trees.md`, `notation_glossary.md` |
 
 ---

@@ -209,13 +209,22 @@ Index & cross-cutting world-model gotchas: [16_world_models/README.md](16_world_
 | [jepa_predictive.md](16_world_models/jepa_predictive.md) | JEPA foundations, V-JEPA spatiotemporal masking, action-conditioned JEPA, multimodal futures, JEPA vs generative models |
 | [world_models_for_robotics.md](16_world_models/world_models_for_robotics.md) | MPC/MPPI in learned models, synthetic policy eval, counterfactual augmentation, IDM/video-to-action, deployment limits |
 
+### `17_frontier/` — Frontier Research Snapshots (as of 2026-12)
+Index & cross-cutting frontier gotchas: [17_frontier/README.md](17_frontier/README.md)
+
+| File | Scope |
+| --- | --- |
+| [reasoning_agents.md](17_frontier/reasoning_agents.md) | Long-horizon coding/GUI agents, agentic RL & self-play, recursive/latent test-time scaling, TTT/persistent memory, eval & security arms race |
+| [robotics_vla.md](17_frontier/robotics_vla.md) | Open-world VLA scaling, online RL & preference post-training, humanoid loco-manipulation, tactile/force/audio models, robot data scaling laws |
+| [world_models.md](17_frontier/world_models.md) | Real-time interactive video diffusion, world action models, 3D/physics-grounded simulators, scaling predictive JEPAs, learned policy evaluators |
+| [architectures_efficiency.md](17_frontier/architectures_efficiency.md) | Native sparse & hybrid backbones, ultra-sparse MoE routing, FP8/FP4/sub-4-bit training, diffusion LMs, Muon/SOAP/inference-optimal scaling & DualPath |
+
 ## Planned Roadmap
 
 Directories below are planned and will be added incrementally (listed as plain text until written so there are no broken links):
 
 | Directory | Planned Scope |
 | --- | --- |
-| `17_frontier/` | Dated frontier research snapshots (reasoning/agents, robotics/VLA, world models, architectures/efficiency) |
 | `99_cheatsheets/` | Compiled cross-wiki cheatsheets: equations, decoding, memory/parallelism formulas, failure modes, decision trees, notation glossary |
 
 ## Continual Development
