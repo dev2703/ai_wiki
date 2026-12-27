@@ -219,6 +219,18 @@ Index & cross-cutting frontier gotchas: [17_frontier/README.md](17_frontier/READ
 | [world_models.md](17_frontier/world_models.md) | Real-time interactive video diffusion, world action models, 3D/physics-grounded simulators, scaling predictive JEPAs, learned policy evaluators |
 | [architectures_efficiency.md](17_frontier/architectures_efficiency.md) | Native sparse & hybrid backbones, ultra-sparse MoE routing, FP8/FP4/sub-4-bit training, diffusion LMs, Muon/SOAP/inference-optimal scaling & DualPath |
 
+### `18_physical_foundations/` — Electronics, Robotics CAD & Physics Foundations
+Index & cross-cutting physical-layer gotchas: [18_physical_foundations/README.md](18_physical_foundations/README.md)
+
+| File | Scope |
+| --- | --- |
+| [basic_electronics.md](18_physical_foundations/basic_electronics.md) | Ohm/Kirchhoff/dividers, RC/RLC filters, diodes/MOSFETs/H-bridges, op-amps/ADCs/signal conditioning, power rails/regulators/batteries/grounding |
+| [actuators_embedded.md](18_physical_foundations/actuators_embedded.md) | Brushed/BLDC/stepper physics, gearboxes & reflected inertia, PWM/current loops, encoders/IMUs/load cells/tactile, UART/I2C/SPI/CAN/EtherCAT |
+| [cad_mechanical_design.md](18_physical_foundations/cad_mechanical_design.md) | Parametric B-Rep modeling, assemblies & mates, ISO fits/tolerances/GD&T, beams/buckling/fatigue, DFM for 3D printing/CNC/fasteners |
+| [robot_models_urdf_mjcf.md](18_physical_foundations/robot_models_urdf_mjcf.md) | URDF/Xacro/SDF/MJCF tradeoffs, mass/CoM/inertia tensors, joints/mimic/closed loops, meshes/convex decomposition, actuator & calibration tags |
+| [rigid_body_physics.md](18_physical_foundations/rigid_body_physics.md) | Newton-Euler/spatial dynamics, Lagrangian & manipulator eq, friction/restitution/LCP contact, symplectic/stiff ODE integrators, continuum/MPM/fluids |
+| [physics_based_ml.md](18_physical_foundations/physics_based_ml.md) | Differentiable physics & analytical grads, PINNs & PDE residuals, FNO/DeepONet/MeshGraphNets, HNN/LNN/DeLaN, equivariance & conservation biases |
+
 ### `99_cheatsheets/` — Compiled Cross-Wiki Cheatsheets
 Index & cross-cutting cheatsheet gotchas: [99_cheatsheets/README.md](99_cheatsheets/README.md)
 
@@ -233,7 +245,7 @@ Index & cross-cutting cheatsheet gotchas: [99_cheatsheets/README.md](99_cheatshe
 
 ## Continual Development
 
-All core modules and compiled cheatsheets (`00_math/` through `99_cheatsheets/`) are live. This wiki evolves continually with new AI/ML and robotics research directions — add future modules using [STYLE.md](STYLE.md) and run the repository linter before committing:
+All core modules, physical-layer foundations, and compiled cheatsheets (`00_math/` through `18_physical_foundations/` and `99_cheatsheets/`) are live. This wiki evolves continually with new AI/ML and robotics research directions — add future modules using [STYLE.md](STYLE.md) and run the repository linter before committing:
 
 ```bash
 python3 scripts/lint_wiki.py

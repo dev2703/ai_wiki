@@ -1,6 +1,6 @@
 # Robotics & Embodied AI (`15_robotics_embodied/`)
 
-> Scope: SE(3) geometry/kinematics/control, imitation & action chunking, diffusion/flow/FAST/3D visuomotor policies, Vision-Language-Action (VLA) models, sim2real & robot datasets (OXE), and embodied reasoning & evaluation protocols. · **Prereqs:** [06_rl/README.md](../06_rl/README.md) · [11_generative_models/README.md](../11_generative_models/README.md) · [12_computer_vision/README.md](../12_computer_vision/README.md) · [14_multimodal_vlm/README.md](../14_multimodal_vlm/README.md) · **Style Guide:** [STYLE.md](../STYLE.md)
+> Scope: SE(3) geometry/kinematics/control, imitation & action chunking, diffusion/flow/FAST/3D visuomotor policies, Vision-Language-Action (VLA) models, sim2real & robot datasets (OXE), and embodied reasoning & evaluation protocols. · **Prereqs:** [06_rl/README.md](../06_rl/README.md) · [11_generative_models/README.md](../11_generative_models/README.md) · [12_computer_vision/README.md](../12_computer_vision/README.md) · [14_multimodal_vlm/README.md](../14_multimodal_vlm/README.md) · [18_physical_foundations/README.md](../18_physical_foundations/README.md) · **Style Guide:** [STYLE.md](../STYLE.md)
 
 ## How These Topics Connect
 

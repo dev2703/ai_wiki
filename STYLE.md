@@ -70,6 +70,7 @@ GitHub renders math with MathJax **after** the Markdown parser runs. Markdown th
 - **Double backslash:** `\\` becomes `\` after Markdown, which kills line breaks inside `aligned`. Use a fenced ` ```math ` block for multi-line environments.
 - **Angle brackets:** `$a<b$` is fine, but `<b` followed by letters can be read as an HTML tag. Use `\lt` and `\gt` when a letter follows.
 - **Spacing macros (`\,`, `\;`, `\:`, `\!`):** Markdown treats these as backslash escapes of ASCII punctuation and strips the backslash before MathJax sees them, so `\,` renders as a literal comma on GitHub (e.g. `min(a,b)\,c` becomes `min(a,b),c`). Use plain spaces, `\ ` (backslash-space), or a fenced ` ```math ` block.
+- **Blocked macros:** GitHub refuses `\operatorname`, `\phantom`, `\colorbox`, `\definecolor`, `\mathchoice` and a few others, and prints an error box instead of the formula. Write `\mathrm{rank}` for named operators.
 - **Inline code is not math:** nothing between backticks renders as LaTeX, and that is also the safe way to show a literal `$`.
 
 ### Pipes in Tables
@@ -260,6 +261,11 @@ One full card lives in the **canonical home**. Every other file links there and 
 | PCA / SVD low-rank | `00_math/linear_algebra.md` | `01_classic_ml/dim_reduction.md` (centering, sign flips, whitening, explained var delta) |
 | I-JEPA and self-supervised JEPA | `12_computer_vision/self_supervised.md` | `16_world_models/jepa_predictive.md` (world-model JEPA, V-JEPA, action-conditioned planning) |
 | MMRV (rank violation) | `15_robotics_embodied/embodied_reasoning_eval.md` | `16_world_models/world_models_for_robotics.md` (synthetic policy evaluation) |
+| Motor, transmission, and reflected-inertia physics | `18_physical_foundations/actuators_embedded.md` | `15_robotics_embodied/robotics_basics.md` (joint-space control & safety limits) |
+| URDF/SDF/MJCF and inertia tensors | `18_physical_foundations/robot_models_urdf_mjcf.md` | `15_robotics_embodied/sim2real_data.md` (engine soft-contact tuning & digital twins) |
+| Newton-Euler, Lagrangian, and complementarity physics | `18_physical_foundations/rigid_body_physics.md` | `15_robotics_embodied/sim2real_data.md` (MuJoCo/PhysX engine approximations) |
+| Symplectic and stiff ODE integrators | `18_physical_foundations/rigid_body_physics.md` | `15_robotics_embodied/sim2real_data.md` (contact-step stability) |
+| PINNs, neural operators, and differentiable physics | `18_physical_foundations/physics_based_ml.md` | `16_world_models/latent_world_models.md` (learned RL dynamics) |
 
 ---
 
@@ -421,6 +427,15 @@ Resulting slugs, for example: `rank-span-and-null-space`, `forward-vs-reverse-mo
 - `17_frontier/world_models.md`: `Real-Time Interactive Video World Models and Autoregressive Diffusion` · `World Action Models and Unified Video-Policy Foundation Models` · `3D-Consistent and Physics-Grounded Generative Simulators` · `Scaling Predictive Latent World Models and Action-Conditioned JEPAs` · `Closing the Sim-to-Real Verification Gap with Learned Evaluators`
 - `17_frontier/architectures_efficiency.md`: `Native Sparse Attention and Sub-Quadratic Long-Context Backbones` · `Ultra-Sparse Fine-Grained MoE and Auxiliary-Loss-Free Routing` · `FP8, FP4, and Sub-4-Bit Native Training and Inference` · `Diffusion Language Models and Non-Autoregressive Parallel Decoding` · `Next-Generation Optimizers, Scaling Laws, and Disaggregated Inference Systems`
 
+**`18_physical_foundations/` — ACTIVE NOW.** Files `README.md` (module index) plus six topic files with **locked H3 card names**:
+
+- `18_physical_foundations/basic_electronics.md`: `Ohms Law, Kirchhoffs Laws, and Resistive Dividers` · `Capacitors, Inductors, and RC RLC Filters` · `Diodes, MOSFETs, and H-Bridge Switching` · `Op-Amps, ADCs, and Sensor Signal Conditioning` · `Power Rails, Regulators, Batteries, and Grounding`
+- `18_physical_foundations/actuators_embedded.md`: `Brushed DC, BLDC, and Stepper Motor Physics` · `Gearboxes, Transmissions, and Reflected Inertia` · `PWM, Motor Drivers, and Current Sensing Loops` · `Encoders, IMUs, Load Cells, and Tactile Transducers` · `UART, I2C, SPI, CAN, and Real-Time Embedded Buses`
+- `18_physical_foundations/cad_mechanical_design.md`: `Parametric B-Rep Modeling, Constraints, and Design Intent` · `Assemblies, Kinematic Mates, and Interference Checks` · `Engineering Tolerances, Fits, and Geometric Dimensioning` · `Structural Sizing, Beams, Buckling, and Fatigue` · `DFM for 3D Printing, CNC Machining, and Fasteners`
+- `18_physical_foundations/robot_models_urdf_mjcf.md`: `URDF, Xacro, SDF, and MJCF Format Tradeoffs` · `Mass, Center of Mass, and Inertia Tensors in Robot Models` · `Joint Definitions, Limits, Mimic Joints, and Closed Loops` · `Visual Meshes, Convex Decomposition, and Collision Primitives` · `Actuator Models, Transmission Tags, and Calibration Validation`
+- `18_physical_foundations/rigid_body_physics.md`: `Newton-Euler Equations and Spatial Rigid-Body Dynamics` · `Lagrangian Mechanics and the Manipulator Equation` · `Friction, Restitution, and Complementarity Contact Models` · `ODE Integrators, Symplectic Methods, and Stiff Systems` · `Continuum, Soft-Body, and Fluid Physics Basics`
+- `18_physical_foundations/physics_based_ml.md`: `Differentiable Physics Engines and Analytical Gradients` · `Physics-Informed Neural Networks and PDE Residuals` · `Neural Operators, FNO, and MeshGraphNets` · `Hamiltonian, Lagrangian, and Structure-Preserving Networks` · `Symmetries, Equivariance, and Conservation Inductive Biases`
+
 **`99_cheatsheets/` — ACTIVE NOW.** Files `README.md` (module index) plus six compiled cross-wiki cheatsheet files with **locked H3 card names**:
 
 - `99_cheatsheets/equations.md`: `Math, Probability, and Information Theory Equations` · `Optimization, Normalization, and Sequence Backbone Equations` · `RL, Alignment, and Preference Optimization Equations` · `Generative Modeling, Vision, and World Model Equations` · `Robotics Kinematics, Control, and Evaluation Statistics Equations`
@@ -430,7 +445,7 @@ Resulting slugs, for example: `rank-span-and-null-space`, `forward-vs-reverse-mo
 - `99_cheatsheets/decision_trees.md`: `Choosing Model Families Across Tabular, Vision, and Sequences` · `Choosing Adaptation Strategy Across Prompting, RAG, SFT, and RL` · `Choosing Agentic Architecture Across Workflows, Loops, and Graphs` · `Choosing Generative, Vision, and World-Model Paradigms` · `Choosing Robotics Policy, Serving, and Evaluation Pipelines`
 - `99_cheatsheets/notation_glossary.md`: `Greek Letter Collisions Across AI and ML Subfields` · `Latin Symbols, Operators, and Tensor Shape Conventions` · `Sign, Base, Direction, and Divisor Conventions` · `PyTorch, NumPy, and Systems API Traps` · `Cross-Wiki Acronym Glossary and Acronym Collisions`
 
-All planned modules (`00_math/` through `99_cheatsheets/`) are now live.
+All planned modules (`00_math/` through `18_physical_foundations/` and `99_cheatsheets/`) are now live.
 
 ---
 

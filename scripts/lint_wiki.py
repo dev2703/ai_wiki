@@ -43,6 +43,7 @@ BANNED_PHRASES = [
     r"\blet['’]s explore\b",
 ]
 BANNED_RE = [re.compile(p, re.IGNORECASE) for p in BANNED_PHRASES]
+BLOCKED_MACRO_RE = re.compile(r"\\(?:operatorname|[hv]?phantom|f?colorbox|definecolor|mathchoice|DeclareMathOperator)")  # GitHub refuses these
 
 FIELD_RE = re.compile(r"^\*\*[^*\n]{1,60}?:\*\*")
 WHAT_RE = re.compile(r"^\*\*What:\*\*\s*(.*)$")
@@ -219,8 +220,13 @@ Problem = tuple[str, int, str]  # (file, line, message)
 
 def check_common(doc: Doc, repo: Repo, problems: list[Problem], urls: dict[str, list[str]]) -> None:
     f = rel(doc.path)
-    in_display_math = False
+    in_display_math = in_math_fence = False
     for ln in doc.lines:
+        if ln.fence == "open":
+            in_math_fence = ln.raw.strip() == "```math"
+        if not ln.in_code or (in_math_fence and ln.fence == "body"):
+            if m := BLOCKED_MACRO_RE.search(strip_inline_code(ln.raw)):
+                problems.append((f, ln.no, f"GitHub blocks this math macro: {m.group(0)}"))
         if ln.in_code:
             continue
         line = strip_inline_code(ln.raw)
