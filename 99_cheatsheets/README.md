@@ -1,6 +1,6 @@
 # Compiled Cross-Wiki Cheatsheets (`99_cheatsheets/`)
 
-> Scope: fast-recall cross-wiki reference sheets synthesizing `00_math/` through `17_frontier/` into equation tables, decoding matrices, memory/parallelism calculators, failure-mode diagnostics, decision trees, and notation/acronym glossaries. · **Prereqs:** [00_math/README.md](../00_math/README.md) · [02_deep_learning/README.md](../02_deep_learning/README.md) · [03_transformers/README.md](../03_transformers/README.md) · [04_llm_training/README.md](../04_llm_training/README.md) · [05_llm_systems/README.md](../05_llm_systems/README.md) · [06_rl/README.md](../06_rl/README.md) · [07_rl_for_llms/README.md](../07_rl_for_llms/README.md) · [09_evaluation/README.md](../09_evaluation/README.md) · [10_agentic_ai/README.md](../10_agentic_ai/README.md) · [11_generative_models/README.md](../11_generative_models/README.md) · [15_robotics_embodied/README.md](../15_robotics_embodied/README.md) · [16_world_models/README.md](../16_world_models/README.md) · [17_frontier/README.md](../17_frontier/README.md) · **Style Guide:** [STYLE.md](../STYLE.md)
+> Scope: fast-recall cross-wiki reference sheets synthesizing `00_math/` through `18_physical_foundations/` into equation tables, decoding matrices, memory/parallelism calculators, failure-mode diagnostics, decision trees, and notation/acronym glossaries. · **Prereqs:** [00_math/README.md](../00_math/README.md) · [02_deep_learning/README.md](../02_deep_learning/README.md) · [03_transformers/README.md](../03_transformers/README.md) · [04_llm_training/README.md](../04_llm_training/README.md) · [05_llm_systems/README.md](../05_llm_systems/README.md) · [06_rl/README.md](../06_rl/README.md) · [07_rl_for_llms/README.md](../07_rl_for_llms/README.md) · [09_evaluation/README.md](../09_evaluation/README.md) · [10_agentic_ai/README.md](../10_agentic_ai/README.md) · [11_generative_models/README.md](../11_generative_models/README.md) · [15_robotics_embodied/README.md](../15_robotics_embodied/README.md) · [16_world_models/README.md](../16_world_models/README.md) · [17_frontier/README.md](../17_frontier/README.md) · [18_physical_foundations/README.md](../18_physical_foundations/README.md) · **Style Guide:** [STYLE.md](../STYLE.md)
 
 ## How These Cheatsheets Connect
 
@@ -11,6 +11,7 @@ flowchart LR
     RL["06_rl/ + 07_rl_for_llms/<br/>10_agentic_ai/"]
     MOD["11_generative_models/ + 12_computer_vision/<br/>13_state_space_models/ + 14_multimodal_vlm/"]
     EMB["15_robotics_embodied/ + 16_world_models/<br/>17_frontier/ (as of 2026-12)"]
+    PHYS["18_physical_foundations/<br/>Electronics, CAD, Physics"]
 
     EQ["equations.md<br/>Core Formulas"]
     DEC["decoding_table.md<br/>Sampling & Search"]
@@ -45,6 +46,9 @@ flowchart LR
 
     EQ --> GLOSS
     FAIL --> GLOSS
+    PHYS --> EQ
+    PHYS --> FAIL
+    PHYS --> GLOSS
 ```
 
 ## Module Index & Locked Anchors
