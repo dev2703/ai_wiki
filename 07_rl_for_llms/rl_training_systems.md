@@ -58,11 +58,15 @@ $$
 **Example:**
 
 ```python
-N, Wg, Wt, switch = 64, 40 * 64, 22 * 64, 4.0  # GPU-seconds; mode-switch seconds
-colo = (Wg + Wt) / N + switch                  # every GPU does both phases
-dis = lambda n: max(Wg / n, Wt / (N - n))      # overlapped pools, free weight sync
-best = min(range(1, N), key=dis)
-print(colo, best, round(dis(best), 2), dis(32))  # 66.0 41 62.44 80.0
+N, Wg, Wt, switch = 64, 40 * 64, 22 * 64, 4.0                  # GPU-seconds; switch overhead
+colo = lambda wg, sw=switch: (wg + Wt) / N + sw
+dis = lambda n, wg: max(wg / n, Wt / (N - n))
+best = min(range(1, N), key=lambda n: dis(n, Wg))
+print("no_switch:", colo(Wg, 0.0), "vs", round(dis(best, Wg), 2))  # no_switch: 62.0 vs 62.44
+print(f"4s_switch: colo={colo(Wg):.1f} best({best}/{N-best})={dis(best, Wg):.2f} 32/32={dis(32, Wg):.1f}")
+# 4s_switch: colo=66.0 best(41/23)=62.44 32/32=80.0
+print(f"2x_CoT:    colo={colo(2*Wg):.1f} fixed({best}/{N-best})={dis(best, 2*Wg):.2f}")
+# 2x_CoT:    colo=106.0 fixed(41/23)=124.88
 ```
 
 **Gotchas & Edge Cases:**
