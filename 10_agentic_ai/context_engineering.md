@@ -64,9 +64,11 @@ $$
 window, reserve_out = 200_000, 8_000
 used = {"system": 3_000, "tools": 40 * 600, "history": 90_000, "docs": 60_000}
 free = window - reserve_out - sum(used.values())
-print(used["tools"], free)  # 24000 15000
-print(free // 12_000)  # 1
-print(sum(2_000 * t for t in range(1, 51)))  # 2550000
+print("tools:", used["tools"], "free:", free, "fit_12k:", free // 12_000)  # tools: 24000 free: 15000 fit_12k: 1
+raw = sum(2_000 * t for t in range(1, 51))                     # 50 turns, 2k tokens added each turn
+compacted = sum(4_000 + 2_000 * ((t - 1) % 10 + 1) for t in range(1, 51))
+print("raw_50:", raw, "compact_10:", compacted, "saved:", round(1 - compacted / raw, 2))
+# raw_50: 2550000 compact_10: 750000 saved: 0.71
 ```
 
 **Gotchas & Edge Cases:**
@@ -79,7 +81,7 @@ print(sum(2_000 * t for t in range(1, 51)))  # 2550000
 - **Tool schemas are a hidden tax:** the 40 tools above take 24,000 tokens before any work, and overlapping tools also confuse selection.
 - **One big tool result can overflow:** only one more 12k result fits here. Truncate, paginate or summarize at the tool boundary.
 - **Forgetting output tokens:** reserve room for the answer and for reasoning tokens, or generation is cut off.
-- **Cost grows with history:** 50 turns of 2,000 tokens process 2.55M input tokens in total. Prompt caching lowers price and latency, not rot.
+- **Cost grows with history:** 50 turns of 2,000 tokens process 2.55M input tokens in total; compacting every 10 turns to a 4,000-token pinned summary cuts that to 750,000 (71% saved). Prompt caching lowers price and latency, not rot.
 - **Compaction is lossy:** summaries can drop constraints and exact values. Pin them outside the summarized history.
 - **Attention budget is a metaphor:** there is no single token count where quality breaks. Measure the degradation curve.
 
@@ -190,12 +192,17 @@ $$
 **Example:**
 
 ```python
-C = {"def:active@2", "doc:wiki", "schema:orders", "schema:hr", "doc:old"}
 R = {"def:active@2", "schema:orders", "schema:subs"}
-hit = len(C & R)
-print(round(hit / len(C), 3), round(hit / len(R), 3))  # 0.4 0.667
-print(sorted(R - C))  # ['schema:subs']
-print(sorted(C - R))  # ['doc:old', 'doc:wiki', 'schema:hr']
+ranked = ["def:active@1", "doc:wiki", "schema:hr", "doc:old", "def:active@2"]   # stale @1 at rank 1
+C = set(ranked)
+print("exact CP/CR:", round(len(C & R) / len(C), 3), round(len(C & R) / len(R), 3))  # exact CP/CR: 0.2 0.333
+print("missing:", sorted(R - C))                               # missing: ['schema:orders', 'schema:subs']
+def ap(seq, rel):
+    hits = [i + 1 for i, x in enumerate(seq) if x in rel]
+    return round(sum((k + 1) / r for k, r in enumerate(hits)) / len(rel), 3)
+top = ["def:active@2", "doc:wiki", "schema:orders", "doc:old", "schema:hr"]
+buried = ["doc:wiki", "doc:old", "schema:hr", "def:active@2", "schema:orders"]
+print("AP top vs buried:", ap(top, R), ap(buried, R))          # AP top vs buried: 0.556 0.217
 ```
 
 **Gotchas & Edge Cases:**
