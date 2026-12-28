@@ -12,10 +12,15 @@
 **Example:**
 
 ```python
-width, wall, hole_d = 0.080, 0.003, 0.010              # meters
-opening = width - 2 * wall
-web = (opening - hole_d) / 2                           # equal material either side of the hole
-print(round(opening, 3), round(web, 3))                 # 0.074 0.032
+import numpy as np
+J_under = np.array([[1., 0., 0., 0.], [0., 1., 0., 0.]])       # 4 vars, 2 constraints
+J_full, J_over = np.eye(4), np.vstack([np.eye(4), [1., 1., 0., 0.]])  # 4th & redundant 5th row
+for name, J in [("under", J_under), ("full", J_full), ("over", J_over)]:
+    r = int(np.linalg.matrix_rank(J))
+    print(name, "dof:", J.shape[1] - r, "redundant:", J.shape[0] - r)
+# under dof: 2 redundant: 0 | full dof: 0 redundant: 0 | over dof: 0 redundant: 1
+s = 2.0                                                        # uniform 2x length scale
+print("vol_x:", s**3, "I_fixed_mass_x:", s**2)                 # vol_x: 8.0 I_fixed_mass_x: 4.0
 ```
 
 **Gotchas & Edge Cases:**
@@ -44,13 +49,16 @@ print(round(opening, 3), round(web, 3))                 # 0.074 0.032
 **Example:**
 
 ```python
-a0, a1 = (0.0, 0.0, 0.0), (0.100, 0.050, 0.040)     # box A bounds in meters
-b0, b1 = (0.095, 0.010, 0.010), (0.130, 0.040, 0.030) # box B bounds in meters
-overlap = [max(0.0, min(a1[i], b1[i]) - max(a0[i], b0[i])) for i in range(3)]
-overlap_mm = [round(x * 1000, 1) for x in overlap]
-volume = overlap[0] * overlap[1] * overlap[2]
-volume_cm3 = volume * 1e6                              # m^3 to cm^3
-print(overlap_mm, round(volume_cm3, 2))                 # [5.0, 30.0, 20.0] 3.0
+import math
+L, post_x, post_y, post_r, link_r = 0.20, 0.14, 0.14, 0.02, 0.015
+def min_dist(deg):                                             # arm segment (0,0)->(L cos, L sin) to post
+    th = math.radians(deg)
+    u, v = L * math.cos(th), L * math.sin(th)
+    t = max(0.0, min(1.0, (post_x * u + post_y * v) / (L * L)))
+    return math.hypot(post_x - t * u, post_y - t * v) - (post_r + link_r)
+for deg in (0, 30, 45, 90):                                    # negative = solid interference
+    print(f"{deg:2d} deg: {min_dist(deg)*1000:+6.1f} mm", "HIT" if min_dist(deg) < 0 else "clear")
+#  0 deg: +105.0 mm clear | 30 deg:  +16.2 mm clear | 45 deg:  -35.0 mm HIT | 90 deg: +105.0 mm clear
 ```
 
 **Gotchas & Edge Cases:**
@@ -79,10 +87,16 @@ print(overlap_mm, round(volume_cm3, 2))                 # [5.0, 30.0, 20.0] 3.0
 **Example:**
 
 ```python
-tol_m = [0.00005, 0.00002, 0.00001]                   # three bilateral tolerances in meters
-worst_mm = sum(tol_m) * 1000
-rss_mm = sum(t * t for t in tol_m) ** 0.5 * 1000
-print(round(worst_mm, 3), round(rss_mm, 3))             # 0.08 0.055
+import numpy as np
+hole = (20.000, 20.021)                                        # ISO 286 20 mm H7 hole (mm)
+g6, p6 = (19.980, 19.993), (20.022, 20.035)                    # clearance vs interference shaft
+print("H7/g6:", [round((a - b) * 1000) for a, b in [(hole[0], g6[1]), (hole[1], g6[0])]])  # H7/g6: [7, 41]
+print("H7/p6:", [round((a - b) * 1000) for a, b in [(hole[0], p6[1]), (hole[1], p6[0])]])  # H7/p6: [-35, -1]
+t = np.array([0.05, 0.02, 0.01])                               # bilateral part tolerances (mm)
+wc, rss = t.sum(), float(np.sqrt((t**2).sum()))
+draws = np.random.default_rng(0).uniform(-t, t, size=(20000, 3)).sum(axis=1)
+print("wc/rss:", round(float(wc), 3), round(rss, 3), "exceed_rss_%:", round(float((np.abs(draws) > rss).mean() * 100), 2))
+# wc/rss: 0.08 0.055 exceed_rss_%: 6.37
 ```
 
 **Gotchas & Edge Cases:**
@@ -112,11 +126,16 @@ print(round(worst_mm, 3), round(rss_mm, 3))             # 0.08 0.055
 
 ```python
 import math
-F, L, E, b, h = 5.0, 0.30, 69e9, 0.020, 0.003   # N, m, Pa, m, m; aluminum cantilever
-I = b * h**3 / 12
-delta = F * L**3 / (3 * E * I)
-pcr = math.pi**2 * E * I / L**2                 # pinned-pinned column, K=1
-print(f"{I:.3e}", round(delta * 1000, 2), round(pcr, 1)) # 4.500e-11 14.49 340.5
+F, L, E, b, h = 5.0, 0.30, 69e9, 0.020, 0.003                  # aluminum 20 mm x 3 mm cantilever
+def deflect(width, depth):
+    I = width * depth**3 / 12
+    return I, F * L**3 / (3 * E * I)
+I_flat, d_flat = deflect(b, h)                                 # bending the thin way (h=3 mm)
+I_edge, d_edge = deflect(h, b)                                 # rotated 90 deg on edge: (20/3)^2 stiffer
+print("flat mm:", round(d_flat * 1000, 2), "edge mm:", round(d_edge * 1000, 2), "ratio:", round(d_flat / d_edge, 1))
+# flat mm: 14.49 edge mm: 0.33 ratio: 44.4
+pcr = lambda K: math.pi**2 * E * I_flat / (K * L)**2
+print("P_cr pinned:", round(pcr(1.0), 1), "cantilever:", round(pcr(2.0), 1))  # P_cr pinned: 340.5 cantilever: 85.1
 ```
 
 **Gotchas & Edge Cases:**
@@ -145,11 +164,14 @@ print(f"{I:.3e}", round(delta * 1000, 2), round(pcr, 1)) # 4.500e-11 14.49 340.5
 **Example:**
 
 ```python
-K, preload, diameter = 0.20, 5000.0, 0.005           # nut factor, N preload, m bolt diameter
-torque = K * preload * diameter
-tool_diameter = 0.010                                 # m end mill
-minimum_corner_radius = tool_diameter / 2
-print(round(torque, 1), round(minimum_corner_radius * 1000, 1)) # 5.0 5.0
+torque, d = 5.0, 0.005                                         # M5 bolt tightened to 5.0 N m
+preloads = [round(torque / (K * d)) for K in (0.15, 0.20, 0.25)]   # dry/lubed/rough nut factor K
+spread = (max(preloads) - min(preloads)) / min(preloads) * 100
+print("preloads N:", preloads, "spread%:", round(spread, 1))   # preloads N: [6667, 5000, 4000] spread%: 66.7
+tool_r, pocket_r = 5.0, 3.0                                    # 10 mm end mill vs 3 mm CAD fillet (mm)
+# Remaining uncut corner depth along the 45-deg diagonal
+uncut = (tool_r - pocket_r) * (2**0.5 - 1)
+print("tool_r>pocket_r:", tool_r > pocket_r, "uncut_mm:", round(uncut, 2))  # tool_r>pocket_r: True uncut_mm: 0.83
 ```
 
 **Gotchas & Edge Cases:**

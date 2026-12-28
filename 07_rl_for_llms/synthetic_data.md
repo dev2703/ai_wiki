@@ -151,9 +151,15 @@ $$
 ```python
 import numpy as np
 p, G = np.array([0.01, 0.1, 0.5, 0.9, 0.99]), 8
-print((p * (1 - p)).round(3).tolist())  # [0.01, 0.09, 0.25, 0.09, 0.01]
-print((1 - p**G - (1 - p)**G).round(3).tolist())  # [0.077, 0.57, 0.992, 0.57, 0.077]
-print(round(0.9 ** G, 3))  # 0.43
+print("var:", (p * (1 - p)).round(3).tolist())                 # var: [0.01, 0.09, 0.25, 0.09, 0.01]
+print("mixed:", (1 - p**G - (1 - p)**G).round(3).tolist(), "p0.1_all0:", round(0.9**G, 3))
+# mixed: [0.077, 0.57, 0.992, 0.57, 0.077] p0.1_all0: 0.43
+u = np.array([0.5, 0.5, 0.5])                                  # SEC values: [easy, mid, hard]
+g = np.array([0.1, 0.8, 0.2])                                  # measured mean |advantage|
+u_new = u + 0.5 * (g - u)                                      # alpha = 0.5
+w = np.exp((u_new - u_new.max()) / 0.2); prob = w / w.sum()    # T = 0.2
+print("u_new:", u_new.round(2).tolist(), "P(c):", prob.round(3).tolist())
+# u_new: [0.3, 0.65, 0.35] P(c): [0.124, 0.716, 0.16]
 ```
 
 **Gotchas & Edge Cases:**

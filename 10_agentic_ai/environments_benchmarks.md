@@ -60,11 +60,14 @@ $$
 **Example:**
 
 ```python
-# tasks, human %, best model % at release (WebArena's task count is from HG Part V)
 def gap(n, human, model): return n, round(human - model, 2), round(model / human, 3)
 print("WebArena", gap(812, 78.24, 14.41))    # WebArena (812, 63.83, 0.184)
 print("OSWorld", gap(369, 72.36, 12.24))     # OSWorld (369, 60.12, 0.169)
 print("GAIA", gap(466, 92.0, 15.0))          # GAIA (466, 77.0, 0.163)
+# HG Part V Terminal-Bench 2.0: same model, two harnesses (cost per solved task = cost / pass rate)
+for name, p, cost in [("H_strong", 0.326, 1.0), ("H_weak", 0.157, 1.0), ("H_heavy", 0.326, 5.1)]:
+    print(name, "pass%:", round(p * 100, 1), "cost/solve:", round(cost / p, 2))
+# H_strong pass%: 32.6 cost/solve: 3.07 | H_weak pass%: 15.7 cost/solve: 6.37 | H_heavy pass%: 32.6 cost/solve: 15.64
 ```
 
 **Gotchas & Edge Cases:**

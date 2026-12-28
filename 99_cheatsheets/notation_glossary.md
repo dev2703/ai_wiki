@@ -1,5 +1,5 @@
 # Notation, API, and Acronym Glossary
-> Scope: overloaded symbols, sign and divisor conventions, library defaults and acronyms across the wiki, with the reading this wiki uses for each · **Related:** [README.md](README.md) · [equations.md](equations.md) · [memory_parallelism_formulas.md](memory_parallelism_formulas.md) · [decoding_table.md](decoding_table.md) · [failure_modes_fixes.md](failure_modes_fixes.md) · [decision_trees.md](decision_trees.md) · **Source:** [STYLE.md](../STYLE.md) and the canonical cards in `00_math/` through `17_frontier/` (as of 2026-12)
+> Scope: overloaded symbols, sign and divisor conventions, library defaults and acronyms across the wiki, with the reading this wiki uses for each · **Related:** [README.md](README.md) · [equations.md](equations.md) · [memory_parallelism_formulas.md](memory_parallelism_formulas.md) · [decoding_table.md](decoding_table.md) · [failure_modes_fixes.md](failure_modes_fixes.md) · [decision_trees.md](decision_trees.md) · **Source:** [STYLE.md](../STYLE.md) and the canonical cards in `00_math/` through `18_physical_foundations/` (as of 2026-12)
 
 ### Greek Letter Collisions Across AI and ML Subfields
 
@@ -300,7 +300,7 @@ except RuntimeError as e: print(str(e).split(".")[0])                    # Infer
 
 ### Cross-Wiki Acronym Glossary and Acronym Collisions
 
-**What:** Two lookup tables. The first covers acronyms that have more than one meaning or that are easily confused with a neighbor. The second lists about 100 acronyms alphabetically, each linked to its main card.
+**What:** Two lookup tables. The first covers acronyms that have more than one meaning or that are easily confused with a neighbor. The second lists over 110 acronyms alphabetically, each linked to its main card.
 
 **Why/When:** Use it to decode an unfamiliar card, and before writing ACT, EP, SP or TD in a document that people from another field will read.
 
@@ -310,11 +310,13 @@ except RuntimeError as e: print(str(e).split(".")[0])                    # Infer
 | --- | --- | --- | --- |
 | ACT | [Action Chunking with Transformers](../15_robotics_embodied/robot_learning.md#action-chunking-and-temporal-ensembling), a robot policy | Adaptive Computation Time, a learned number of steps per input (no card here) | Chunk length, or halting probability |
 | ASR | [Attack success rate](../10_agentic_ai/patterns_security.md#adversarial-red-teaming-for-tool-using-agents) | Automatic speech recognition | A percentage of attacks, or a task with audio input |
+| CAD, CAN | [Computer-aided design](../18_physical_foundations/cad_mechanical_design.md#parametric-b-rep-modeling-constraints-and-design-intent) and [Controller Area Network](../18_physical_foundations/actuators_embedded.md#uart-i2c-spi-can-and-real-time-embedded-buses) | Computer-aided dispatch; contrastive activation | Parametric geometry vs differential robot bus |
 | CFG | [Classifier-free guidance](../11_generative_models/diffusion.md#classifier-free-guidance-and-guidance-schedules) | [Context-free grammar](../04_llm_training/decoding.md#constrained-and-grammar-guided-decoding) | Has a scale $s$, or has a parser |
 | CP | [Context parallelism](../05_llm_systems/distributed_training.md#context-ring-and-expert-parallelism) | Conformal prediction, sets with guaranteed coverage (no card here) | GPUs and sequence shards, or a calibration set |
 | DDP, DDPM, DDIM, DDPG | [DDP](../05_llm_systems/distributed_training.md#data-parallelism-and-ddp) copies a model across GPUs. [DDPM](../11_generative_models/diffusion.md#forward-noising-and-ddpm-reverse-process) and [DDIM](../11_generative_models/diffusion.md#ddim-and-high-order-diffusion-samplers) are diffusion methods | [DDPG](../06_rl/policy_gradients.md#continuous-control-with-ddpg-td3-and-sac) is an RL algorithm | DDPM samples with fresh noise; DDIM can be deterministic |
 | DP | [Data parallelism](../05_llm_systems/distributed_training.md#data-parallelism-and-ddp) | [Dynamic programming](../06_rl/mdp_foundations.md#dynamic-programming-and-policy-iteration), [Diffusion Policy](../15_robotics_embodied/policy_architectures.md#diffusion-policy-for-visuomotor-control), differential privacy (no card here) | Ranks, Bellman backups, robot actions, or a privacy budget |
 | EP | [Expert parallelism](../05_llm_systems/distributed_training.md#context-ring-and-expert-parallelism) | Expectation Propagation, approximate Bayesian inference (no card here) | Mixture-of-experts training, or a posterior |
+| FNO, FOC | [Fourier Neural Operator](../18_physical_foundations/physics_based_ml.md#neural-operators-fno-and-meshgraphnets) | [Field-oriented control](../18_physical_foundations/actuators_embedded.md#pwm-motor-drivers-and-current-sensing-loops) for BLDC torque loops | Spectral PDE surrogate vs dq-axis motor currents |
 | FP | Floating point, as in [FP16 and FP8](../04_llm_training/compression.md#quantization-fundamentals) | [False positives](../01_classic_ml/metrics.md#precision-recall-and-f1) | Followed by a bit width, or next to FN |
 | HG | The source book of this wiki, cited as in "HG p.144" | Human-gated, in [HG-DAgger](../15_robotics_embodied/robot_learning.md#interactive-corrections-hg-dagger-and-online-rl-fine-tuning) | A page or part number, or a robot-learning method |
 | IS | [Importance sampling](../00_math/probability_stats.md#monte-carlo-and-importance-sampling) | Inception Score, an image-quality metric (no card here) | Weights $p / q$, or generated images |
@@ -326,6 +328,7 @@ except RuntimeError as e: print(str(e).split(".")[0])                    # Infer
 | PI | [Position interpolation](../03_transformers/embeddings_positional.md#context-extension-with-pi-ntk-and-yarn) | Physical Intelligence, the company behind pi0; policy iteration | Context length, robots, or an MDP |
 | PQ | [Panoptic quality](../12_computer_vision/segmentation.md#semantic-instance-and-panoptic-segmentation) | Product quantization, compressed vector search (no card here) | Segmentation, or a vector index |
 | PRM | [Process reward model](../07_rl_for_llms/reward_models.md#outcome-vs-process-reward-models) | Probabilistic roadmap, a robot motion planner (no card here) | Scores steps, or connects poses |
+| SDF | [SDFormat](../18_physical_foundations/robot_models_urdf_mjcf.md#urdf-xacro-sdf-and-mjcf-format-tradeoffs), robot world/model XML | Signed distance field for 3D geometry and PhysX concave collision | XML asset schema vs scalar distance field |
 | SFT, RFT, RLHF, RLVR | [SFT](../04_llm_training/sft.md#sft-objective-and-completion-only-masking) imitates demonstrations. RFT here is [rejection-sampling fine-tuning](../07_rl_for_llms/synthetic_data.md#rejection-sampling-fine-tuning-and-star) | [RLHF](../07_rl_for_llms/rlhf_pipeline.md#four-model-rlhf-pipeline) learns from a reward model and [RLVR](../07_rl_for_llms/rlhf_pipeline.md#rlhf-vs-rlvr-paradigms) from a checker. Some products use RFT for reinforcement fine-tuning | Imitation loss, or a policy gradient on a reward |
 | SP | [Sequence parallelism](../05_llm_systems/distributed_training.md#tensor-parallelism-and-sequence-parallelism) | Shortest path in graphs and planning (no card here); standard parameterization, the baseline of [muP](../04_llm_training/pretraining_scaling.md#hyperparameter-transfer-and-mup) | GPUs, graphs, or width scaling |
 | SSD | [State space duality](../13_state_space_models/mamba.md#mamba-2-and-state-space-duality) | Solid-state drive; Single Shot Detector, an object detector (no card here) | Mamba, storage, or boxes |
@@ -347,6 +350,8 @@ except RuntimeError as e: print(str(e).split(".")[0])                    # Infer
 | BoN | Best-of-N sampling | [Best-of-N Sampling and Majority Voting](../08_reasoning/test_time_scaling.md#best-of-n-sampling-and-majority-voting) |
 | BPE | Byte-pair encoding | [BPE and Byte-Level BPE](../03_transformers/tokenization.md#bpe-and-byte-level-bpe) |
 | BPTT | Backpropagation through time | [Vanilla RNN and BPTT](../02_deep_learning/rnn_lstm.md#vanilla-rnn-and-bptt) |
+| B-Rep | Boundary representation | [Parametric B-Rep Modeling, Constraints, and Design Intent](../18_physical_foundations/cad_mechanical_design.md#parametric-b-rep-modeling-constraints-and-design-intent) |
+| CAN | Controller Area Network | [UART, I2C, SPI, CAN, and Real-Time Embedded Buses](../18_physical_foundations/actuators_embedded.md#uart-i2c-spi-can-and-real-time-embedded-buses) |
 | CEM | Cross-entropy method | [MPC and Cross-Entropy Method Planning](../06_rl/model_based_rl.md#mpc-and-cross-entropy-method-planning) |
 | CFG | Classifier-free guidance | [Classifier-Free Guidance and Guidance Schedules](../11_generative_models/diffusion.md#classifier-free-guidance-and-guidance-schedules) |
 | CFM | Conditional flow matching | [Conditional Flow Matching Objective](../11_generative_models/flow_matching.md#conditional-flow-matching-objective) |
@@ -357,6 +362,7 @@ except RuntimeError as e: print(str(e).split(".")[0])                    # Infer
 | DDIM | Denoising diffusion implicit models | [DDIM and High-Order Diffusion Samplers](../11_generative_models/diffusion.md#ddim-and-high-order-diffusion-samplers) |
 | DDP | Distributed Data Parallel | [Data Parallelism and DDP](../05_llm_systems/distributed_training.md#data-parallelism-and-ddp) |
 | DDPM | Denoising diffusion probabilistic models | [Forward Noising and DDPM Reverse Process](../11_generative_models/diffusion.md#forward-noising-and-ddpm-reverse-process) |
+| DFM | Design for manufacturing | [DFM for 3D Printing, CNC Machining, and Fasteners](../18_physical_foundations/cad_mechanical_design.md#dfm-for-3d-printing-cnc-machining-and-fasteners) |
 | DiT | Diffusion Transformer | [Latent Diffusion, DiT, and Noise Schedules](../11_generative_models/diffusion.md#latent-diffusion-dit-and-noise-schedules) |
 | DPO | Direct Preference Optimization | [Direct Preference Optimization](../07_rl_for_llms/preference_optimization.md#direct-preference-optimization) |
 | DQN | Deep Q-network | [Deep Q-Networks and Replay Buffers](../06_rl/value_based.md#deep-q-networks-and-replay-buffers) |
@@ -366,11 +372,15 @@ except RuntimeError as e: print(str(e).split(".")[0])                    # Infer
 | EP | Expert parallelism | [Context, Ring, and Expert Parallelism](../05_llm_systems/distributed_training.md#context-ring-and-expert-parallelism) |
 | ESS | Effective sample size | [Monte Carlo and Importance Sampling](../00_math/probability_stats.md#monte-carlo-and-importance-sampling) |
 | FAST | Frequency-space Action Sequence Tokenization | [Autoregressive Action Tokenization and FAST](../15_robotics_embodied/policy_architectures.md#autoregressive-action-tokenization-and-fast) |
+| FNO | Fourier Neural Operator | [Neural Operators, FNO, and MeshGraphNets](../18_physical_foundations/physics_based_ml.md#neural-operators-fno-and-meshgraphnets) |
+| FOC | Field-oriented control | [PWM, Motor Drivers, and Current Sensing Loops](../18_physical_foundations/actuators_embedded.md#pwm-motor-drivers-and-current-sensing-loops) |
 | FSDP | Fully Sharded Data Parallel | [ZeRO and FSDP Sharding](../05_llm_systems/distributed_training.md#zero-and-fsdp-sharding) |
 | GAE | Generalized Advantage Estimation | [Generalized Advantage Estimation](../06_rl/policy_gradients.md#generalized-advantage-estimation) |
+| GD&T | Geometric dimensioning and tolerancing | [Engineering Tolerances, Fits, and Geometric Dimensioning](../18_physical_foundations/cad_mechanical_design.md#engineering-tolerances-fits-and-geometric-dimensioning) |
 | GQA | Grouped-query attention | [MQA and GQA](../03_transformers/attention.md#mqa-and-gqa) |
 | GRPO | Group Relative Policy Optimization | [Group Relative Policy Optimization](../07_rl_for_llms/policy_optimization.md#group-relative-policy-optimization) |
 | HiPPO | High-order polynomial projection operators | [HiPPO Matrix and Long-Range Memory Initialization](../13_state_space_models/ssm_foundations.md#hippo-matrix-and-long-range-memory-initialization) |
+| HNN | Hamiltonian neural network | [Hamiltonian, Lagrangian, and Structure-Preserving Networks](../18_physical_foundations/physics_based_ml.md#hamiltonian-lagrangian-and-structure-preserving-networks) |
 | IDM | Inverse dynamics model | [Inverse Dynamics Models and Video-to-Action Pretraining](../16_world_models/world_models_for_robotics.md#inverse-dynamics-models-and-video-to-action-pretraining) |
 | IK | Inverse kinematics | [Forward and Inverse Kinematics and Jacobians](../15_robotics_embodied/robotics_basics.md#forward-and-inverse-kinematics-and-jacobians) |
 | IPO | Identity Preference Optimization | [IPO and SimPO Objectives](../07_rl_for_llms/preference_optimization.md#ipo-and-simpo-objectives) |
@@ -380,6 +390,8 @@ except RuntimeError as e: print(str(e).split(".")[0])                    # Infer
 | JS | Jensen–Shannon divergence | [JS Divergence, TV, and Wasserstein](../00_math/information_theory.md#js-divergence-tv-and-wasserstein) |
 | KL | Kullback–Leibler divergence | [KL Divergence](../00_math/information_theory.md#kl-divergence) |
 | KTO | Kahneman–Tversky Optimization | [KTO and Unpaired Preference Learning](../07_rl_for_llms/preference_optimization.md#kto-and-unpaired-preference-learning) |
+| LCP | Linear complementarity problem | [Friction, Restitution, and Complementarity Contact Models](../18_physical_foundations/rigid_body_physics.md#friction-restitution-and-complementarity-contact-models) |
+| LNN | Lagrangian neural network | [Hamiltonian, Lagrangian, and Structure-Preserving Networks](../18_physical_foundations/physics_based_ml.md#hamiltonian-lagrangian-and-structure-preserving-networks) |
 | LoRA | Low-rank adaptation | [LoRA Formulation and Scaling](../04_llm_training/peft.md#lora-formulation-and-scaling) |
 | MAE | Masked autoencoder | [Masked Image Modeling and MAE](../12_computer_vision/self_supervised.md#masked-image-modeling-and-mae) |
 | MAP | Maximum a posteriori | [MLE and MAP](../00_math/probability_stats.md#mle-and-map) |
@@ -389,6 +401,7 @@ except RuntimeError as e: print(str(e).split(".")[0])                    # Infer
 | MDP | Markov decision process | [Markov Decision Processes and Returns](../06_rl/mdp_foundations.md#markov-decision-processes-and-returns) |
 | MFU | Model FLOPs utilization | [MFU, Activation Checkpointing, and Fault Tolerance](../05_llm_systems/distributed_training.md#mfu-activation-checkpointing-and-fault-tolerance) |
 | MHA | Multi-head attention | [Multi-Head Attention](../03_transformers/attention.md#multi-head-attention) |
+| MJCF | MuJoCo XML format | [URDF, Xacro, SDF, and MJCF Format Tradeoffs](../18_physical_foundations/robot_models_urdf_mjcf.md#urdf-xacro-sdf-and-mjcf-format-tradeoffs) |
 | MLA | Multi-head latent attention | [Multi-Head Latent Attention](../03_transformers/attention.md#multi-head-latent-attention) |
 | MLE | Maximum likelihood estimation | [MLE and MAP](../00_math/probability_stats.md#mle-and-map) |
 | MMRV | Mean maximum rank violation | [Simulation Benchmarks and SIMPLER Evaluation](../15_robotics_embodied/embodied_reasoning_eval.md#simulation-benchmarks-and-simpler-evaluation) |
@@ -403,9 +416,11 @@ except RuntimeError as e: print(str(e).split(".")[0])                    # Infer
 | NMS | Non-maximum suppression | [Non-Maximum Suppression and Box Decoding](../12_computer_vision/detection.md#non-maximum-suppression-and-box-decoding) |
 | ORPO | Odds Ratio Preference Optimization | [ORPO and DPO Failure Modes](../07_rl_for_llms/preference_optimization.md#orpo-and-dpo-failure-modes) |
 | OXE | Open X-Embodiment | [Robot Datasets, OXE, and Scaling Data Collection](../15_robotics_embodied/sim2real_data.md#robot-datasets-oxe-and-scaling-data-collection) |
+| PINN | Physics-informed neural network | [Physics-Informed Neural Networks and PDE Residuals](../18_physical_foundations/physics_based_ml.md#physics-informed-neural-networks-and-pde-residuals) |
 | PP | Pipeline parallelism | [Pipeline Parallelism and Bubble Schedules](../05_llm_systems/distributed_training.md#pipeline-parallelism-and-bubble-schedules) |
 | PPO | Proximal Policy Optimization | [TRPO and Proximal Policy Optimization](../06_rl/policy_gradients.md#trpo-and-proximal-policy-optimization) |
 | PRM | Process reward model | [Outcome vs Process Reward Models](../07_rl_for_llms/reward_models.md#outcome-vs-process-reward-models) |
+| PWM | Pulse-width modulation | [PWM, Motor Drivers, and Current Sensing Loops](../18_physical_foundations/actuators_embedded.md#pwm-motor-drivers-and-current-sensing-loops) |
 | RAG | Retrieval-augmented generation | [Core RAG Architecture and Failure Points](../10_agentic_ai/rag.md#core-rag-architecture-and-failure-points) |
 | RLHF | Reinforcement learning from human feedback | [Four-Model RLHF Pipeline](../07_rl_for_llms/rlhf_pipeline.md#four-model-rlhf-pipeline) |
 | RLOO | REINFORCE leave-one-out | [RLOO and REINFORCE++ Baselines](../07_rl_for_llms/policy_optimization.md#rloo-and-reinforce-baselines) |
@@ -415,6 +430,7 @@ except RuntimeError as e: print(str(e).split(".")[0])                    # Infer
 | RSSM | Recurrent state-space model | [Recurrent State-Space Models and Stochastic Latents](../16_world_models/latent_world_models.md#recurrent-state-space-models-and-stochastic-latents) |
 | RTC | Real-time chunking | [Observation Conditioning, History Windows, and Real-Time Latency](../15_robotics_embodied/policy_architectures.md#observation-conditioning-history-windows-and-real-time-latency) |
 | SAC | Soft Actor-Critic | [Continuous Control with DDPG, TD3, and SAC](../06_rl/policy_gradients.md#continuous-control-with-ddpg-td3-and-sac) |
+| SDF | Simulation Description Format | [URDF, Xacro, SDF, and MJCF Format Tradeoffs](../18_physical_foundations/robot_models_urdf_mjcf.md#urdf-xacro-sdf-and-mjcf-format-tradeoffs) |
 | SDPA | Scaled dot-product attention | [Scaled Dot-Product Attention](../03_transformers/attention.md#scaled-dot-product-attention) |
 | SFT | Supervised fine-tuning | [SFT Objective and Completion-Only Masking](../04_llm_training/sft.md#sft-objective-and-completion-only-masking) |
 | SNR | Signal-to-noise ratio | [Epsilon, x0, and v-Prediction Parameterizations](../11_generative_models/diffusion.md#epsilon-x0-and-v-prediction-parameterizations) |
@@ -430,6 +446,7 @@ except RuntimeError as e: print(str(e).split(".")[0])                    # Infer
 | TTT | Test-time training | [Continual Learning, Persistent Memory, and Test-Time Adaptation](../17_frontier/reasoning_agents.md#continual-learning-persistent-memory-and-test-time-adaptation) (as of 2026-12) |
 | TV | Total variation distance | [JS Divergence, TV, and Wasserstein](../00_math/information_theory.md#js-divergence-tv-and-wasserstein) |
 | UCB | Upper confidence bound | [Epsilon-Greedy, UCB, and Thompson Sampling](../06_rl/exploration_rewards.md#epsilon-greedy-ucb-and-thompson-sampling) |
+| URDF | Unified Robot Description Format | [URDF, Xacro, SDF, and MJCF Format Tradeoffs](../18_physical_foundations/robot_models_urdf_mjcf.md#urdf-xacro-sdf-and-mjcf-format-tradeoffs) |
 | VAE | Variational autoencoder | [Variational Autoencoders and the ELBO](../11_generative_models/autoencoders_vae.md#variational-autoencoders-and-the-elbo) |
 | ViT | Vision Transformer | [Patch Embeddings and Standard ViT Architecture](../12_computer_vision/vision_transformers.md#patch-embeddings-and-standard-vit-architecture) |
 | VJP | Vector-Jacobian product | [Forward vs Reverse-Mode Autodiff](../00_math/calculus_autodiff.md#forward-vs-reverse-mode-autodiff) |

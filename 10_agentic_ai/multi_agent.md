@@ -16,10 +16,17 @@ $$
 **Example:**
 
 ```python
-links = lambda n: (n - 1, n * (n - 1) // 2)       # (star or tree, full mesh)
-print(links(3), links(6), links(12))  # (2, 3) (5, 15) (11, 66)
-debate = lambda n, r: r * n * (n - 1)      # each agent messages every peer, each round
-print(debate(3, 2), debate(6, 2), debate(6, 4))  # 12 60 120
+n = 6                                                          # 6 agents (includes supervisor if any)
+topologies = {                                                 # (edges, msgs_per_round, latency_hops)
+    "pipeline": (n - 1, n - 1, n - 1),
+    "star": (n - 1, 2 * (n - 1), 2),                           # fan-out + collect
+    "2lvl_tree": (n - 1, 2 * (n - 1), 4),
+    "mesh_2rnd": (n * (n - 1) // 2, 2 * n * (n - 1), 2),       # all-to-all x 2 rounds
+}
+for name, stats in topologies.items():
+    print(f"{name:9s}: edges={stats[0]:2d} msgs={stats[1]:2d} hops={stats[2]}")
+# pipeline : edges= 5 msgs= 5 hops=5 | star     : edges= 5 msgs=10 hops=2
+# 2lvl_tree: edges= 5 msgs=10 hops=4 | mesh_2rnd: edges=15 msgs=60 hops=2
 ```
 
 **Gotchas & Edge Cases:**
@@ -55,16 +62,20 @@ $$
 **Example:**
 
 ```python
-base, k, raw, summary = 10_000, 5, 40_000, 1_000           # tokens
-shared = base + k * raw                              # one agent reads everything
-lead = base + k * summary                            # lead sees summaries only
-workers = k * (base + raw)                  # each worker: its brief and its reading
-print(shared, lead, lead + workers)  # 210000 15000 265000
+base, k, raw, summary = 10_000, 5, 40_000, 1_000               # tokens per brief, reading, summary
+shared_1, lead_1 = base + k * raw, base + k * summary
+workers = k * (base + raw)                                     # one-shot isolated worker reads
+print("1 turn  shared:", shared_1, "lead:", lead_1, "team:", lead_1 + workers)
+# 1 turn  shared: 210000 lead: 15000 team: 265000
+turns = 4                                                      # follow-up turns re-read lead context
+shared_4, team_4 = turns * shared_1, turns * lead_1 + workers
+print("4 turns shared:", shared_4, "team:", team_4, "savings:", round(1 - team_4 / shared_4, 2))
+# 4 turns shared: 840000 team: 310000 savings: 0.63
 ```
 
 **Gotchas & Edge Cases:**
 
-- **Smaller window, bigger bill:** the lead holds 15,000 tokens instead of 210,000, yet the team processes more in total. Count every agent's tokens, including repeated turns.
+- **Smaller window, bigger bill (at 1 turn):** the lead holds 15,000 tokens instead of 210,000, yet the team processes 265,000 tokens on turn 1. Isolation pays off over follow-up turns that re-read the lead context (4 turns: 310,000 vs 840,000, saving 63%). Count every agent's tokens, including repeated turns.
 - **Vague briefs:** "research the chip shortage" yields duplicated searches and gaps. Give each worker an objective, output format, sources or tools, and boundaries.
 - **Over-compression:** a summary drops the evidence and caveats the lead needs. Have workers save artifacts and return references with their findings.
 - **Hidden decisions collide:** isolated coders may choose incompatible interfaces. Fix contracts first, or keep tightly coupled work in one context.
@@ -139,12 +150,16 @@ $$
 **Example:**
 
 ```python
-fc1 = [11.8, 1.5, 15.7, 2.8, 12.4]      # MAST system design, FM-1.1 to 1.5 (% of failures)
-fc2 = [2.2, 6.8, 7.4, 0.85, 1.9, 13.2]     # inter-agent misalignment, FM-2.1 to 2.6
-fc3 = [6.2, 8.2, 9.1]                      # task verification, FM-3.1 to 3.3
-print([round(sum(x), 2) for x in (fc1, fc2, fc3)])  # [44.2, 32.35, 23.5]
-print(round(sum(fc1 + fc2 + fc3), 2))  # 100.05
-print(15 / 4, round(0.95 ** 8, 3))  # 3.75 0.663
+fc1 = [11.8, 1.5, 15.7, 2.8, 12.4]                         # MAST v3 FM-1.1..1.5 (% of failures)
+fc2 = [2.2, 6.8, 7.4, 0.85, 1.9, 13.2]                         # FM-2.1..2.6
+fc3 = [6.2, 8.2, 9.1]                                          # FM-3.1..3.3
+print("MAST:", [round(sum(x), 2) for x in (fc1, fc2, fc3)], "sum:", round(sum(fc1 + fc2 + fc3), 2))
+# MAST: [44.2, 32.35, 23.5] sum: 100.05
+p = 0.5                                                        # single-agent pass rate at 4x chat tokens
+print("1-agent 3x retries (~12x):", round(1 - (1 - p)**3, 3), "multi/single:", 15 / 4)
+# 1-agent 3x retries (~12x): 0.875 multi/single: 3.75
+print("8-step no gate:", round(0.95**8, 3), "gated+1retry:", round((1 - 0.05**2)**8, 3))
+# 8-step no gate: 0.663 gated+1retry: 0.98
 ```
 
 **Gotchas & Edge Cases:**
@@ -185,17 +200,25 @@ $$
 **Example:**
 
 ```python
-def credit(rule, a=(1, 1), default=0):      # replace one agent's action with a default
-    return [int(rule(a)) - int(rule(a[:i] + (default,) + a[i + 1:])) for i in range(len(a))]
-print(credit(all), sum(credit(all)))  # [1, 1] 2
-print(credit(any), sum(credit(any)))  # [0, 0] 0
+def cf_and_shapley(v):                                         # v maps (a0, a1) in {0,1}^2 -> reward
+    cf = [round(v[(1, 1)] - v[(0, 1)], 2), round(v[(1, 1)] - v[(1, 0)], 2)]
+    s0 = 0.5 * (v[(1, 0)] - v[(0, 0)]) + 0.5 * (v[(1, 1)] - v[(0, 1)])
+    s1 = 0.5 * (v[(0, 1)] - v[(0, 0)]) + 0.5 * (v[(1, 1)] - v[(1, 0)])
+    return cf, [round(s0, 2), round(s1, 2)]
+and_g = {(0, 0): 0, (1, 0): 0, (0, 1): 0, (1, 1): 1}
+or_g = {(0, 0): 0, (1, 0): 1, (0, 1): 1, (1, 1): 1}
+asym = {(0, 0): 0.0, (1, 0): 0.7, (0, 1): 0.2, (1, 1): 1.0}
+for name, g in [("AND", and_g), ("OR", or_g), ("asym", asym)]:
+    print(name, "cf:", cf_and_shapley(g)[0], "shap:", cf_and_shapley(g)[1])
+# AND cf: [1, 1] shap: [0.5, 0.5] | OR cf: [0, 0] shap: [0.5, 0.5]
+# asym cf: [0.8, 0.3] shap: [0.75, 0.25]
 ```
 
 **Gotchas & Edge Cases:**
 
 - **Non-stationarity:** to independent learners, the other agents are part of an environment that keeps changing. In off-policy methods, old replay data describes partners that no longer exist.
 - **Leaking the critic's view:** global state may train the critic but must not reach an actor's observation, or the policy fails when deployed.
-- **Credits need not add up:** an AND task gives each agent full credit (total 2), and a redundant OR pair gives each none. Neither total equals the team reward of 1.
+- **Credits need not add up:** counterfactual difference rewards give each agent 1 on AND (total 2), 0 on a redundant OR pair, and `[0.8, 0.3]` (total 1.1) on the asymmetric game above; Shapley values always split the team reward cleanly (`[0.5, 0.5]`, `[0.5, 0.5]`, `[0.75, 0.25]`).
 - **Counterfactuals are costly and noisy:** each needs extra rollouts, depends on the chosen default and varies between stochastic LLM runs. Average repeated trials.
 - **Shared reward breeds free riders:** an agent can be rewarded for others' work. Use difference rewards or per-role checks, and watch for collusion.
 - **Nash is not team-optimal:** no agent gaining by deviating alone does not mean the joint return is maximal.
